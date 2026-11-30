@@ -426,25 +426,25 @@ export const OrderFormModal = ({ isOpen, onClose, onSubmitOrder, nextOrderId }) 
   const headerIdText = items.length === 1 ? firstId : `${firstId} – ${lastId} (${items.length} Orders)`;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-xs overflow-y-auto">
-      <div className="bg-[#FAF8F5] border border-[#E2D5C3] rounded-2xl w-full max-w-4xl max-h-[92vh] flex flex-col shadow-2xl overflow-hidden my-auto animate-in fade-in zoom-in-95 duration-200">
+    <div className="fixed inset-0 z-50 flex items-start sm:items-center justify-center p-2 sm:p-4 bg-black/60 backdrop-blur-xs overflow-y-auto">
+      <div className="bg-[#FAF8F5] border border-[#E2D5C3] rounded-2xl w-full max-w-4xl max-h-none sm:max-h-[92vh] flex flex-col shadow-2xl sm:overflow-hidden my-2 sm:my-auto animate-in fade-in zoom-in-95 duration-200">
 
-        {/* Modal Header */}
-        <div className="px-6 py-4 bg-white border-b border-[#E8DFD3] flex items-center justify-between sticky top-0 z-20">
-          <div className="flex items-center space-x-3">
-            <div className="w-10 h-10 rounded-full bg-[#5B172E] text-[#FAF6F0] flex items-center justify-center shadow-xs">
-              <span className="font-serif font-bold text-sm tracking-wider">SG</span>
+        {/* Modal Header: Static/relative on mobile (scrolls with content), sticky only on sm+ screens */}
+        <div className="px-4 py-3.5 sm:px-6 sm:py-4 bg-white border-b border-[#E8DFD3] flex items-center justify-between static sm:sticky sm:top-0 z-20">
+          <div className="flex items-center space-x-2.5 sm:space-x-3">
+            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-[#5B172E] text-[#FAF6F0] flex items-center justify-center shadow-xs shrink-0">
+              <span className="font-serif font-bold text-xs sm:text-sm tracking-wider">SG</span>
             </div>
             <div>
-              <div className="flex items-center gap-2">
-                <h2 className="font-serif text-lg sm:text-xl font-bold text-[#431021]">
+              <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+                <h2 className="font-serif text-base sm:text-lg md:text-xl font-bold text-[#431021]">
                   New Bespoke Order Sheet
                 </h2>
-                <span className="px-2.5 py-0.5 text-xs font-bold rounded-md bg-[#F2ECE1] text-[#9B783E] border border-[#DECDB8]">
+                <span className="px-2 py-0.5 text-[10px] sm:text-xs font-bold rounded-md bg-[#F2ECE1] text-[#9B783E] border border-[#DECDB8]">
                   {headerIdText}
                 </span>
               </div>
-              <p className="text-xs text-stone-500">
+              <p className="text-[11px] sm:text-xs text-stone-500 line-clamp-1">
                 Sainy Garg Couture • Client Specifications &amp; Multi-Garment Measurement Chart
               </p>
             </div>
@@ -461,8 +461,8 @@ export const OrderFormModal = ({ isOpen, onClose, onSubmitOrder, nextOrderId }) 
           </div>
         </div>
 
-        {/* Scrollable Form Body with Item Blocks */}
-        <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-6">
+        {/* Scrollable Form Body with Item Blocks: full natural scroll on mobile, contained on sm+ */}
+        <form onSubmit={handleSubmit} className="flex-1 overflow-visible sm:overflow-y-auto p-3 sm:p-6 space-y-4 sm:space-y-6">
 
           {items.map((item, index) => {
             const itemOrderId = getOrderIdForIndex(nextOrderId, index);

@@ -177,34 +177,6 @@ export function App() {
     }
   };
 
-  // Pick up permission refreshes made by the master auth provider (keeps this app's copy from going stale)
-  useEffect(() => {
-    const onAuthChanged = () => {
-      try {
-        const raw = localStorage.getItem(AUTH_USER_KEY);
-        if (!raw) return;
-        const fresh = JSON.parse(raw);
-        setCurrentUser((prev) => (prev && JSON.stringify(prev) !== JSON.stringify(fresh) ? fresh : prev));
-      } catch { /* ignore */ }
-    };
-    window.addEventListener('unified-auth-changed', onAuthChanged);
-    return () => window.removeEventListener('unified-auth-changed', onAuthChanged);
-  }, []);
-
-  // Sync Auth User to localStorage
-  useEffect(() => {
-    if (currentUser) {
-      localStorage.setItem(AUTH_USER_KEY, JSON.stringify(currentUser));
-    } else {
-      localStorage.removeItem(AUTH_USER_KEY);
-    }
-  }, [currentUser]);
-
-  const showToast = (message, type = 'success') => {
-    setToast({ message, type });
-    setTimeout(() => setToast(null), 4000);
-  };
-
   // Login Handler
   const handleLogin = (user) => {
     setUnifiedLogin(user);

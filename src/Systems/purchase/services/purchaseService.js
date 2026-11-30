@@ -65,6 +65,21 @@ const mapIndentRow = (r) => ({
   currentStage: r.current_stage || r.currentStage || 'approval',
   status: r.status || 'Pending Approval',
   vendorType: r.vendor_type || r.vendorType || '',
+  vendorId: r.vendor_id || r.vendorId || '',
+  vendorName: r.vendor_name || r.vendorName || '',
+  vendorPhone: r.vendor_phone || r.vendorPhone || '',
+  vendorAddress: r.vendor_address || r.vendorAddress || '',
+  vendorGst: r.vendor_gst || r.vendorGst || '',
+  vendorContactPerson: r.vendor_contact_person || r.vendorContactPerson || '',
+  rate: r.rate ?? r.quotation_rate ?? r.quotationRate ?? null,
+  quotationRate: r.rate ?? r.quotation_rate ?? r.quotationRate ?? null,
+  deliveryDate: r.delivery_date || r.deliveryDate || '',
+  paymentTerm: r.payment_term || r.paymentTerm || '',
+  paymentTermCustom: r.payment_term_custom || r.paymentTermCustom || '',
+  vendorSelectionRemarks: r.vendor_selection_remarks || r.vendorSelectionRemarks || '',
+  vendorSelectedBy: r.vendor_selected_by || r.vendorSelectedBy || '',
+  vendorSelectedAt: r.vendor_selected_at || r.vendorSelectedAt || null,
+  threePartyQuotations: r.three_party_quotations || r.threePartyQuotations || null,
   approvalRemarks: r.approval_remarks || r.approvalRemarks || '',
   approvedBy: r.approved_by || r.approvedBy || '',
   approvedAt: r.approved_at || r.approvedAt || null,
@@ -218,24 +233,22 @@ export const submitApproval = async ({ indentId, status, vendorType, approvedQua
   }
 
   // 2. Update purchase_indents table
-  try {
-    const { data, error } = await supabase
-      .from(TABLE)
-      .update({
-        status: status,
-        current_stage: nextStage,
-        vendor_type: vendorType,
-        approved_quantity: approvalRecord.approved_quantity,
-        approval_remarks: remarks || '',
-        approved_by: approverName || 'Approver',
-        approved_at: approvedAt
-      })
-      .eq('id', indentId)
-      .select();
+  const { error: updateErr } = await supabase
+    .from(TABLE)
+    .update({
+      status: status,
+      current_stage: nextStage,
+      vendor_type: vendorType,
+      approved_quantity: approvalRecord.approved_quantity,
+      approval_remarks: remarks || '',
+      approved_by: approverName || 'Approver',
+      approved_at: approvedAt
+    })
+    .eq('id', indentId);
 
-    if (error) throw error;
-  } catch {
-    /* fallback to local storage */
+  if (updateErr) {
+    console.error('Supabase submitApproval failed:', updateErr);
+    throw new Error(updateErr.message || 'Failed to update approval');
   }
 
   // 3. Update localStorage cache
@@ -269,6 +282,322 @@ export const submitApproval = async ({ indentId, status, vendorType, approvedQua
     approvedQuantity: approvalRecord.approved_quantity,
     approvalRecord
   };
+};
+
+/**
+ * Update vendor selection on an approved indent (Regular or Three Party)
+ */
+export const updateVendorSelection = async ({
+  indentId,
+  vendorId,
+  vendorName,
+  vendorPhone,
+  vendorAddress,
+  vendorGst,
+  vendorContactPerson,
+  rate,
+  quotationRate,
+  deliveryDate,
+  paymentTerm,
+  paymentTermCustom,
+  remarks,
+  selectedBy,
+  threePartyQuotations = null,
+  nextStage = null
+}) => {
+  const selectedAt = new Date().toISOString();
+  const effectiveRate = rate !== undefined && rate !== '' && rate !== null
+    ? Number(rate)
+    : (quotationRate !== undefined && quotationRate !== '' && quotationRate !== null ? Number(quotationRate) : null);
+
+  const updatePayload = {
+    vendor_id: vendorId || null,
+    vendor_name: vendorName || '',
+    vendor_phone: vendorPhone || '',
+    vendor_address: vendorAddress || '',
+    vendor_gst: vendorGst || '',
+    vendor_contact_person: vendorContactPerson || '',
+    rate: effectiveRate,
+    delivery_date: deliveryDate || null,
+    payment_term: paymentTerm || '',
+    payment_term_custom: paymentTermCustom || '',
+    vendor_selection_remarks: remarks || '',
+    vendor_selected_by: selectedBy || 'Purchaser',
+    vendor_selected_at: selectedAt
+  };
+
+  if (threePartyQuotations) {
+    updatePayload.three_party_quotations = threePartyQuotations;
+  }
+  if (nextStage) {
+    updatePayload.current_stage = nextStage;
+  }
+
+  // Update Supabase and throw error if it fails
+  const { error } = await supabase
+    .from(TABLE)
+    .update(updatePayload)
+    .eq('id', indentId);
+
+  if (error) {
+    console.error('Supabase vendor update failed:', error);
+    throw new Error(error.message || 'Database update failed');
+  }
+
+  // Update localStorage cache
+  const localIndents = readLocal();
+  const updatedIndents = localIndents.map((item) => {
+    if (item.id === indentId || item.indentNumber === indentId) {
+      return {
+        ...item,
+        vendorId,
+        vendorName,
+        vendorPhone,
+        vendorAddress,
+        vendorGst,
+        vendorContactPerson,
+        rate: effectiveRate,
+        quotationRate: effectiveRate,
+        deliveryDate: deliveryDate || '',
+        paymentTerm: paymentTerm || '',
+        paymentTermCustom: paymentTermCustom || '',
+        vendorSelectionRemarks: remarks || '',
+        vendorSelectedBy: selectedBy || 'Purchaser',
+        vendorSelectedAt: selectedAt,
+        ...(threePartyQuotations ? { threePartyQuotations } : {}),
+        ...(nextStage ? { currentStage: nextStage } : {})
+      };
+    }
+    return item;
+  });
+  writeLocal(updatedIndents);
+
+  return { success: true, indentId, vendorName };
+};
+
+/**
+ * Approve a specific winning vendor from Three Party quotations and route to PO
+ */
+export const approveThreePartyVendor = async ({
+  indentId,
+  winningVendor,
+  decisionRemarks = '',
+  approverName = 'Approver'
+}) => {
+  const approvedAt = new Date().toISOString();
+
+  const updatePayload = {
+    current_stage: 'po',
+    vendor_id: winningVendor.vendorId || null,
+    vendor_name: winningVendor.vendorName || '',
+    vendor_phone: winningVendor.phone || '',
+    vendor_address: winningVendor.address || '',
+    vendor_gst: winningVendor.gstNo || '',
+    vendor_contact_person: winningVendor.contactPerson || '',
+    rate: winningVendor.rate !== undefined && winningVendor.rate !== '' ? Number(winningVendor.rate) : null,
+    delivery_date: winningVendor.deliveryDate || null,
+    payment_term: winningVendor.paymentTerm === 'Custom' ? (winningVendor.paymentTermCustom || 'Custom') : (winningVendor.paymentTerm || ''),
+    payment_term_custom: winningVendor.paymentTermCustom || '',
+    three_party_approved_by: approverName,
+    three_party_approved_at: approvedAt,
+    three_party_approval_remarks: decisionRemarks
+  };
+
+  const { error } = await supabase
+    .from(TABLE)
+    .update(updatePayload)
+    .eq('id', indentId);
+
+  if (error) {
+    console.error('Supabase three party approval update failed:', error);
+    throw new Error(error.message || 'Database update failed');
+  }
+
+  // Update localStorage cache
+  const localIndents = readLocal();
+  const updatedIndents = localIndents.map((item) => {
+    if (item.id === indentId || item.indentNumber === indentId) {
+      return {
+        ...item,
+        currentStage: 'po',
+        vendorId: winningVendor.vendorId,
+        vendorName: winningVendor.vendorName,
+        vendorPhone: winningVendor.phone,
+        vendorAddress: winningVendor.address,
+        vendorGst: winningVendor.gstNo,
+        vendorContactPerson: winningVendor.contactPerson,
+        rate: updatePayload.rate,
+        quotationRate: updatePayload.rate,
+        deliveryDate: winningVendor.deliveryDate,
+        paymentTerm: updatePayload.payment_term,
+        paymentTermCustom: winningVendor.paymentTermCustom,
+        threePartyApprovedBy: approverName,
+        threePartyApprovedAt: approvedAt,
+        threePartyApprovalRemarks: decisionRemarks
+      };
+    }
+    return item;
+  });
+  writeLocal(updatedIndents);
+
+  return { success: true, indentId, winningVendor };
+};
+
+const PO_LOCAL_KEY = 'sainy_purchase_orders_v1';
+
+export const readLocalPOs = () => {
+  try {
+    return JSON.parse(localStorage.getItem(PO_LOCAL_KEY) || '[]');
+  } catch {
+    return [];
+  }
+};
+
+const writeLocalPOs = (rows) => {
+  try {
+    localStorage.setItem(PO_LOCAL_KEY, JSON.stringify(rows));
+  } catch {
+    /* ignore */
+  }
+};
+
+export const generateNextPONumber = () => {
+  const pos = readLocalPOs();
+  let maxNum = 1000;
+  pos.forEach((p) => {
+    const m = String(p?.poNumber || '').match(/PO-(\d+)/i);
+    if (m) maxNum = Math.max(maxNum, parseInt(m[1], 10));
+  });
+  return `PO-${maxNum + 1}`;
+};
+
+/**
+ * Generate and create a finalized Purchase Order (PO)
+ */
+export const createPurchaseOrder = async ({
+  indentId,
+  poNumber,
+  vendorId,
+  vendorName,
+  vendorContactPerson,
+  vendorPhone,
+  vendorAddress,
+  vendorGst,
+  materialName,
+  specification,
+  color,
+  quantity,
+  uom,
+  rate,
+  subtotal,
+  taxPercent = 5,
+  taxAmount = 0,
+  grandTotal,
+  deliveryDate,
+  paymentTerm,
+  notes,
+  createdBy = 'Purchaser'
+}) => {
+  const createdAt = new Date().toISOString();
+  const finalPoNumber = poNumber || generateNextPONumber();
+
+  const poRecord = {
+    id: `po-${Date.now()}`,
+    poNumber: finalPoNumber,
+    indentId,
+    vendorId,
+    vendorName,
+    vendorContactPerson,
+    vendorPhone,
+    vendorAddress,
+    vendorGst,
+    materialName,
+    specification,
+    color,
+    quantity: Number(quantity),
+    uom,
+    rate: Number(rate),
+    subtotal: Number(subtotal),
+    taxPercent: Number(taxPercent),
+    taxAmount: Number(taxAmount),
+    grandTotal: Number(grandTotal),
+    deliveryDate,
+    paymentTerm,
+    notes,
+    createdBy,
+    createdAt
+  };
+
+  // 1. Try to record in Supabase purchase_orders table if exists
+  try {
+    await supabase.from('purchase_orders').insert({
+      po_number: finalPoNumber,
+      indent_id: indentId,
+      vendor_id: vendorId,
+      vendor_name: vendorName,
+      material_name: materialName,
+      quantity: Number(quantity),
+      uom,
+      rate: Number(rate),
+      grand_total: Number(grandTotal),
+      delivery_date: deliveryDate,
+      payment_term: paymentTerm,
+      notes,
+      created_by: createdBy,
+      created_at: createdAt
+    });
+  } catch {
+    /* fallback to local storage */
+  }
+
+  // 2. Advance the indent's stage in purchase_indents table to vendor_follow_up
+  const { error: indentUpdateErr } = await supabase
+    .from(TABLE)
+    .update({
+      current_stage: 'vendor_follow_up',
+      po_number: finalPoNumber,
+      material_name: materialName,
+      quantity: Number(quantity),
+      rate: Number(rate),
+      delivery_date: deliveryDate,
+      payment_term: paymentTerm,
+      po_created_at: createdAt,
+      po_created_by: createdBy
+    })
+    .eq('id', indentId);
+
+  if (indentUpdateErr) {
+    console.error('Supabase PO indent stage update failed:', indentUpdateErr);
+    throw new Error(indentUpdateErr.message || 'Failed to update indent stage');
+  }
+
+  // 3. Update localStorage indents
+  const localIndents = readLocal();
+  const updatedIndents = localIndents.map((item) => {
+    if (item.id === indentId || item.indentNumber === indentId) {
+      return {
+        ...item,
+        currentStage: 'vendor_follow_up',
+        poNumber: finalPoNumber,
+        materialName,
+        quantity: Number(quantity),
+        rate: Number(rate),
+        quotationRate: Number(rate),
+        deliveryDate,
+        paymentTerm,
+        poCreatedAt: createdAt,
+        poCreatedBy: createdBy
+      };
+    }
+    return item;
+  });
+  writeLocal(updatedIndents);
+
+  // 4. Save to PO storage
+  const pos = readLocalPOs();
+  writeLocalPOs([poRecord, ...pos]);
+
+  return { success: true, poNumber: finalPoNumber, poRecord };
 };
 
 // Compress image files to WebP (max 1600px, quality 0.78) to save Supabase bucket storage

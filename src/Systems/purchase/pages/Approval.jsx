@@ -24,7 +24,7 @@ import { useUnifiedAuth } from '../../../core/auth/UnifiedAuthContext';
 import { useToastAlert } from '../../../core/context/ToastAlertContext';
 import { canModify, isApexAdmin } from '../../order-to-delivery/utils/userAuthService';
 
-const VENDOR_TYPES = ['Regular', 'Three Party Approval'];
+const VENDOR_TYPES = ['Regular', 'Three Party'];
 
 export default function Approval() {
   const { user } = useUnifiedAuth();
@@ -43,7 +43,7 @@ export default function Approval() {
 
   // The required parameters in Approval
   const [decisionStatus, setDecisionStatus] = useState('Approved'); // 'Approved' | 'Hold' | 'Rejected'
-  const [vendorType, setVendorType] = useState('Regular'); // 'Regular' | 'Three Party Approval'
+  const [vendorType, setVendorType] = useState('Regular'); // 'Regular' | 'Three Party'
   const [approvedQuantity, setApprovedQuantity] = useState('');
   const [remarks, setRemarks] = useState('');
 
@@ -128,7 +128,7 @@ export default function Approval() {
     }
 
     if (!vendorType) {
-      showToast('Please select a Vendor Type (Regular or Three Party Approval).', 'error');
+      showToast('Please select a Vendor Type (Regular or Three Party).', 'error');
       return;
     }
 
@@ -383,6 +383,7 @@ export default function Approval() {
             <table className="w-full text-xs text-left">
               <thead className="bg-[#FAF6F0] text-stone-600 uppercase text-[10px] tracking-wider border-b border-[#E8DFD3]">
                 <tr>
+                  <th className="px-4 py-3 font-semibold text-left">Action</th>
                   <th className="px-4 py-3 font-semibold">Indent Info</th>
                   <th className="px-4 py-3 font-semibold">Requester & Date</th>
                   <th className="px-4 py-3 font-semibold">Material & Spec</th>
@@ -391,7 +392,6 @@ export default function Approval() {
                   <th className="px-4 py-3 font-semibold">Status</th>
                   <th className="px-4 py-3 font-semibold">Vendor Type</th>
                   <th className="px-4 py-3 font-semibold">Attachment</th>
-                  <th className="px-4 py-3 font-semibold text-right">Action</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#E8DFD3]/60">
@@ -402,6 +402,31 @@ export default function Approval() {
                       key={indent.id || indent.indentNumber}
                       className="hover:bg-[#FDFBF7] transition-colors"
                     >
+                      {/* Action Button (First column) */}
+                      <td className="px-4 py-3 whitespace-nowrap">
+                        {isActionable ? (
+                          <button
+                            onClick={() => openDecisionModal(indent)}
+                            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer shadow-2xs ${
+                              indent.status === 'Hold'
+                                ? 'bg-orange-600 hover:bg-orange-700 text-white'
+                                : 'bg-[#5B172E] hover:bg-[#431021] text-white'
+                            }`}
+                          >
+                            <span>{indent.status === 'Hold' ? 'Review Hold' : 'Review '}</span>
+                            <ChevronRight className="w-3 h-3" />
+                          </button>
+                        ) : (
+                          <button
+                            onClick={() => openDecisionModal(indent)}
+                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium text-stone-600 bg-stone-100 hover:bg-stone-200 cursor-pointer"
+                          >
+                            <Eye className="w-3 h-3" />
+                            <span>Details</span>
+                          </button>
+                        )}
+                      </td>
+
                       {/* Indent Info */}
                       <td className="px-4 py-3">
                         <span className="font-mono font-bold text-[#5B172E] text-xs">
@@ -475,31 +500,6 @@ export default function Approval() {
                           </a>
                         ) : (
                           <span className="text-stone-300 text-[11px]">—</span>
-                        )}
-                      </td>
-
-                      {/* Action Button */}
-                      <td className="px-4 py-3 text-right whitespace-nowrap">
-                        {isActionable ? (
-                          <button
-                            onClick={() => openDecisionModal(indent)}
-                            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer shadow-2xs ${
-                              indent.status === 'Hold'
-                                ? 'bg-orange-600 hover:bg-orange-700 text-white'
-                                : 'bg-[#5B172E] hover:bg-[#431021] text-white'
-                            }`}
-                          >
-                            <span>{indent.status === 'Hold' ? 'Review Hold' : 'Review & Decide'}</span>
-                            <ChevronRight className="w-3 h-3" />
-                          </button>
-                        ) : (
-                          <button
-                            onClick={() => openDecisionModal(indent)}
-                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium text-stone-600 bg-stone-100 hover:bg-stone-200 cursor-pointer"
-                          >
-                            <Eye className="w-3 h-3" />
-                            <span>Details</span>
-                          </button>
                         )}
                       </td>
                     </tr>
@@ -627,7 +627,7 @@ export default function Approval() {
                 </div>
               </div>
 
-              {/* Parameter 2: Vendor Type (Regular vs Three Party Approval) */}
+              {/* Parameter 2: Vendor Type (Regular vs Three Party) */}
               <div>
                 <label className="block text-xs font-bold text-stone-700 mb-1.5 uppercase tracking-wide">
                   2. Vendor Type <span className="text-red-500">*</span>
@@ -647,14 +647,14 @@ export default function Approval() {
                 </div>
                 <p className="text-[11px] text-stone-400 mt-1">
                   Select <span className="font-semibold text-stone-600">Regular</span> for standard approved vendors or{' '}
-                  <span className="font-semibold text-stone-600">Three Party Approval</span> when third-party sign-off is required.
+                  <span className="font-semibold text-stone-600">Three Party</span> when third-party sign-off is required.
                 </p>
               </div>
 
-              {/* Parameter 3: Remark Field */}
+              {/* Parameter 3: Remark Field (Optional) */}
               <div>
                 <label className="block text-xs font-bold text-stone-700 mb-1.5 uppercase tracking-wide">
-                  3. Remark / Comments {decisionStatus === 'Rejected' && <span className="text-red-500">*</span>}
+                  3. Remark / Comments <span className="text-stone-400 font-normal lowercase">(optional)</span>
                 </label>
                 <textarea
                   rows={3}
@@ -662,10 +662,10 @@ export default function Approval() {
                   onChange={(e) => setRemarks(e.target.value)}
                   placeholder={
                     decisionStatus === 'Rejected'
-                      ? 'Please specify reason for rejection...'
+                      ? 'Note reason for rejection (optional)...'
                       : decisionStatus === 'Hold'
-                      ? 'Note what clarification or action is awaited...'
-                      : 'Approval remarks or special instructions for vendor selection...'
+                      ? 'Note what clarification or action is awaited (optional)...'
+                      : 'Approval remarks or special instructions (optional)...'
                   }
                   className="w-full px-3.5 py-2 text-xs rounded-xl border border-[#DECDB8] bg-white text-stone-800 focus:outline-hidden focus:border-[#9B783E] focus:ring-1 focus:ring-[#9B783E] shadow-2xs resize-none"
                 />

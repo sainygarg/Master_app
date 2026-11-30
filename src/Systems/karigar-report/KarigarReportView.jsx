@@ -81,7 +81,7 @@ export default function KarigarReportView() {
       supabase
         .from('users')
         .select('id, user_name')
-        .eq('status', 'active')
+        .ilike('status', 'active')
         .order('user_name', { ascending: true })
         .then(({ data }) => {
           if (data) setAllUsers(data.map((u) => ({ id: u.id, name: u.user_name, username: u.user_name })));

@@ -63,6 +63,7 @@ export default function KarigarReportView() {
   const [formDate, setFormDate] = useState(() => new Date().toISOString().split('T')[0]);
   const [formWorkingTime, setFormWorkingTime] = useState('');
   const [formOrderId, setFormOrderId] = useState('');
+  const [formCustomerName, setFormCustomerName] = useState('');
   const [formRemark, setFormRemark] = useState('');
   const [allUsers, setAllUsers] = useState([]);
 
@@ -181,11 +182,6 @@ export default function KarigarReportView() {
       return;
     }
 
-    if (!formOrderId.trim()) {
-      showToast('Please enter an Order ID.', 'error');
-      return;
-    }
-
     setSubmitting(true);
     try {
       // Find matching user id if selected from registered users, or fallback to current user id if self
@@ -212,14 +208,16 @@ export default function KarigarReportView() {
         userId: targetUserId,
         karigarName: finalKarigarName,
         orderId: formOrderId.trim(),
+        customerName: formCustomerName.trim(),
         reportDate: formDate,
         workingTime: formWorkingTime.trim(),
         imageUrl: finalImageUrl,
         remark: formRemark.trim()
       });
 
-      showToast(`Report for ${finalKarigarName} (Order: ${formOrderId.trim()}) submitted successfully!`, 'success');
+      showToast(`Report for ${finalKarigarName}${formOrderId.trim() ? ` (Order: ${formOrderId.trim()})` : ''} submitted successfully!`, 'success');
       setFormOrderId('');
+      setFormCustomerName('');
       setFormWorkingTime('');
       setFormRemark('');
       handleRemoveImage();
@@ -658,26 +656,41 @@ export default function KarigarReportView() {
                 </div>
               </div>
 
-              {/* Row 2: Order ID & Working Time */}
+              {/* Row 2: Order ID, Customer Name & Working Time */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block font-bold text-stone-700 uppercase tracking-wide mb-1.5">
-                    Order ID <span className="text-red-500">*</span>
+                    Order ID
                   </label>
                   <input
                     type="text"
-                    required
                     placeholder="e.g. ORD-1042 or 1042"
                     value={formOrderId}
                     onChange={(e) => setFormOrderId(e.target.value)}
                     className="w-full px-3.5 py-2.5 rounded-xl border border-[#DECDB8] bg-white text-stone-900 font-mono font-medium focus:outline-hidden focus:border-[#9B783E] focus:ring-1 focus:ring-[#9B783E]"
                   />
                   <p className="text-[10px] text-stone-400 mt-1">
-                    Enter the Order ID you worked on.
+                    Enter the Order ID you worked on (optional).
                   </p>
                 </div>
 
                 <div>
+                  <label className="block font-bold text-stone-700 uppercase tracking-wide mb-1.5">
+                    Customer Name
+                  </label>
+                  <input
+                    type="text"
+                    placeholder="e.g. Priya Sharma"
+                    value={formCustomerName}
+                    onChange={(e) => setFormCustomerName(e.target.value)}
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#DECDB8] bg-white text-stone-900 font-medium focus:outline-hidden focus:border-[#9B783E] focus:ring-1 focus:ring-[#9B783E]"
+                  />
+                  <p className="text-[10px] text-stone-400 mt-1">
+                    Enter the Customer Name (optional).
+                  </p>
+                </div>
+
+                <div className="sm:col-span-2">
                   <label className="block font-bold text-stone-700 uppercase tracking-wide mb-1.5">
                     Working Time
                   </label>
@@ -793,7 +806,7 @@ export default function KarigarReportView() {
 
                 <button
                   type="submit"
-                  disabled={submitting || imageCompressing || !formOrderId.trim()}
+                  disabled={submitting || imageCompressing}
                   className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold text-white bg-[#5B172E] hover:bg-[#431021] disabled:opacity-50 cursor-pointer shadow-xs transition-all"
                 >
                   {submitting || imageCompressing ? (

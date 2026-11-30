@@ -167,7 +167,8 @@ export const fetchKarigarReports = async ({
         id: r.id,
         userId: r.user_id,
         karigarName: r.karigar_name,
-        orderId: r.order_id,
+        orderId: r.order_id || '',
+        customerName: r.customer_name || '',
         reportDate: r.report_date || r.created_at?.split('T')[0] || '',
         workingTime: r.working_time || '',
         imageUrl: r.image_url || '',
@@ -255,12 +256,13 @@ export const fetchDistinctKarigars = async (forceRefresh = false) => {
 /**
  * Submit a new Karigar Report
  */
-export const submitKarigarReport = async ({ userId, karigarName, orderId, reportDate, workingTime, imageUrl, remark }) => {
+export const submitKarigarReport = async ({ userId, karigarName, orderId, customerName, reportDate, workingTime, imageUrl, remark }) => {
   const newRow = {
     id: `REP-${Date.now()}`,
     user_id: userId || null,
     karigar_name: karigarName,
-    order_id: orderId.trim(),
+    order_id: orderId?.trim() || null,
+    customer_name: customerName?.trim() || null,
     report_date: reportDate || new Date().toISOString().split('T')[0],
     working_time: workingTime?.trim() || '',
     image_url: imageUrl || '',
@@ -275,6 +277,7 @@ export const submitKarigarReport = async ({ userId, karigarName, orderId, report
         user_id: newRow.user_id,
         karigar_name: newRow.karigar_name,
         order_id: newRow.order_id,
+        customer_name: newRow.customer_name,
         report_date: newRow.report_date,
         working_time: newRow.working_time,
         image_url: newRow.image_url,

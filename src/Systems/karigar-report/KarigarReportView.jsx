@@ -463,6 +463,7 @@ export default function KarigarReportView() {
                   <th className="px-4 py-3 font-semibold">Date</th>
                   <th className="px-4 py-3 font-semibold">Karigar Name</th>
                   <th className="px-4 py-3 font-semibold">Order ID</th>
+                  <th className="px-4 py-3 font-semibold">Customer Name</th>
                   <th className="px-4 py-3 font-semibold">Working Time</th>
                   <th className="px-4 py-3 font-semibold">Attachment</th>
                   <th className="px-4 py-3 font-semibold">Remark / Work Details</th>
@@ -491,9 +492,20 @@ export default function KarigarReportView() {
                         </span>
                       </td>
                       <td className="px-4 py-3 whitespace-nowrap">
-                        <span className="font-mono font-bold text-xs bg-stone-100 text-stone-800 px-2.5 py-1 rounded-md border border-stone-200">
-                          {row.orderId}
-                        </span>
+                        {row.orderId ? (
+                          <span className="font-mono font-bold text-xs bg-stone-100 text-stone-800 px-2.5 py-1 rounded-md border border-stone-200">
+                            {row.orderId}
+                          </span>
+                        ) : (
+                          <span className="text-stone-300 italic text-[11px]">—</span>
+                        )}
+                      </td>
+                      <td className="px-4 py-3 whitespace-nowrap text-stone-700 font-medium">
+                        {row.customerName ? (
+                          <span>{row.customerName}</span>
+                        ) : (
+                          <span className="text-stone-300 italic text-[11px]">—</span>
+                        )}
                       </td>
                       <td className="px-4 py-3 whitespace-nowrap text-stone-700">
                         {row.workingTime ? (

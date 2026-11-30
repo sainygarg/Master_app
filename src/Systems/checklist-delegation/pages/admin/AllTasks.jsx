@@ -907,11 +907,22 @@ const AllTasks = ({ defaultTab = "checklist", lockedTab = false }) => {
       return;
     }
 
-    // =================================================================
-    // NEW LOGIC: Check for mandatory attachments across all tabs
-    // =================================================================
     const selectedArray = Array.from(selectedItems);
 
+    // =================================================================
+    // MANDATORY STATUS CHECK: Block submit if status is not selected
+    // =================================================================
+    for (const id of selectedArray) {
+      const selectedStatus = statusData[id];
+      if (!selectedStatus || selectedStatus.trim() === "") {
+        showToast(`Please select a status for all selected tasks before submitting.`, "error");
+        return;
+      }
+    }
+
+    // =================================================================
+    // Check for mandatory attachments across all tabs
+    // =================================================================
     for (const id of selectedArray) {
       // Find the specific task object from your tasks state
       const task = tasks.find((t) => t.id === id || t.task_id === id);
@@ -926,8 +937,7 @@ const AllTasks = ({ defaultTab = "checklist", lockedTab = false }) => {
           task.attachment === true;
 
         // Check if the user has selected a status of "Done" or "yes"
-        // (You might not want to enforce attachment if they mark it "Not Done", but remove this extra condition if you want it strictly required on ANY submission)
-        const currentStatus = statusData[id] || ((activeTab === "checklist" || activeTab === "delegation") ? "yes" : "Done");
+        const currentStatus = statusData[id] || "";
         const isMarkedDone = ["done", "yes", "completed"].includes(currentStatus.toLowerCase());
 
         // If attachment is required, status is Done, and NO image is uploaded, block submission
@@ -1114,7 +1124,7 @@ const AllTasks = ({ defaultTab = "checklist", lockedTab = false }) => {
           const updates = {
             [completionField]: new Date(new Date().getTime() + (330 * 60000)).toISOString().replace('Z', '+05:30'),
             [remarksField]: remarksData[id] || null,
-            status: statusData[id] || ((activeTab === "checklist" || activeTab === "delegation") ? "yes" : "Done"),
+            status: statusData[id],
             admin_done: false
           };
           if (imageUrl) {
@@ -1660,7 +1670,7 @@ const AllTasks = ({ defaultTab = "checklist", lockedTab = false }) => {
                                                   ? !showHistory && (activeTab === "maintenance" || activeTab === "checklist" || activeTab === "ea" || activeTab === "delegation")
                                                     ? (
                                                       <select
-                                                        value={statusData[task.id] || (['yes', 'done', 'Done'].includes(task.status) ? ((activeTab === 'checklist' || activeTab === 'delegation') ? 'yes' : 'Done') : ['no', 'Not Done'].includes(task.status) ? ((activeTab === 'checklist' || activeTab === 'delegation') ? 'no' : 'Not Done') : task.status) || ""}
+                                                        value={statusData[task.id] || ""}
                                                         onChange={(e) => setStatusData(prev => ({ ...prev, [task.id]: e.target.value }))}
                                                         disabled={!selectedItems.has(task.id)}
                                                         className="block w-full py-1.5 pl-2 pr-7 text-xs sm:text-sm text-gray-700 bg-white border border-gray-200 rounded-md focus:border-purple-500 focus:outline-none disabled:bg-gray-50/50 disabled:text-gray-400 appearance-none shadow-sm cursor-pointer hover:border-gray-300 transition-colors"

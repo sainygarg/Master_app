@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { BarChart3, ClipboardList, CheckCircle2, PackageCheck, RotateCcw } from 'lucide-react';
-import { fetchIndents } from '../services/purchaseService';
+import { fetchPurchaseStageCounts as fetchIndents } from '../services/purchaseService';
 
 export default function Dashboard() {
   const [indents, setIndents] = useState([]);

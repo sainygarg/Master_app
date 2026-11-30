@@ -19,7 +19,7 @@ import {
   Eye,
   Layers
 } from 'lucide-react';
-import { fetchApprovalIndents, submitApproval } from '../services/purchaseService';
+import { fetchApprovalIndents, groupIndentsByNumber, submitApproval } from '../services/purchaseService';
 import { useUnifiedAuth } from '../../../core/auth/UnifiedAuthContext';
 import { useToastAlert } from '../../../core/context/ToastAlertContext';
 import { canModify, isApexAdmin } from '../../order-to-delivery/utils/userAuthService';
@@ -45,13 +45,14 @@ export default function Approval() {
   const [decisionStatus, setDecisionStatus] = useState('Approved'); // 'Approved' | 'Hold' | 'Rejected'
   const [vendorType, setVendorType] = useState('Regular'); // 'Regular' | 'Three Party'
   const [approvedQuantity, setApprovedQuantity] = useState('');
+  const [itemQuantities, setItemQuantities] = useState({});
   const [remarks, setRemarks] = useState('');
 
   const loadData = async () => {
     setLoading(true);
     try {
       const rows = await fetchApprovalIndents();
-      setIndents(rows);
+      setIndents(groupIndentsByNumber(rows));
     } catch {
       showToast('Could not load purchase indents.', 'error');
     } finally {
@@ -109,6 +110,11 @@ export default function Approval() {
     setDecisionStatus(indent.status === 'Hold' ? 'Hold' : 'Approved');
     setVendorType(indent.vendorType || 'Regular');
     setApprovedQuantity(indent.quantity);
+    const qMap = {};
+    (indent.items || [indent]).forEach((it) => {
+      qMap[it.id] = it.approvedQuantity ?? it.quantity ?? '';
+    });
+    setItemQuantities(qMap);
     setRemarks(indent.approvalRemarks || '');
     setIsModalOpen(true);
   };
@@ -137,6 +143,8 @@ export default function Approval() {
       const approverName = user?.name || user?.username || 'Approver';
       await submitApproval({
         indentId: selectedIndent.id,
+        indentNumber: selectedIndent.indentNumber,
+        itemQuantities: decisionStatus === 'Approved' ? itemQuantities : undefined,
         status: decisionStatus,
         vendorType,
         approvedQuantity: decisionStatus === 'Approved' ? approvedQuantity : selectedIndent.quantity,
@@ -147,7 +155,7 @@ export default function Approval() {
       // Update state locally immediately
       setIndents((prev) =>
         prev.map((item) => {
-          if (item.id === selectedIndent.id) {
+          if (item.indentNumber === selectedIndent.indentNumber || item.id === selectedIndent.id) {
             return {
               ...item,
               status: decisionStatus,
@@ -242,9 +250,6 @@ export default function Approval() {
         <div>
           <div className="flex items-center gap-2">
             <h1 className="font-serif text-2xl font-bold text-[#431021]">Purchase Approval</h1>
-            <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#F3ECE2] text-[#5B172E] border border-[#DECDB8]">
-              Stage 2
-            </span>
           </div>
           <p className="text-xs text-stone-500 mt-1">
             Review incoming indents. Approved items move forward to Vendor Selection; Hold items remain for re-evaluation; Rejected items are halted.

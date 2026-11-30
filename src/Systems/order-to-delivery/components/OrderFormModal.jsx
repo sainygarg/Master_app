@@ -855,7 +855,7 @@ export const OrderFormModal = ({ isOpen, onClose, onSubmitOrder, nextOrderId }) 
                                     e.stopPropagation();
                                     removeImage(item.uid, idx, 'design');
                                   }}
-                                  className="absolute top-1 right-1 p-1 bg-black/75 hover:bg-rose-600 text-white rounded-md sm:opacity-0 sm:group-hover:opacity-100 opacity-100 transition-all cursor-pointer z-10 shadow-sm"
+                                  className="absolute top-1 right-1 p-1 bg-black/75 hover:bg-rose-600 text-white rounded-md opacity-100 transition-all cursor-pointer z-10 shadow-sm"
                                   title="Delete photo"
                                 >
                                   <Trash2 className="w-3.5 h-3.5" />
@@ -910,7 +910,7 @@ export const OrderFormModal = ({ isOpen, onClose, onSubmitOrder, nextOrderId }) 
                                     e.stopPropagation();
                                     removeImage(item.uid, idx, 'inspiration');
                                   }}
-                                  className="absolute top-1 right-1 p-1 bg-black/75 hover:bg-rose-600 text-white rounded-md sm:opacity-0 sm:group-hover:opacity-100 opacity-100 transition-all cursor-pointer z-10 shadow-sm"
+                                  className="absolute top-1 right-1 p-1 bg-black/75 hover:bg-rose-600 text-white rounded-md opacity-100 transition-all cursor-pointer z-10 shadow-sm"
                                   title="Delete photo"
                                 >
                                   <Trash2 className="w-3.5 h-3.5" />

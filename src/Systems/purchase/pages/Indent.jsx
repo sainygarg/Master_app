@@ -1,8 +1,10 @@
-import React, { useEffect, useState } from 'react';
-import { PlusCircle, ClipboardList, X, Upload, Paperclip } from 'lucide-react';
+import React, { useEffect, useState, useMemo } from 'react';
+import { PlusCircle, ClipboardList, X, Upload, Paperclip, Plus, Trash2, ChevronDown, ChevronRight } from 'lucide-react';
 import {
-  fetchIndents,
+  fetchIndentList as fetchIndents,
+  groupIndentsByNumber,
   createIndent,
+  createIndentGroup,
   generateNextIndentNumber,
   uploadIndentAttachment
 } from '../services/purchaseService';
@@ -21,23 +23,29 @@ export default function Indent() {
   const [loading, setLoading] = useState(true);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
-  const [attachmentMode, setAttachmentMode] = useState('file'); // 'file' | 'url'
-  const [attachmentFile, setAttachmentFile] = useState(null);
-  const [attachmentUrlInput, setAttachmentUrlInput] = useState('');
 
   const [form, setForm] = useState({
     indentNumber: '',
     indentDate: new Date().toISOString().split('T')[0],
     requester: user?.name || user?.username || '',
     priority: 'Medium',
-    requiredDate: '',
-    materialName: '',
-    color: '',
-    size: '',
-    uom: 'Meters',
-    quantity: '',
-    specification: ''
+    requiredDate: ''
   });
+
+  const [items, setItems] = useState([
+    {
+      id: 1,
+      materialName: '',
+      color: '',
+      size: '',
+      uom: 'Meters',
+      quantity: '',
+      specification: '',
+      attachmentMode: 'file',
+      attachmentFile: null,
+      attachmentUrlInput: ''
+    }
+  ]);
 
   useEffect(() => {
     fetchIndents()
@@ -52,50 +60,132 @@ export default function Indent() {
       requester: user?.name || user?.username || '',
       priority: 'Medium',
       requiredDate: '',
-      materialName: '',
-      color: '',
-      size: '',
-      uom: 'Meters',
-      quantity: '',
       specification: ''
     });
-    setAttachmentMode('file');
-    setAttachmentFile(null);
-    setAttachmentUrlInput('');
+    setItems([
+      {
+        id: Date.now(),
+        materialName: '',
+        color: '',
+        size: '',
+        uom: 'Meters',
+        quantity: '',
+        specification: '',
+        attachmentMode: 'file',
+        attachmentFile: null,
+        attachmentUrlInput: ''
+      }
+    ]);
     setIsModalOpen(true);
+  };
+
+  const handleAddItem = () => {
+    setItems((prev) => [
+      ...prev,
+      {
+        id: Date.now() + Math.random(),
+        materialName: '',
+        color: '',
+        size: '',
+        uom: 'Meters',
+        quantity: '',
+        specification: '',
+        attachmentMode: 'file',
+        attachmentFile: null,
+        attachmentUrlInput: ''
+      }
+    ]);
+  };
+
+  const handleRemoveItem = (idx) => {
+    if (items.length <= 1) {
+      showToast('At least one material item is required.', 'info');
+      return;
+    }
+    setItems((prev) => prev.filter((_, i) => i !== idx));
+  };
+
+  const handleItemFieldChange = (idx, field, value) => {
+    setItems((prev) => {
+      const next = [...prev];
+      next[idx] = { ...next[idx], [field]: value };
+      return next;
+    });
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!form.indentNumber.trim() || !form.materialName.trim() || !form.quantity) {
-      showToast('Please fill Indent Number, Material Name, and Quantity.', 'error');
+    if (!form.indentNumber.trim()) {
+      showToast('Please specify an Indent Number.', 'error');
       return;
     }
+
+    // Validate that all items have Material Name and Quantity
+    for (let i = 0; i < items.length; i++) {
+      const it = items[i];
+      if (!it.materialName.trim()) {
+        showToast(`Material #${i + 1}: Please enter a Material Name.`, 'error');
+        return;
+      }
+      if (!it.quantity || Number(it.quantity) <= 0) {
+        showToast(`Material #${i + 1}: Please specify a valid Quantity.`, 'error');
+        return;
+      }
+    }
+
     setSubmitting(true);
     try {
-      let attachmentUrl = '';
-      let attachmentName = '';
-      if (attachmentMode === 'file' && attachmentFile) {
-        const uploaded = await uploadIndentAttachment(attachmentFile, form.indentNumber);
-        attachmentUrl = uploaded.url;
-        attachmentName = uploaded.name;
-      } else if (attachmentMode === 'url' && attachmentUrlInput.trim()) {
-        attachmentUrl = attachmentUrlInput.trim();
-        attachmentName = attachmentUrl.split('/').pop()?.split('?')[0] || 'External Link';
-      }
-      const created = await createIndent({
-        ...form,
-        attachmentUrl,
-        attachmentName
+      // Process attachments per material item
+      const processedItems = await Promise.all(
+        items.map(async (item) => {
+          let attachmentUrl = '';
+          let attachmentName = '';
+
+          if (item.attachmentMode === 'file' && item.attachmentFile) {
+            const uploaded = await uploadIndentAttachment(item.attachmentFile, form.indentNumber);
+            attachmentUrl = uploaded.url;
+            attachmentName = uploaded.name;
+          } else if (item.attachmentMode === 'url' && item.attachmentUrlInput?.trim()) {
+            attachmentUrl = item.attachmentUrlInput.trim();
+            attachmentName = attachmentUrl.split('/').pop()?.split('?')[0] || 'External Link';
+          }
+
+          return {
+            ...item,
+            attachmentUrl,
+            attachmentName,
+            specification: (item.specification || '').trim()
+          };
+        })
+      );
+
+      const createdRows = await createIndentGroup({
+        indentNumber: form.indentNumber.trim(),
+        indentDate: form.indentDate,
+        requester: form.requester,
+        priority: form.priority,
+        requiredDate: form.requiredDate,
+        items: processedItems
       });
-      setIndents((prev) => [created, ...prev]);
-      showToast(`Indent ${created.indentNumber} created.`, 'success');
+
+      setIndents((prev) => [...createdRows, ...prev]);
+      showToast(
+        `Indent ${form.indentNumber} created with ${items.length} material item(s) in group!`,
+        'success'
+      );
       setIsModalOpen(false);
     } catch (err) {
       showToast('Failed to create indent: ' + (err.message || 'Unknown error'), 'error');
     } finally {
       setSubmitting(false);
     }
+  };
+
+  const groupedIndents = useMemo(() => groupIndentsByNumber(indents), [indents]);
+  const [expandedIndents, setExpandedIndents] = useState({});
+
+  const toggleExpand = (indentNumber) => {
+    setExpandedIndents((prev) => ({ ...prev, [indentNumber]: !prev[indentNumber] }));
   };
 
   return (
@@ -143,63 +233,121 @@ export default function Indent() {
               </tr>
             </thead>
             <tbody className="divide-y divide-[#EFE7DC]">
-              {!loading && indents.length === 0 && (
+              {!loading && groupedIndents.length === 0 && (
                 <tr>
                   <td colSpan={11} className="py-12 px-4 text-center text-stone-500">
                     No indents raised yet. Click <strong>+ Create Indent</strong> to add one.
                   </td>
                 </tr>
               )}
-              {indents.map((row) => (
-                <tr key={row.id} className="hover:bg-[#FCFAF7]">
-                  <td className="py-3 px-4 font-mono font-bold text-[#5B172E]">{row.indentNumber}</td>
-                  <td className="py-3 px-4 text-stone-600">{row.indentDate || '—'}</td>
-                  <td className="py-3 px-4 font-semibold text-stone-800">{row.requester || '—'}</td>
-                  <td className="py-3 px-4">
-                    <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
-                      row.priority === 'Urgent' ? 'bg-rose-100 text-rose-800' :
-                      row.priority === 'High' ? 'bg-amber-100 text-amber-800' :
-                      'bg-stone-100 text-stone-700'
-                    }`}>
-                      {row.priority}
-                    </span>
-                  </td>
-                  <td className="py-3 px-4 whitespace-nowrap">
-                    <span className={`inline-block px-2 py-0.5 rounded-full text-[10px] font-bold ${
-                      row.status === 'Approved' ? 'bg-emerald-100 text-emerald-800' :
-                      row.status === 'Hold' ? 'bg-amber-100 text-amber-800' :
-                      row.status === 'Rejected' ? 'bg-rose-100 text-rose-800' :
-                      'bg-stone-100 text-stone-700'
-                    }`}>
-                      {row.status || 'Pending Approval'}
-                    </span>
-                  </td>
-                  <td className="py-3 px-4 text-stone-600">{row.requiredDate || '—'}</td>
-                  <td className="py-3 px-4 font-semibold text-stone-900">{row.materialName}</td>
-                  <td className="py-3 px-4 text-stone-600">
-                    {[row.color, row.size].filter(Boolean).join(' • ') || '—'}
-                  </td>
-                  <td className="py-3 px-4 font-bold text-stone-800">
-                    {row.quantity} {row.uom}
-                  </td>
-                  <td className="py-3 px-4">
-                    {row.attachmentUrl ? (
-                      <a
-                        href={row.attachmentUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="inline-flex items-center gap-1 text-[#5B172E] hover:underline font-semibold"
-                      >
-                        <Paperclip className="w-3.5 h-3.5" />
-                        <span>{row.attachmentName || 'View'}</span>
-                      </a>
-                    ) : '—'}
-                  </td>
-                  <td className="py-3 px-4 text-stone-600 max-w-xs truncate" title={row.specification}>
-                    {row.specification || '—'}
-                  </td>
-                </tr>
-              ))}
+              {groupedIndents.map((row) => {
+                const isMulti = row.items.length > 1;
+                const isExpanded = !!expandedIndents[row.indentNumber];
+                const first = row.items[0] || row;
+                return (
+                  <React.Fragment key={row.indentNumber || row.id}>
+                    <tr
+                      onClick={() => isMulti && toggleExpand(row.indentNumber)}
+                      className={`hover:bg-[#FCFAF7] ${isMulti ? 'cursor-pointer select-none' : ''}`}
+                    >
+                      <td className="py-3 px-4 font-bold text-[#5B172E] whitespace-nowrap">
+                        <div className="flex items-center gap-1.5">
+                          {isMulti && (
+                            <span className="text-stone-400">
+                              {isExpanded ? <ChevronDown className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}
+                            </span>
+                          )}
+                          <span>{row.indentNumber}</span>
+                        </div>
+                      </td>
+                      <td className="py-3 px-4 text-stone-600 whitespace-nowrap">{row.indentDate || '—'}</td>
+                      <td className="py-3 px-4 font-semibold text-stone-800 whitespace-nowrap">{row.requester || '—'}</td>
+                      <td className="py-3 px-4">
+                        <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                          row.priority === 'Urgent' ? 'bg-rose-100 text-rose-800' :
+                          row.priority === 'High' ? 'bg-amber-100 text-amber-800' :
+                          'bg-stone-100 text-stone-700'
+                        }`}>
+                          {row.priority}
+                        </span>
+                      </td>
+                      <td className="py-3 px-4 whitespace-nowrap">
+                        <span className={`inline-block px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                          row.status === 'Approved' ? 'bg-emerald-100 text-emerald-800' :
+                          row.status === 'Hold' ? 'bg-amber-100 text-amber-800' :
+                          row.status === 'Rejected' ? 'bg-rose-100 text-rose-800' :
+                          'bg-stone-100 text-stone-700'
+                        }`}>
+                          {row.status || 'Pending Approval'}
+                        </span>
+                      </td>
+                      <td className="py-3 px-4 text-stone-600 whitespace-nowrap">{row.requiredDate || '—'}</td>
+                      <td className="py-3 px-4 font-semibold text-stone-900">
+                        <div className="flex items-center gap-1.5">
+                          <span className="truncate max-w-[180px]" title={row.items.map((i) => i.materialName).join(', ')}>
+                            {first.materialName}
+                          </span>
+                          {isMulti && (
+                            <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-stone-100 text-stone-600 shrink-0">
+                              +{row.items.length - 1} more
+                            </span>
+                          )}
+                        </div>
+                      </td>
+                      <td className="py-3 px-4 text-stone-600 whitespace-nowrap">
+                        {isMulti ? 'Multiple' : ([first.color, first.size].filter(Boolean).join(' • ') || '—')}
+                      </td>
+                      <td className="py-3 px-4 font-bold text-stone-800 whitespace-nowrap">
+                        {isMulti ? `${row.items.length} items` : `${first.quantity} ${first.uom}`}
+                      </td>
+                      <td className="py-3 px-4">
+                        {!isMulti && first.attachmentUrl ? (
+                          <a
+                            href={first.attachmentUrl}
+                            target="_blank"
+                            rel="noreferrer"
+                            onClick={(e) => e.stopPropagation()}
+                            className="inline-flex items-center gap-1 text-[#5B172E] hover:underline font-semibold"
+                          >
+                            <Paperclip className="w-3.5 h-3.5" />
+                            <span className="truncate max-w-[120px]">{first.attachmentName || 'View'}</span>
+                          </a>
+                        ) : (isMulti ? <span className="text-stone-400">—</span> : '—')}
+                      </td>
+                      <td className="py-3 px-4 text-stone-600 max-w-xs truncate" title={first.specification}>
+                        {isMulti ? '—' : (first.specification || '—')}
+                      </td>
+                    </tr>
+
+                    {isMulti && isExpanded && row.items.map((it, idx) => (
+                      <tr key={it.id || idx} className="bg-[#FAF8F5] text-xs border-t border-[#EFE7DC]/60">
+                        <td className="py-2 px-4 pl-9 text-stone-400" colSpan={6}>
+                          Item #{idx + 1}
+                        </td>
+                        <td className="py-2 px-4 font-semibold text-stone-800">{it.materialName}</td>
+                        <td className="py-2 px-4 text-stone-600">{[it.color, it.size].filter(Boolean).join(' • ') || '—'}</td>
+                        <td className="py-2 px-4 font-bold text-stone-800 whitespace-nowrap">{it.quantity} {it.uom}</td>
+                        <td className="py-2 px-4">
+                          {it.attachmentUrl ? (
+                            <a
+                              href={it.attachmentUrl}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="inline-flex items-center gap-1 text-[#5B172E] hover:underline font-semibold"
+                            >
+                              <Paperclip className="w-3 h-3" />
+                              <span className="truncate max-w-[120px]">{it.attachmentName || 'View'}</span>
+                            </a>
+                          ) : '—'}
+                        </td>
+                        <td className="py-2 px-4 text-stone-600 max-w-xs truncate" title={it.specification}>
+                          {it.specification || '—'}
+                        </td>
+                      </tr>
+                    ))}
+                  </React.Fragment>
+                );
+              })}
             </tbody>
           </table>
         </div>
@@ -276,120 +424,187 @@ export default function Indent() {
                     className="w-full px-3 py-2 rounded-lg border border-[#DECDB8] bg-white"
                   />
                 </div>
-                <div>
-                  <label className="block font-semibold text-stone-700 mb-1">Material Name *</label>
-                  <input
-                    type="text"
-                    required
-                    value={form.materialName}
-                    onChange={(e) => setForm({ ...form, materialName: e.target.value })}
-                    placeholder="e.g. Pure Organza Silk"
-                    className="w-full px-3 py-2 rounded-lg border border-[#DECDB8] bg-white"
-                  />
-                </div>
-                <div>
-                  <label className="block font-semibold text-stone-700 mb-1">Color</label>
-                  <input
-                    type="text"
-                    value={form.color}
-                    onChange={(e) => setForm({ ...form, color: e.target.value })}
-                    placeholder="e.g. Ivory, Maroon"
-                    className="w-full px-3 py-2 rounded-lg border border-[#DECDB8] bg-white"
-                  />
-                </div>
-                <div>
-                  <label className="block font-semibold text-stone-700 mb-1">Size</label>
-                  <input
-                    type="text"
-                    value={form.size}
-                    onChange={(e) => setForm({ ...form, size: e.target.value })}
-                    placeholder="e.g. 44 inch / M"
-                    className="w-full px-3 py-2 rounded-lg border border-[#DECDB8] bg-white"
-                  />
-                </div>
-                <div>
-                  <label className="block font-semibold text-stone-700 mb-1">UOM *</label>
-                  <select
-                    value={form.uom}
-                    onChange={(e) => setForm({ ...form, uom: e.target.value })}
-                    className="w-full px-3 py-2 rounded-lg border border-[#DECDB8] bg-white"
-                  >
-                    {UOMS.map((u) => (
-                      <option key={u} value={u}>{u}</option>
-                    ))}
-                  </select>
-                </div>
-                <div>
-                  <label className="block font-semibold text-stone-700 mb-1">Quantity *</label>
-                  <input
-                    type="number"
-                    min="0.01"
-                    step="any"
-                    required
-                    value={form.quantity}
-                    onChange={(e) => setForm({ ...form, quantity: e.target.value })}
-                    placeholder="e.g. 25"
-                    className="w-full px-3 py-2 rounded-lg border border-[#DECDB8] bg-white"
-                  />
-                </div>
-                <div className="sm:col-span-2">
-                  <div className="flex items-center justify-between mb-1">
-                    <label className="block font-semibold text-stone-700">Attachment (Image / PDF / Doc / URL)</label>
-                    <div className="flex items-center gap-1 bg-[#FAF5EE] p-0.5 rounded-lg border border-[#DECDB8] text-[11px]">
-                      <button
-                        type="button"
-                        onClick={() => setAttachmentMode('file')}
-                        className={`px-2 py-0.5 rounded-md font-semibold cursor-pointer ${
-                          attachmentMode === 'file' ? 'bg-[#5B172E] text-white' : 'text-stone-600'
-                        }`}
-                      >
-                        Upload File
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setAttachmentMode('url')}
-                        className={`px-2 py-0.5 rounded-md font-semibold cursor-pointer ${
-                          attachmentMode === 'url' ? 'bg-[#5B172E] text-white' : 'text-stone-600'
-                        }`}
-                      >
-                        Direct URL
-                      </button>
-                    </div>
+
+                {/* Dynamic Materials List */}
+                <div className="sm:col-span-2 space-y-3">
+                  <div className="border-b border-[#E8DFD3] pb-2">
+                    <span className="font-bold text-xs uppercase tracking-wider text-[#5B172E]">
+                      Material Items ({items.length})
+                    </span>
                   </div>
-                  {attachmentMode === 'file' ? (
-                    <label className="flex items-center justify-center gap-2 px-4 py-3 border-2 border-dashed border-[#DECDB8] hover:border-[#5B172E] rounded-xl bg-[#FAF8F5] text-stone-600 cursor-pointer">
-                      <Upload className="w-4 h-4 text-[#C5A059]" />
-                      <span>
-                        {attachmentFile
-                          ? attachmentFile.name
-                          : 'Upload Image (auto-compressed), PDF, Word, or Excel'}
-                      </span>
-                      <input
-                        type="file"
-                        accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.csv"
-                        className="hidden"
-                        onChange={(e) => setAttachmentFile(e.target.files?.[0] || null)}
-                      />
-                    </label>
-                  ) : (
-                    <input
-                      type="url"
-                      value={attachmentUrlInput}
-                      onChange={(e) => setAttachmentUrlInput(e.target.value)}
-                      placeholder="https://..."
-                      className="w-full px-3 py-2 rounded-lg border border-[#DECDB8] bg-white"
-                    />
-                  )}
-                </div>
-                <div className="sm:col-span-2">
-                  <label className="block font-semibold text-stone-700 mb-1">Specification</label>
-                  <textarea
-                    rows={3}
-                    value={form.specification}
-                    onChange={(e) => setForm({ ...form, specification: e.target.value })}
-                    placeholder="Material grade, GSM, weave, or vendor instructions..."
-                    className="w-full px-3 py-2 rounded-lg border border-[#DECDB8] bg-white"
-                  />
+
+                  {items.map((item, idx) => (
+                    <div
+                      key={item.id}
+                      className="p-3.5 rounded-xl border border-[#DECDB8] bg-[#FAF8F5] relative transition-all"
+                    >
+                      <div className="flex items-center justify-between mb-2.5">
+                        <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-[#DECDB8]/40 text-[#5B172E]">
+                          Item #{idx + 1}
+                        </span>
+                        {items.length > 1 && (
+                          <button
+                            type="button"
+                            onClick={() => handleRemoveItem(idx)}
+                            className="text-stone-400 hover:text-red-600 p-1 rounded-lg hover:bg-red-50 transition-colors cursor-pointer"
+                            title="Remove this item"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        )}
+                      </div>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div className="sm:col-span-2">
+                          <label className="block text-xs font-semibold text-stone-700 mb-1">
+                            Material Name *
+                          </label>
+                          <input
+                            type="text"
+                            required
+                            value={item.materialName}
+                            onChange={(e) => handleItemFieldChange(idx, 'materialName', e.target.value)}
+                            placeholder="e.g. Pure Organza Silk"
+                            className="w-full px-3 py-1.5 text-xs rounded-lg border border-[#DECDB8] bg-white focus:outline-none focus:border-[#5B172E]"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-xs font-semibold text-stone-700 mb-1">
+                            Color
+                          </label>
+                          <input
+                            type="text"
+                            value={item.color}
+                            onChange={(e) => handleItemFieldChange(idx, 'color', e.target.value)}
+                            placeholder="e.g. Ivory, Maroon"
+                            className="w-full px-3 py-1.5 text-xs rounded-lg border border-[#DECDB8] bg-white focus:outline-none focus:border-[#5B172E]"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-xs font-semibold text-stone-700 mb-1">
+                            Size
+                          </label>
+                          <input
+                            type="text"
+                            value={item.size}
+                            onChange={(e) => handleItemFieldChange(idx, 'size', e.target.value)}
+                            placeholder="e.g. 44 inch / M"
+                            className="w-full px-3 py-1.5 text-xs rounded-lg border border-[#DECDB8] bg-white focus:outline-none focus:border-[#5B172E]"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-xs font-semibold text-stone-700 mb-1">
+                            UOM *
+                          </label>
+                          <select
+                            value={item.uom}
+                            onChange={(e) => handleItemFieldChange(idx, 'uom', e.target.value)}
+                            className="w-full px-3 py-1.5 text-xs rounded-lg border border-[#DECDB8] bg-white focus:outline-none focus:border-[#5B172E]"
+                          >
+                            {UOMS.map((u) => (
+                              <option key={u} value={u}>{u}</option>
+                            ))}
+                          </select>
+                        </div>
+                        <div>
+                          <label className="block text-xs font-semibold text-stone-700 mb-1">
+                            Quantity *
+                          </label>
+                          <input
+                            type="number"
+                            min="0.01"
+                            step="any"
+                            required
+                            value={item.quantity}
+                            onChange={(e) => handleItemFieldChange(idx, 'quantity', e.target.value)}
+                            placeholder="e.g. 25"
+                            className="w-full px-3 py-1.5 text-xs rounded-lg border border-[#DECDB8] bg-white focus:outline-none focus:border-[#5B172E]"
+                          />
+                        </div>
+
+                        {/* Specification per material */}
+                        <div className="sm:col-span-2">
+                          <label className="block text-xs font-semibold text-stone-700 mb-1">
+                            Specification & Notes
+                          </label>
+                          <textarea
+                            rows={2}
+                            value={item.specification}
+                            onChange={(e) => handleItemFieldChange(idx, 'specification', e.target.value)}
+                            placeholder="Material grade, GSM, weave, or special instructions..."
+                            className="w-full px-3 py-1.5 text-xs rounded-lg border border-[#DECDB8] bg-white focus:outline-none focus:border-[#5B172E]"
+                          />
+                        </div>
+
+                        {/* Attachment per material */}
+                        <div className="sm:col-span-2">
+                          <div className="flex items-center justify-between mb-1">
+                            <label className="block text-xs font-semibold text-stone-700">
+                              Attachment (Image / PDF / Doc / URL)
+                            </label>
+                            <div className="flex items-center gap-1 bg-[#FAF5EE] p-0.5 rounded-lg border border-[#DECDB8] text-[10px]">
+                              <button
+                                type="button"
+                                onClick={() => handleItemFieldChange(idx, 'attachmentMode', 'file')}
+                                className={`px-2 py-0.5 rounded-md font-semibold cursor-pointer ${
+                                  item.attachmentMode === 'file' ? 'bg-[#5B172E] text-white' : 'text-stone-600'
+                                }`}
+                              >
+                                File
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => handleItemFieldChange(idx, 'attachmentMode', 'url')}
+                                className={`px-2 py-0.5 rounded-md font-semibold cursor-pointer ${
+                                  item.attachmentMode === 'url' ? 'bg-[#5B172E] text-white' : 'text-stone-600'
+                                }`}
+                              >
+                                URL
+                              </button>
+                            </div>
+                          </div>
+
+                          {item.attachmentMode === 'file' ? (
+                            <label className="flex items-center justify-center gap-2 px-3 py-2 border-2 border-dashed border-[#DECDB8] hover:border-[#5B172E] rounded-xl bg-white text-stone-600 text-xs cursor-pointer">
+                              <Upload className="w-3.5 h-3.5 text-[#C5A059]" />
+                              <span className="truncate max-w-[280px]">
+                                {item.attachmentFile
+                                  ? item.attachmentFile.name
+                                  : 'Upload Sample / PDF / Specs'}
+                              </span>
+                              <input
+                                type="file"
+                                accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.csv"
+                                className="hidden"
+                                onChange={(e) =>
+                                  handleItemFieldChange(idx, 'attachmentFile', e.target.files?.[0] || null)
+                                }
+                              />
+                            </label>
+                          ) : (
+                            <input
+                              type="url"
+                              value={item.attachmentUrlInput || ''}
+                              onChange={(e) => handleItemFieldChange(idx, 'attachmentUrlInput', e.target.value)}
+                              placeholder="https://..."
+                              className="w-full px-3 py-1.5 text-xs rounded-lg border border-[#DECDB8] bg-white focus:outline-none focus:border-[#5B172E]"
+                            />
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+
+                  <div className="flex justify-end pt-1">
+                    <button
+                      type="button"
+                      onClick={handleAddItem}
+                      className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#5B172E] hover:bg-[#431021] text-white rounded-xl text-xs font-bold transition-all shadow-sm cursor-pointer hover:shadow"
+                    >
+                      <Plus className="w-4 h-4" />
+                      Add Material
+                    </button>
+                  </div>
                 </div>
               </div>
 

@@ -105,13 +105,13 @@ export default function ProductionControlView() {
       const [chkRes, delRes] = await Promise.all([
         supabase
           .from('checklist')
-          .select('*')
+          .select('task_id, task_description, name, department, planned_date, task_start_date, status, pc_target_date, remark')
           .is('submission_date', null)
           .order('planned_date', { ascending: true })
           .catch(() => ({ data: [] })),
         supabase
           .from('delegation')
-          .select('*')
+          .select('task_id, task_description, name, department, planned_date, task_start_date, status, pc_target_date, remarks')
           .neq('status', 'Done')
           .order('task_start_date', { ascending: true })
           .catch(() => ({ data: [] }))
@@ -383,16 +383,16 @@ export default function ProductionControlView() {
   const currentStage = currentSystem?.stages.find(st => st.id === activeStageView);
 
   return (
-    <div className="w-full min-w-0 bg-[#F8F9FA] min-h-screen text-[#1A1A1A]">
-      {/* Top Banner Header */}
-      <div className="bg-white border-b border-gray-200 sticky top-0 z-20 shadow-xs">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+    <div className="w-full min-w-0 bg-[#F8F9FA] min-h-full text-[#1A1A1A] pb-10">
+      {/* Top Banner Header - Cleanly integrated without double-fixed conflict */}
+      <div className="bg-white border-b border-gray-200 shadow-2xs rounded-2xl mb-6">
+        <div className="px-4 sm:px-6 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             {/* Back button logic */}
             {activeStageView ? (
               <button
                 onClick={() => setActiveStageView(null)}
-                className="p-2 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700 transition-colors cursor-pointer mr-1"
+                className="p-2 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700 transition-colors cursor-pointer mr-1 shrink-0"
                 title="Back to Stages List"
               >
                 <ArrowLeft className="w-4 h-4" />
@@ -400,31 +400,31 @@ export default function ProductionControlView() {
             ) : activeSystemView ? (
               <button
                 onClick={() => { setActiveSystemView(null); setActiveStageView(null); }}
-                className="p-2 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700 transition-colors cursor-pointer mr-1"
+                className="p-2 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700 transition-colors cursor-pointer mr-1 shrink-0"
                 title="Back to Systems"
               >
                 <ArrowLeft className="w-4 h-4" />
               </button>
             ) : null}
 
-            <div className="w-10 h-10 rounded-xl bg-[#5B172E] text-white flex items-center justify-center font-bold text-sm shadow-xs">
+            <div className="w-10 h-10 rounded-xl bg-[#5B172E] text-white flex items-center justify-center font-bold text-sm shadow-xs shrink-0">
               PC
             </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h1 className="text-xl font-bold text-gray-900 tracking-tight">
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <h1 className="text-lg sm:text-xl font-bold text-gray-900 tracking-tight truncate">
                   {activeStageView
                     ? `${currentStage?.name} (Stage ${currentStage?.index})`
                     : activeSystemView
                     ? currentSystem?.title
                     : 'Process Control'}
                 </h1>
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
                   Live · Updated {currentTimeStr}
                 </span>
               </div>
-              <p className="text-xs text-gray-500 mt-0.5">
+              <p className="text-xs text-gray-500 mt-0.5 truncate">
                 {activeStageView
                   ? 'Active garment & task entries · Click Update to set PC date and remarks in modal'
                   : activeSystemView
@@ -434,18 +434,18 @@ export default function ProductionControlView() {
             </div>
           </div>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2.5 shrink-0 self-end sm:self-center">
             {activeStageView ? (
               <button
                 onClick={() => setActiveStageView(null)}
-                className="px-3.5 py-1.5 rounded-xl text-xs font-bold text-stone-700 bg-gray-100 hover:bg-gray-200 transition-colors"
+                className="px-3.5 py-1.5 rounded-xl text-xs font-bold text-stone-700 bg-gray-100 hover:bg-gray-200 transition-colors cursor-pointer"
               >
                 ← Back to Stages
               </button>
             ) : activeSystemView ? (
               <button
                 onClick={() => { setActiveSystemView(null); setActiveStageView(null); }}
-                className="px-3.5 py-1.5 rounded-xl text-xs font-bold text-stone-700 bg-gray-100 hover:bg-gray-200 transition-colors"
+                className="px-3.5 py-1.5 rounded-xl text-xs font-bold text-stone-700 bg-gray-100 hover:bg-gray-200 transition-colors cursor-pointer"
               >
                 ← Back to Systems
               </button>
@@ -454,7 +454,7 @@ export default function ProductionControlView() {
             <button
               onClick={loadData}
               disabled={ordersLoading || tasksLoading}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold text-gray-700 bg-white border border-gray-200 hover:bg-gray-50 transition-colors shadow-xs"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold text-gray-700 bg-white border border-gray-200 hover:bg-gray-50 transition-colors shadow-xs cursor-pointer"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${ordersLoading || tasksLoading ? 'animate-spin' : ''}`} />
               <span>Refresh</span>
@@ -463,7 +463,7 @@ export default function ProductionControlView() {
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+      <div className="w-full space-y-6">
 
         {/* ========================================================================= */}
         {/* VIEW 1: MAIN PC DASHBOARD (EXACTLY 2 SYSTEM CARDS)                        */}

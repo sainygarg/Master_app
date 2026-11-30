@@ -87,7 +87,7 @@ export function refreshChecklistDelegationPendingCounts() {
  * sidebar badges). Hydrates immediately from cache (0ms) so badges never flash or vanish.
  * Deduplicates in-flight fetches across multiple hook instances (MasterLayout + AdminLayout).
  */
-export function useChecklistDelegationPendingCounts(pollMs = 60000) {
+export function useChecklistDelegationPendingCounts(pollMs = 60000, enabled = true) {
   const [counts, setCounts] = useState(() => readCache() || currentCounts);
 
   useEffect(() => {
@@ -99,6 +99,12 @@ export function useChecklistDelegationPendingCounts(pollMs = 60000) {
 
     // Subscribe to shared updates
     listeners.add(setCounts);
+
+    if (!enabled) {
+      return () => {
+        listeners.delete(setCounts);
+      };
+    }
 
     // Initial background refresh
     refreshChecklistDelegationPendingCounts();
@@ -114,7 +120,7 @@ export function useChecklistDelegationPendingCounts(pollMs = 60000) {
       listeners.delete(setCounts);
       clearInterval(id);
     };
-  }, [pollMs]);
+  }, [pollMs, enabled]);
 
   return counts;
 }

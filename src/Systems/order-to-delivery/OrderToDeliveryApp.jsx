@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import confetti from 'canvas-confetti';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useUnifiedAuth } from '../../core/auth/UnifiedAuthContext';
+import { useToastAlert } from '../../core/context/ToastAlertContext';
 import { Sidebar } from './components/Sidebar';
 import { LoginPage } from './components/LoginPage';
 import { DashboardView } from './components/DashboardView';
@@ -57,11 +58,6 @@ export function App() {
     }
   };
 
-  useEffect(() => {
-    loadUsers();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
   // Authentication State directly connected to UnifiedAuthContext
   const { user: currentUser, login: setUnifiedLogin, logout: handleLogout } = useUnifiedAuth();
 
@@ -82,6 +78,12 @@ export function App() {
   const currentView = location.pathname === '/settings'
     ? 'settings'
     : (VIEWS.includes(pathSegs[1]) ? pathSegs[1] : 'orders'); // default to Orders page
+
+  useEffect(() => {
+    if (currentView !== 'settings') return;
+    loadUsers();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [currentView]);
   const selectedStageId = STAGES.some((s) => s.id === pathSegs[2]) ? pathSegs[2] : STAGES[0].id;
 
   // Keeps the latest requested stage so setSelectedStageId(x); setCurrentView('stages') works in one tick
@@ -140,6 +142,7 @@ export function App() {
 
   // Toast
   const [toast, setToast] = useState(null);
+  const { showToast } = useToastAlert();
 
   // Load orders from the database
   const loadOrders = async () => {

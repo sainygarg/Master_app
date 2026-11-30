@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { fetchIndents } from '../services/purchaseService';
+import { fetchPurchaseStageCounts } from '../services/purchaseService';
 
 const EMPTY_PURCHASE_COUNTS = {
   approval: 0,
@@ -28,7 +28,7 @@ function notifyListeners() {
 
 export async function refreshPurchasePendingCounts() {
   try {
-    const indents = await fetchIndents();
+    const indents = await fetchPurchaseStageCounts();
     if (!Array.isArray(indents)) return currentCounts;
 
     // 1. Approval pending count (Stage 2: Pending Approval or Hold)
@@ -82,11 +82,17 @@ export async function refreshPurchasePendingCounts() {
   }
 }
 
-export function usePurchasePendingCounts() {
+export function usePurchasePendingCounts(enabled = true) {
   const [counts, setCounts] = useState(currentCounts);
 
   useEffect(() => {
     listeners.add(setCounts);
+    if (!enabled) {
+      return () => {
+        listeners.delete(setCounts);
+      };
+    }
+
     refreshPurchasePendingCounts();
 
     const interval = setInterval(refreshPurchasePendingCounts, 30000);
@@ -94,7 +100,7 @@ export function usePurchasePendingCounts() {
       listeners.delete(setCounts);
       clearInterval(interval);
     };
-  }, []);
+  }, [enabled]);
 
   return counts;
 }

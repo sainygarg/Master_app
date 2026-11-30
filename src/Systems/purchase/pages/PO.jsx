@@ -21,7 +21,7 @@ import {
   Download,
   AlertCircle
 } from 'lucide-react';
-import { fetchIndents, createPurchaseOrder, generateNextPONumber } from '../services/purchaseService';
+import { fetchPOStageIndents as fetchIndents, groupIndentsByNumber, createPurchaseOrder, generateNextPONumber } from '../services/purchaseService';
 import { fetchMasters, getCachedMasters } from '../../order-to-delivery/utils/masterDirectoryService';
 import { useUnifiedAuth } from '../../../core/auth/UnifiedAuthContext';
 import { useToastAlert } from '../../../core/context/ToastAlertContext';
@@ -65,27 +65,25 @@ export default function PO() {
   const [deliveryDate, setDeliveryDate] = useState('');
   const [taxPercent, setTaxPercent] = useState(5);
   const [poNotes, setPoNotes] = useState('');
+  const [poItems, setPoItems] = useState([]);
   const [submitting, setSubmitting] = useState(false);
 
   const loadData = async () => {
     setLoading(true);
     try {
-      const [allIndents, allVendors] = await Promise.all([
-        fetchIndents(),
-        fetchMasters('vendor')
-      ]);
+      const allIndents = await fetchIndents();
 
-      if (Array.isArray(allVendors)) {
-        setVendorList(allVendors);
-      }
-
-      // Pending Tab: Indents ready for PO creation (currentStage === 'po')
-      const poReady = (allIndents || []).filter((i) => i.currentStage === 'po');
+      // Pending Tab: Indents ready for PO creation (currentStage === 'po'), grouped by indentNumber
+      const poReady = groupIndentsByNumber(
+        (allIndents || []).filter((i) => i.currentStage === 'po')
+      );
       setIndents(poReady);
 
       // History Tab: Indents that have moved past PO (to vendor_follow_up, receiving, qc, etc.)
-      const pastPO = (allIndents || []).filter(
-        (i) => i.poNumber || ['vendor_follow_up', 'receiving', 'quality_check', 'return', 'completed'].includes(i.currentStage)
+      const pastPO = groupIndentsByNumber(
+        (allIndents || []).filter(
+          (i) => i.poNumber || ['vendor_follow_up', 'receiving', 'quality_check', 'return', 'completed'].includes(i.currentStage)
+        )
       );
       setHistoryIndents(pastPO);
     } catch (e) {
@@ -117,6 +115,7 @@ export default function PO() {
       setUom('');
       setRate('');
       setDeliveryDate('');
+      setPoItems([]);
       return;
     }
 
@@ -145,6 +144,18 @@ export default function PO() {
     setDeliveryDate(matched.deliveryDate || '');
     setTaxPercent(5);
     setPoNotes(`Ref Indent: ${matched.indentNumber}. Please supply strictly as per specifications.`);
+    setPoItems(
+      (matched.items || [matched]).map((it) => ({
+        id: it.id,
+        materialName: it.materialName || '',
+        color: it.color || '',
+        reqQty: it.quantity || 0,
+        approvedQty: it.approvedQuantity || it.quantity || 0,
+        quantity: it.approvedQuantity || it.quantity || '',
+        uom: it.uom || 'Meters',
+        rate: it.rate !== null && it.rate !== undefined ? String(it.rate) : (it.quotationRate ? String(it.quotationRate) : '')
+      }))
+    );
   };
 
   // When user selects a different vendor from top dropdown, auto-fill vendor details
@@ -171,11 +182,19 @@ export default function PO() {
     }
   };
 
-  // Calculations
-  const numQty = parseFloat(quantity) || 0;
-  const numRate = parseFloat(rate) || 0;
-  const subtotal = numQty * numRate;
+  const handlePoItemChange = (idx, field, value) => {
+    setPoItems((prev) => {
+      const next = [...prev];
+      next[idx] = { ...next[idx], [field]: value };
+      return next;
+    });
+  };
+
+  // Calculations (aggregated across all materials in the selected indent group)
   const numTaxPercent = parseFloat(taxPercent) || 0;
+  const subtotal = poItems.length > 0
+    ? poItems.reduce((sum, it) => sum + (parseFloat(it.quantity) || 0) * (parseFloat(it.rate) || 0), 0)
+    : (parseFloat(quantity) || 0) * (parseFloat(rate) || 0);
   const taxAmount = (subtotal * numTaxPercent) / 100;
   const grandTotal = subtotal + taxAmount;
 
@@ -193,23 +212,29 @@ export default function PO() {
       showToast('Please select a valid vendor for the Purchase Order.', 'error');
       return;
     }
-    if (!materialName.trim()) {
-      showToast('Material Name is required in the PO.', 'error');
-      return;
-    }
-    if (!numQty || numQty <= 0) {
-      showToast('Please enter a valid order quantity.', 'error');
-      return;
-    }
-    if (!numRate || numRate <= 0) {
-      showToast('Please enter a valid rate per unit.', 'error');
-      return;
+    for (let i = 0; i < poItems.length; i++) {
+      const it = poItems[i];
+      if (!it.materialName?.trim()) {
+        showToast(`Item #${i + 1}: Material Name is required.`, 'error');
+        return;
+      }
+      if (!parseFloat(it.quantity) || parseFloat(it.quantity) <= 0) {
+        showToast(`Item #${i + 1}: Please enter a valid order quantity.`, 'error');
+        return;
+      }
+      if (!parseFloat(it.rate) || parseFloat(it.rate) <= 0) {
+        showToast(`Item #${i + 1}: Please enter a valid rate per unit.`, 'error');
+        return;
+      }
     }
 
     setSubmitting(true);
     try {
+      const firstItem = poItems[0] || {};
       const res = await createPurchaseOrder({
         indentId: selectedIndent.id,
+        indentNumber: selectedIndent.indentNumber,
+        poItems,
         poNumber,
         vendorId: selectedVendorId,
         vendorName,
@@ -217,12 +242,12 @@ export default function PO() {
         vendorPhone,
         vendorAddress,
         vendorGst,
-        materialName: materialName.trim(),
+        materialName: (firstItem.materialName || materialName).trim(),
         specification: specification.trim(),
-        color: color.trim(),
-        quantity: numQty,
-        uom,
-        rate: numRate,
+        color: (firstItem.color || color).trim(),
+        quantity: parseFloat(firstItem.quantity) || parseFloat(quantity) || 0,
+        uom: firstItem.uom || uom,
+        rate: parseFloat(firstItem.rate) || parseFloat(rate) || 0,
         subtotal,
         taxPercent: numTaxPercent,
         taxAmount,
@@ -265,9 +290,6 @@ export default function PO() {
         <div>
           <div className="flex items-center gap-2">
             <h1 className="font-serif text-2xl font-bold text-[#431021]">Purchase Orders (PO)</h1>
-            <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#F3ECE2] text-[#5B172E] border border-[#DECDB8]">
-              Stage 5
-            </span>
           </div>
           <p className="text-xs text-stone-500 mt-1">
             Generate and print official Purchase Orders. Select an approved indent below to auto-fill the PO document.
@@ -423,9 +445,6 @@ export default function PO() {
 
                 {/* Primary Dropdown: Select Indent to auto-fill */}
                 <div>
-                  <label className="block text-[10px] font-bold uppercase text-stone-700 mb-1">
-                    Select Indent No. * <span className="text-[10px] font-normal text-stone-500">({indents.length} Ready in Stage 5)</span>
-                  </label>
                   <select
                     value={selectedIndent?.id || ''}
                     onChange={(e) => handleIndentSelect(e.target.value)}
@@ -509,7 +528,7 @@ export default function PO() {
                     </div>
                     <div>
                       <span className="font-semibold text-stone-500">Contact: </span>
-                      <span className="font-mono">+91 6260764761</span>
+                      <span className="font-mono">+91 1234567890</span>
                     </div>
                     <div>
                       <span className="font-semibold text-stone-500">Email: </span>
@@ -555,8 +574,7 @@ export default function PO() {
                 <thead className="bg-[#FAF6F0] text-stone-600 uppercase text-[10px] tracking-wider border-b border-[#E8DFD3]">
                   <tr>
                     <th className="px-3 py-3 w-10 text-center font-bold">S.No</th>
-                    <th className="px-3 py-3 font-bold">Indent Ref</th>
-                    <th className="px-3 py-3 font-bold min-w-[200px]">Item Description &amp; Spec</th>
+                    <th className="px-3 py-3 font-bold min-w-[180px]">Material Name</th>
                     <th className="px-3 py-3 font-bold w-24">Color</th>
                     <th className="px-3 py-3 font-bold w-24 text-right">Req Qty</th>
                     <th className="px-3 py-3 font-bold w-24 text-right">Approved Qty</th>
@@ -570,131 +588,111 @@ export default function PO() {
                 <tbody className="divide-y divide-[#E8DFD3]/60 bg-white">
                   {!selectedIndent ? (
                     <tr>
-                      <td colSpan={11} className="p-8 text-center text-stone-400">
+                      <td colSpan={10} className="p-8 text-center text-stone-400">
                         <div className="font-semibold text-stone-600 mb-1">
-                          Please select an approved indent above to view and edit the items list.
+                          Please select an indent above to view and edit the items list.
                         </div>
                         <p className="text-[11px] text-stone-400">
-                          {indents.length} indents are currently waiting in Stage 5 ready for Purchase Order generation.
+                          {indents.length} indents are currently ready for Purchase Order generation.
                         </p>
                       </td>
                     </tr>
                   ) : (
-                    <tr className="hover:bg-amber-50/20">
-                      <td className="px-3 py-3 text-center font-bold text-stone-500">1</td>
-                      
-                      <td className="px-3 py-3 whitespace-nowrap">
-                        <div className="font-mono font-bold text-[#5B172E]">
-                          {selectedIndent.indentNumber}
-                        </div>
-                        <span className={`inline-flex items-center gap-0.5 mt-1 px-1.5 py-0.5 rounded text-[9px] font-bold ${
-                          (selectedIndent.vendorType || '').toLowerCase().includes('party')
-                            ? 'bg-purple-100 text-purple-800 border border-purple-200'
-                            : 'bg-blue-100 text-blue-800 border border-blue-200'
-                        }`}>
-                          {selectedIndent.vendorType || 'Regular'}
-                        </span>
-                      </td>
+                    poItems.map((it, idx) => {
+                      const rowQty = parseFloat(it.quantity) || 0;
+                      const rowRate = parseFloat(it.rate) || 0;
+                      const rowTotal = rowQty * rowRate * (1 + numTaxPercent / 100);
+                      return (
+                        <tr key={it.id || idx} className="hover:bg-amber-50/20">
+                          <td className="px-3 py-3 text-center font-bold text-stone-500">{idx + 1}</td>
 
-                      <td className="px-3 py-3 space-y-1 max-w-[260px]">
-                        <div>
-                          <label className="block text-[9px] uppercase font-bold text-stone-400 mb-0.5">
-                            Material Name *
-                          </label>
-                          <input
-                            type="text"
-                            required
-                            value={materialName}
-                            onChange={(e) => setMaterialName(e.target.value)}
-                            placeholder="Material name"
-                            className="w-full px-2 py-1 rounded border border-[#DECDB8] font-bold text-stone-900 focus:outline-hidden text-xs"
-                          />
-                        </div>
+                          <td className="px-3 py-3">
+                            <input
+                              type="text"
+                              required
+                              value={it.materialName}
+                              onChange={(e) => handlePoItemChange(idx, 'materialName', e.target.value)}
+                              placeholder="Material name"
+                              className="w-full px-2.5 py-1.5 rounded border border-[#DECDB8] font-bold text-stone-900 focus:outline-hidden text-xs"
+                            />
+                          </td>
 
-                        <div>
-                          <label className="block text-[9px] uppercase font-bold text-stone-400 mb-0.5">
-                            Specification &amp; Notes
-                          </label>
-                          <textarea
-                            rows={2}
-                            value={specification}
-                            onChange={(e) => setSpecification(e.target.value)}
-                            placeholder="Quality specs, weave, finish notes..."
-                            className="w-full px-2 py-1 rounded border border-stone-200 text-stone-600 focus:outline-hidden text-[11px] leading-tight resize-y min-h-[38px] max-h-[120px]"
-                          />
-                        </div>
-                      </td>
+                          <td className="px-3 py-3">
+                            <input
+                              type="text"
+                              value={it.color}
+                              onChange={(e) => handlePoItemChange(idx, 'color', e.target.value)}
+                              placeholder="Color"
+                              className="w-full px-2 py-1 rounded border border-[#DECDB8] text-stone-800 focus:outline-hidden text-xs"
+                            />
+                          </td>
 
-                      <td className="px-3 py-3">
-                        <input
-                          type="text"
-                          value={color}
-                          onChange={(e) => setColor(e.target.value)}
-                          placeholder="Color"
-                          className="w-full px-2 py-1 rounded border border-[#DECDB8] text-stone-800 focus:outline-hidden text-xs"
-                        />
-                      </td>
+                          <td className="px-3 py-3 text-right font-mono text-stone-600">
+                            {Number(it.reqQty || 0).toLocaleString()}
+                          </td>
 
-                      <td className="px-3 py-3 text-right font-mono text-stone-600">
-                        {Number(selectedIndent.quantity).toLocaleString()}
-                      </td>
+                          <td className="px-3 py-3 text-right font-mono font-bold text-emerald-800">
+                            {Number(it.approvedQty || it.reqQty || 0).toLocaleString()}
+                          </td>
 
-                      <td className="px-3 py-3 text-right font-mono font-bold text-emerald-800">
-                        {Number(selectedIndent.approvedQuantity || selectedIndent.quantity).toLocaleString()}
-                      </td>
+                          <td className="px-3 py-3 text-right">
+                            <input
+                              type="number"
+                              step="any"
+                              min="0.1"
+                              required
+                              value={it.quantity}
+                              onChange={(e) => handlePoItemChange(idx, 'quantity', e.target.value)}
+                              className="w-20 px-2 py-1 text-right rounded border border-[#DECDB8] font-bold font-mono text-stone-900 focus:outline-hidden text-xs"
+                            />
+                          </td>
 
-                      <td className="px-3 py-3 text-right">
-                        <input
-                          type="number"
-                          step="any"
-                          min="0.1"
-                          required
-                          value={quantity}
-                          onChange={(e) => setQuantity(e.target.value)}
-                          className="w-20 px-2 py-1 text-right rounded border border-[#DECDB8] font-bold font-mono text-stone-900 focus:outline-hidden text-xs"
-                        />
-                      </td>
+                          <td className="px-3 py-3">
+                            <input
+                              type="text"
+                              value={it.uom}
+                              onChange={(e) => handlePoItemChange(idx, 'uom', e.target.value)}
+                              placeholder="UOM"
+                              className="w-16 px-2 py-1 rounded border border-[#DECDB8] text-stone-700 focus:outline-hidden text-xs"
+                            />
+                          </td>
 
-                      <td className="px-3 py-3">
-                        <input
-                          type="text"
-                          value={uom}
-                          onChange={(e) => setUom(e.target.value)}
-                          placeholder="UOM"
-                          className="w-16 px-2 py-1 rounded border border-[#DECDB8] text-stone-700 focus:outline-hidden text-xs"
-                        />
-                      </td>
+                          <td className="px-3 py-3 text-right">
+                            <input
+                              type="number"
+                              step="any"
+                              min="0"
+                              required
+                              value={it.rate}
+                              onChange={(e) => handlePoItemChange(idx, 'rate', e.target.value)}
+                              className="w-24 px-2 py-1 text-right rounded border border-[#DECDB8] font-bold font-mono text-[#5B172E] focus:outline-hidden text-xs"
+                            />
+                          </td>
 
-                      <td className="px-3 py-3 text-right">
-                        <input
-                          type="number"
-                          step="any"
-                          min="0"
-                          required
-                          value={rate}
-                          onChange={(e) => setRate(e.target.value)}
-                          className="w-24 px-2 py-1 text-right rounded border border-[#DECDB8] font-bold font-mono text-[#5B172E] focus:outline-hidden text-xs"
-                        />
-                      </td>
+                          <td className="px-3 py-3 text-right">
+                            {idx === 0 ? (
+                              <select
+                                value={taxPercent}
+                                onChange={(e) => setTaxPercent(e.target.value)}
+                                className="px-2 py-1 rounded border border-[#DECDB8] bg-white text-xs font-medium cursor-pointer focus:outline-hidden"
+                              >
+                                <option value="0">0%</option>
+                                <option value="5">5%</option>
+                                <option value="12">12%</option>
+                                <option value="18">18%</option>
+                                <option value="28">28%</option>
+                              </select>
+                            ) : (
+                              <span className="text-stone-500 font-mono text-xs">{numTaxPercent}%</span>
+                            )}
+                          </td>
 
-                      <td className="px-3 py-3 text-right">
-                        <select
-                          value={taxPercent}
-                          onChange={(e) => setTaxPercent(e.target.value)}
-                          className="px-2 py-1 rounded border border-[#DECDB8] bg-white text-xs font-medium cursor-pointer focus:outline-hidden"
-                        >
-                          <option value="0">0%</option>
-                          <option value="5">5%</option>
-                          <option value="12">12%</option>
-                          <option value="18">18%</option>
-                          <option value="28">28%</option>
-                        </select>
-                      </td>
-
-                      <td className="px-3 py-3 text-right font-mono font-bold text-stone-900">
-                        ₹{((numQty * numRate) * (1 + numTaxPercent / 100)).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
-                      </td>
-                    </tr>
+                          <td className="px-3 py-3 text-right font-mono font-bold text-stone-900">
+                            ₹{rowTotal.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                          </td>
+                        </tr>
+                      );
+                    })
                   )}
                 </tbody>
               </table>
@@ -767,38 +765,6 @@ export default function PO() {
                 <div className="font-bold text-stone-700 mt-1">Authorized Signatory</div>
                 <div className="text-[10px] text-stone-400">Purchase Department</div>
               </div>
-            </div>
-
-            {/* Bottom Finalize Button Bar */}
-            <div className="pt-4 border-t border-stone-200 flex items-center justify-end gap-3 print:hidden">
-              <button
-                type="button"
-                onClick={handlePrintPo}
-                disabled={!selectedIndent}
-                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-semibold text-stone-700 bg-white border border-[#DECDB8] hover:bg-[#FAF6F0] transition-colors shadow-2xs cursor-pointer disabled:opacity-40"
-              >
-                <Printer className="w-3.5 h-3.5 text-[#9B783E]" />
-                <span>Print PO / PDF</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={handleGeneratePoSubmit}
-                disabled={submitting || !selectedIndent}
-                className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl text-xs font-bold text-white bg-[#5B172E] hover:bg-[#431021] shadow-xs cursor-pointer transition-all disabled:opacity-40"
-              >
-                {submitting ? (
-                  <>
-                    <RotateCcw className="w-3.5 h-3.5 animate-spin" />
-                    <span>Generating PO...</span>
-                  </>
-                ) : (
-                  <>
-                    <Check className="w-3.5 h-3.5" />
-                    <span>Generate &amp; Submit PO</span>
-                  </>
-                )}
-              </button>
             </div>
           </div>
         </div>

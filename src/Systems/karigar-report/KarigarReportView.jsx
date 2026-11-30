@@ -25,7 +25,8 @@ import {
 } from 'lucide-react';
 import { useUnifiedAuth } from '../../core/auth/UnifiedAuthContext';
 import { useToastAlert } from '../../core/context/ToastAlertContext';
-import { isApexAdmin, canModify, fetchUsers } from '../order-to-delivery/utils/userAuthService';
+import { isApexAdmin, canModify } from '../order-to-delivery/utils/userAuthService';
+import supabase from '../../core/config/supabaseClient';
 import {
   fetchKarigarReports,
   submitKarigarReport,
@@ -72,11 +73,19 @@ export default function KarigarReportView() {
   const [imageCompressing, setImageCompressing] = useState(false);
   const [previewModalUrl, setPreviewModalUrl] = useState(null);
 
-  // Fetch distinct karigars & all users once for admin
+  // Fetch distinct karigars & slim active users once for admin
   useEffect(() => {
     if (isAdmin) {
       fetchDistinctKarigars().then(setDistinctKarigars).catch(() => {});
-      fetchUsers().then(setAllUsers).catch(() => {});
+      supabase
+        .from('users')
+        .select('id, user_name')
+        .eq('status', 'active')
+        .order('user_name', { ascending: true })
+        .then(({ data }) => {
+          if (data) setAllUsers(data.map((u) => ({ id: u.id, name: u.user_name, username: u.user_name })));
+        })
+        .catch(() => {});
     }
   }, [isAdmin]);
 

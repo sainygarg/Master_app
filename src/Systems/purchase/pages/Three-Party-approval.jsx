@@ -17,7 +17,7 @@ import {
   Layers,
   Eye
 } from 'lucide-react';
-import { fetchIndents, approveThreePartyVendor } from '../services/purchaseService';
+import { fetchThreePartyIndents as fetchIndents, groupIndentsByNumber, approveThreePartyVendor } from '../services/purchaseService';
 import { useUnifiedAuth } from '../../../core/auth/UnifiedAuthContext';
 import { useToastAlert } from '../../../core/context/ToastAlertContext';
 import { canModify, isApexAdmin } from '../../order-to-delivery/utils/userAuthService';
@@ -45,14 +45,16 @@ export default function ThreePartyApproval() {
       const allIndents = await fetchIndents();
 
       // Pending Tab: indents waiting in Stage 4: Three Party Approval
-      const pendingThreeParty = (allIndents || []).filter(
-        (i) => i.currentStage === 'three_party'
+      const pendingThreeParty = groupIndentsByNumber(
+        (allIndents || []).filter((i) => i.currentStage === 'three_party')
       );
       setIndents(pendingThreeParty);
 
       // History Tab: three party indents that have been processed/approved to PO or beyond
-      const processedThreeParty = (allIndents || []).filter(
-        (i) => (i.vendorType || '').toLowerCase().includes('party') && (i.threePartyApprovedAt || (i.currentStage !== 'three_party' && i.currentStage !== 'vendor_selection' && i.currentStage !== 'approval'))
+      const processedThreeParty = groupIndentsByNumber(
+        (allIndents || []).filter(
+          (i) => (i.vendorType || '').toLowerCase().includes('party') && (i.threePartyApprovedAt || (i.currentStage !== 'three_party' && i.currentStage !== 'vendor_selection' && i.currentStage !== 'approval'))
+        )
       );
       setHistoryIndents(processedThreeParty);
     } catch (e) {
@@ -94,6 +96,7 @@ export default function ThreePartyApproval() {
     try {
       await approveThreePartyVendor({
         indentId: selectedIndent.id,
+        indentNumber: selectedIndent.indentNumber,
         winningVendor,
         decisionRemarks: decisionRemarks.trim(),
         approverName: user?.name || user?.username || 'Approver'
@@ -132,12 +135,9 @@ export default function ThreePartyApproval() {
         <div>
           <div className="flex items-center gap-2">
             <h1 className="font-serif text-2xl font-bold text-[#431021]">Three Party Approval</h1>
-            <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-purple-100 text-purple-900 border border-purple-200">
-              Stage 4
-            </span>
           </div>
           <p className="text-xs text-stone-500 mt-1">
-            Review 3-way vendor quotations submitted from Stage 3. Select the winning vendor to release for Purchase Order (PO).
+            Review 3-way vendor quotations. Select the winning vendor to release for Purchase Order (PO).
           </p>
         </div>
 
@@ -259,7 +259,7 @@ export default function ThreePartyApproval() {
             </div>
             <p className="text-xs text-stone-500 mt-1">
               {activeTab === 'pending'
-                ? 'When 3 quotations are submitted for a Three Party indent in Stage 3, it will appear here for comparison.'
+                ? 'When 3 quotations are submitted for a Three Party indent, it will appear here for comparison.'
                 : 'Approved three-party indents released to PO appear here.'}
             </p>
           </div>

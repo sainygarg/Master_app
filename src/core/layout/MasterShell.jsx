@@ -70,8 +70,42 @@ export default function MasterShell({ children }) {
   const location = useLocation();
   const navigate = useNavigate();
   const { user, isAuthenticated, logout } = useUnifiedAuth();
-  const pendingCounts = useChecklistDelegationPendingCounts();
-  const purchasePendingCounts = usePurchasePendingCounts();
+  // System detection
+  const isProfile = location.pathname === '/profile';
+  const isDashboard = location.pathname === '/dashboard' || location.pathname === '/';
+  const isPc = location.pathname.startsWith('/pc');
+  const isKarigarReport = location.pathname.startsWith('/karigar-report');
+  const isOrderFlow = location.pathname.startsWith('/order-to-delivery') && !isPc && !isKarigarReport;
+  const isChecklist = location.pathname.startsWith('/checklist') && !isPc && !isKarigarReport;
+  const isPurchaseActive = location.pathname.startsWith('/purchase');
+
+  // 1. Order Flow Main Dropdown state
+  const [orderFlowOpen, setOrderFlowOpen] = useState(() => {
+    if (typeof window === 'undefined') return true;
+    const p = window.location.pathname;
+    return p.startsWith('/order-to-delivery') || p === '/';
+  });
+
+  // 2. Checklist Main Dropdown state
+  const [checklistOpen, setChecklistOpen] = useState(() => {
+    if (typeof window === 'undefined') return false;
+    const p = window.location.pathname;
+    return p.startsWith('/checklist');
+  });
+
+  // 3. Purchase Main Dropdown state
+  const [purchaseOpen, setPurchaseOpen] = useState(() => {
+    if (typeof window === 'undefined') return false;
+    return window.location.pathname.startsWith('/purchase');
+  });
+
+  const pendingCounts = useChecklistDelegationPendingCounts(
+    60000,
+    isAuthenticated && (isChecklist || checklistOpen)
+  );
+  const purchasePendingCounts = usePurchasePendingCounts(
+    isAuthenticated && (isPurchaseActive || purchaseOpen)
+  );
 
   // Desktop sidebar collapsed state (persisted)
   const [isCollapsed, setIsCollapsed] = useState(() => {
@@ -85,7 +119,6 @@ export default function MasterShell({ children }) {
   // Mobile drawer state
   const [isMobileOpen, setIsMobileOpen] = useState(false);
 
-  const isPurchaseActive = location.pathname.startsWith('/purchase');
   const purchaseSubpages = [
     { label: 'Dashboard', href: '/purchase/dashboard', icon: LayoutDashboard },
     { label: 'Indent', href: '/purchase/indent', icon: ClipboardList }, // except indent page as requested
@@ -100,26 +133,6 @@ export default function MasterShell({ children }) {
   ].filter((sub) => canUserAccessPurchasePage(user, sub.href));
   const showPurchase = purchaseSubpages.length > 0;
 
-  // 1. Order Flow Main Dropdown state
-  const [orderFlowOpen, setOrderFlowOpen] = useState(() => {
-    if (typeof window === 'undefined') return true;
-    const p = window.location.pathname;
-    return p.startsWith('/order-to-delivery') || p === '/';
-  });
-
-  // 2. Checklist Main Dropdown state
-  const [checklistOpen, setChecklistOpen] = useState(() => {
-    if (typeof window === 'undefined') return false;
-    const p = window.location.pathname;
-    return p.startsWith('/checklist') || p.startsWith('/checklist');
-  });
-
-  // 3. Purchase Main Dropdown state
-  const [purchaseOpen, setPurchaseOpen] = useState(() => {
-    if (typeof window === 'undefined') return false;
-    return window.location.pathname.startsWith('/purchase');
-  });
-
   // Holiday submenu toggle state
   const [holidayOpen, setHolidayOpen] = useState(() => {
     if (typeof window === 'undefined') return false;
@@ -131,14 +144,6 @@ export default function MasterShell({ children }) {
   const otdSegs = location.pathname.split('/').filter(Boolean); // ['order-to-delivery', view, stageId]
   const currentViewParam = location.pathname.startsWith('/order-to-delivery') ? (otdSegs[1] || 'orders') : '';
   const currentStageParam = otdSegs[1] === 'stages' ? otdSegs[2] || null : null;
-
-  // System detection
-  const isProfile = location.pathname === '/profile';
-  const isDashboard = location.pathname === '/dashboard' || location.pathname === '/';
-  const isPc = location.pathname.startsWith('/pc');
-  const isKarigarReport = location.pathname.startsWith('/karigar-report');
-  const isOrderFlow = location.pathname.startsWith('/order-to-delivery') && !isPc && !isKarigarReport;
-  const isChecklist = location.pathname.startsWith('/checklist') && !isPc && !isKarigarReport;
 
   // Active helpers
   const isDashboardActive = isDashboard;
@@ -175,15 +180,16 @@ export default function MasterShell({ children }) {
     setIsMobileOpen(false);
   }, [location.pathname, location.search]);
 
-  // Read orders for dynamic badge counts
+  // Read orders for dynamic badge counts (only when OTD is active or expanded)
   const [orders, setOrders] = useState([]);
   useEffect(() => {
+    if (!isAuthenticated || (!isOrderFlow && !orderFlowOpen)) return;
     let cancelled = false;
     fetchOrders()
       .then((o) => { if (!cancelled) setOrders(o); })
       .catch(() => { if (!cancelled) setOrders([]); });
     return () => { cancelled = true; };
-  }, [location.pathname, location.search]);
+  }, [isAuthenticated, isOrderFlow, orderFlowOpen, location.pathname]);
 
   const activeOrdersCount = useMemo(() => {
     return orders.filter((o) => (o.currentStageIndex ?? 0) < 9).length;

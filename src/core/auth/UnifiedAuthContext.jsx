@@ -96,7 +96,7 @@ export function UnifiedAuthProvider({ children }) {
       try {
         const { data, error } = await supabase
           .from('users')
-          .select('*')
+          .select('id, username, user_name, name, email, role, is_admin, status, permissions, allowed_pages, allowed_stages, allowed_checklist_pages, avatar_color')
           .or(`username.eq.${key},user_name.eq.${key}`)
           .limit(1);
         if (cancelled || error || !data?.[0]) return;

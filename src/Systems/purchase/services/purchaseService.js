@@ -101,72 +101,212 @@ export const fetchIndents = async () => {
   }
 };
 
+/**
+ * Slim Indent List query (only columns needed on Indent page)
+ */
+export const fetchIndentList = async () => {
+  try {
+    const { data, error } = await supabase
+      .from(TABLE)
+      .select('id, indent_number, indent_date, requester, priority, required_date, material_name, color, size, uom, quantity, attachment_url, attachment_name, specification, status, created_at')
+      .order('created_at', { ascending: false });
+    if (error) throw error;
+    return (data || []).map(mapIndentRow);
+  } catch {
+    return readLocal();
+  }
+};
+
+/**
+ * Vendor Selection stage indents (excludes unapproved/rejected rows)
+ */
+export const fetchVendorStageIndents = async () => {
+  try {
+    const { data, error } = await supabase
+      .from(TABLE)
+      .select('id, indent_number, indent_date, requester, priority, required_date, material_name, color, size, uom, quantity, approved_quantity, attachment_url, attachment_name, specification, current_stage, status, vendor_type, vendor_id, vendor_name, vendor_phone, vendor_address, vendor_gst, vendor_contact_person, rate, delivery_date, payment_term, payment_term_custom, vendor_selection_remarks, vendor_selected_by, vendor_selected_at, three_party_quotations, created_at')
+      .neq('current_stage', 'approval')
+      .order('created_at', { ascending: false });
+    if (error) throw error;
+    return (data || []).map(mapIndentRow);
+  } catch {
+    return readLocal();
+  }
+};
+
+/**
+ * Three Party Approval stage indents
+ */
+export const fetchThreePartyIndents = async () => {
+  try {
+    const { data, error } = await supabase
+      .from(TABLE)
+      .select('id, indent_number, indent_date, requester, priority, required_date, material_name, color, size, uom, quantity, approved_quantity, attachment_url, attachment_name, specification, current_stage, status, vendor_type, vendor_name, vendor_phone, rate, delivery_date, payment_term, three_party_quotations, three_party_approved_by, three_party_approved_at, three_party_approval_remarks, created_at')
+      .or('current_stage.eq.three_party,vendor_type.ilike.%party%')
+      .order('created_at', { ascending: false });
+    if (error) throw error;
+    return (data || []).map(mapIndentRow);
+  } catch {
+    return readLocal();
+  }
+};
+
+/**
+ * PO stage indents (ready for PO + PO history)
+ */
+export const fetchPOStageIndents = async () => {
+  try {
+    const { data, error } = await supabase
+      .from(TABLE)
+      .select('id, indent_number, indent_date, requester, priority, required_date, material_name, color, size, uom, quantity, approved_quantity, specification, current_stage, status, vendor_type, vendor_id, vendor_name, vendor_phone, vendor_address, vendor_gst, vendor_contact_person, rate, delivery_date, payment_term, payment_term_custom, po_number, po_created_at, po_created_by, created_at')
+      .in('current_stage', ['po', 'vendor_follow_up', 'receiving', 'quality_check', 'return', 'completed'])
+      .order('created_at', { ascending: false });
+    if (error) throw error;
+    return (data || []).map(mapIndentRow);
+  } catch {
+    return readLocal();
+  }
+};
+
+/**
+ * Group flat indent rows sharing the same indentNumber into a single parent object with `items: [...]`
+ */
+export const groupIndentsByNumber = (rows = []) => {
+  const map = new Map();
+  (rows || []).forEach((r) => {
+    const key = r.indentNumber || String(r.id);
+    if (!map.has(key)) {
+      map.set(key, {
+        ...r,
+        items: [r]
+      });
+    } else {
+      map.get(key).items.push(r);
+    }
+  });
+  return Array.from(map.values()).map((g) => ({
+    ...g,
+    itemCount: g.items.length
+  }));
+};
+
+/**
+ * Lightweight count-only query for Purchase sidebar badges (transfers only indent_number, stage & status)
+ */
+export const fetchPurchaseStageCounts = async () => {
+  try {
+    const { data, error } = await supabase
+      .from(TABLE)
+      .select('indent_number, current_stage, status, vendor_name');
+    if (error) throw error;
+    const seen = new Set();
+    const unique = [];
+    (data || []).forEach((r) => {
+      const key = r.indent_number || '';
+      if (key && seen.has(key)) return;
+      if (key) seen.add(key);
+      unique.push({
+        indentNumber: r.indent_number,
+        currentStage: r.current_stage || 'approval',
+        status: r.status || 'Pending Approval',
+        vendorName: r.vendor_name || ''
+      });
+    });
+    return unique;
+  } catch {
+    return groupIndentsByNumber(readLocal());
+  }
+};
+
 export const createIndent = async (indent) => {
-  let savedRow = {
-    id: indent.id || `IND-${Date.now()}`,
-    indentNumber: indent.indentNumber || generateNextIndentNumber(readLocal()),
+  return (await createIndentGroup({
+    indentNumber: indent.indentNumber,
     indentDate: indent.indentDate,
     requester: indent.requester,
     priority: indent.priority,
     requiredDate: indent.requiredDate,
-    materialName: indent.materialName,
-    color: indent.color,
-    size: indent.size,
-    uom: indent.uom,
-    quantity: Number(indent.quantity) || 0,
     attachmentUrl: indent.attachmentUrl || '',
     attachmentName: indent.attachmentName || '',
     specification: indent.specification || '',
-    currentStage: 'approval',
-    status: 'Pending Approval',
-    vendorType: '',
-    approvalRemarks: '',
-    approvedBy: '',
-    approvedAt: null,
-    createdAt: new Date().toISOString()
-  };
+    items: [
+      {
+        materialName: indent.materialName,
+        color: indent.color,
+        size: indent.size,
+        uom: indent.uom,
+        quantity: indent.quantity
+      }
+    ]
+  }))[0];
+};
 
+/**
+ * Create a group of materials sharing the same indent number
+ */
+export const createIndentGroup = async ({
+  indentNumber,
+  indentDate,
+  requester,
+  priority,
+  requiredDate,
+  attachmentUrl = '',
+  attachmentName = '',
+  specification = '',
+  items = []
+}) => {
+  let commonIndentNumber = indentNumber || generateNextIndentNumber(readLocal());
+  const now = new Date().toISOString();
+
+  // Check DB for existing indent_numbers to prevent duplicate collisions
   try {
-    const { data, error } = await supabase
+    const { data: existingNums } = await supabase
       .from(TABLE)
-      .insert({
-        indent_number: null, // Auto-assigned by PostgreSQL purchase_indent_seq trigger
-        indent_date: savedRow.indentDate || null,
-        requester: savedRow.requester,
-        priority: savedRow.priority,
-        required_date: savedRow.requiredDate || null,
-        material_name: savedRow.materialName,
-        color: savedRow.color || null,
-        size: savedRow.size || null,
-        uom: savedRow.uom || null,
-        quantity: savedRow.quantity,
-        attachment_url: savedRow.attachmentUrl || null,
-        attachment_name: savedRow.attachmentName || null,
-        specification: savedRow.specification || null,
-        current_stage: 'approval',
-        status: 'Pending Approval'
-      })
-      .select()
-      .single();
-
-    if (error) throw error;
-    if (data) {
-      savedRow = {
-        ...savedRow,
-        id: data.id,
-        indentNumber: data.indent_number,
-        currentStage: data.current_stage || 'approval',
-        status: data.status || 'Pending Approval',
-        createdAt: data.created_at
-      };
+      .select('indent_number');
+    if (Array.isArray(existingNums) && existingNums.length > 0) {
+      const taken = new Set(existingNums.map((r) => String(r.indent_number || '').toUpperCase()));
+      if (!commonIndentNumber || taken.has(commonIndentNumber.toUpperCase())) {
+        commonIndentNumber = generateNextIndentNumber(
+          existingNums.map((r) => ({ indentNumber: r.indent_number }))
+        );
+      }
     }
   } catch {
-    // Fallback to localStorage if purchase_indents table is not yet created
+    /* proceed with provided indentNumber if pre-check fails */
   }
 
+  const insertPayloads = items.map((item, idx) => ({
+    indent_number: commonIndentNumber,
+    indent_date: indentDate || null,
+    requester,
+    priority: priority || 'Normal',
+    required_date: requiredDate || null,
+    material_name: item.materialName,
+    color: item.color || null,
+    size: item.size || null,
+    uom: item.uom || 'Meters',
+    quantity: Number(item.quantity) || 0,
+    attachment_url: item.attachmentUrl || attachmentUrl || null,
+    attachment_name: item.attachmentName || attachmentName || null,
+    specification: item.specification || specification || null,
+    current_stage: 'approval',
+    status: 'Pending Approval'
+  }));
+
+  const { data, error } = await supabase
+    .from(TABLE)
+    .insert(insertPayloads)
+    .select();
+
+  if (error) {
+    console.error('Supabase bulk indent creation error:', error);
+    throw new Error(error.message || 'Database insert failed');
+  }
+
+  const savedRows = (data || []).map(mapIndentRow);
+
   const existing = readLocal();
-  writeLocal([savedRow, ...existing]);
-  return savedRow;
+  writeLocal([...savedRows, ...existing]);
+  return savedRows;
 };
 
 /**
@@ -179,7 +319,7 @@ export const fetchApprovalIndents = async () => {
   try {
     const { data, error } = await supabase
       .from(TABLE)
-      .select('*')
+      .select('id, indent_number, indent_date, requester, priority, required_date, material_name, color, size, uom, quantity, approved_quantity, attachment_url, attachment_name, specification, current_stage, status, vendor_type, approval_remarks, approved_by, approved_at, created_at')
       .order('created_at', { ascending: false });
     if (error) throw error;
     const rows = (data || []).map(mapIndentRow);
@@ -202,7 +342,7 @@ export const fetchApprovalIndents = async () => {
  * - If Hold: current_stage stays 'approval', status = 'Hold' (stays on approval page)
  * - If Rejected: current_stage stays 'approval', status = 'Rejected' (does NOT move forward)
  */
-export const submitApproval = async ({ indentId, status, vendorType, approvedQuantity, remarks, approverName }) => {
+export const submitApproval = async ({ indentId, indentNumber, itemQuantities, status, vendorType, approvedQuantity, remarks, approverName }) => {
   const approvedAt = new Date().toISOString();
   const nextStage = status === 'Approved' ? 'vendor_selection' : 'approval';
 
@@ -232,23 +372,45 @@ export const submitApproval = async ({ indentId, status, vendorType, approvedQua
     /* fallback to local storage */
   }
 
-  // 2. Update purchase_indents table
-  const { error: updateErr } = await supabase
-    .from(TABLE)
-    .update({
-      status: status,
-      current_stage: nextStage,
-      vendor_type: vendorType,
-      approved_quantity: approvalRecord.approved_quantity,
-      approval_remarks: remarks || '',
-      approved_by: approverName || 'Approver',
-      approved_at: approvedAt
-    })
-    .eq('id', indentId);
+  // 2. Update purchase_indents table (per-item quantities if provided, otherwise group update)
+  if (itemQuantities && typeof itemQuantities === 'object' && Object.keys(itemQuantities).length > 0) {
+    await Promise.all(
+      Object.entries(itemQuantities).map(async ([itemId, qty]) => {
+        const { error } = await supabase
+          .from(TABLE)
+          .update({
+            status,
+            current_stage: nextStage,
+            vendor_type: vendorType,
+            approved_quantity: qty !== '' && qty !== null && qty !== undefined ? Number(qty) : null,
+            approval_remarks: remarks || '',
+            approved_by: approverName || 'Approver',
+            approved_at: approvedAt
+          })
+          .eq('id', itemId);
+        if (error) throw new Error(error.message || 'Failed to update approval');
+      })
+    );
+  } else {
+    const query = supabase
+      .from(TABLE)
+      .update({
+        status,
+        current_stage: nextStage,
+        vendor_type: vendorType,
+        approved_quantity: approvalRecord.approved_quantity,
+        approval_remarks: remarks || '',
+        approved_by: approverName || 'Approver',
+        approved_at: approvedAt
+      });
+    const { error: updateErr } = indentNumber
+      ? await query.eq('indent_number', indentNumber)
+      : await query.eq('id', indentId);
 
-  if (updateErr) {
-    console.error('Supabase submitApproval failed:', updateErr);
-    throw new Error(updateErr.message || 'Failed to update approval');
+    if (updateErr) {
+      console.error('Supabase submitApproval failed:', updateErr);
+      throw new Error(updateErr.message || 'Failed to update approval');
+    }
   }
 
   // 3. Update localStorage cache
@@ -289,6 +451,8 @@ export const submitApproval = async ({ indentId, status, vendorType, approvedQua
  */
 export const updateVendorSelection = async ({
   indentId,
+  indentNumber,
+  itemRates,
   vendorId,
   vendorName,
   vendorPhone,
@@ -334,14 +498,27 @@ export const updateVendorSelection = async ({
   }
 
   // Update Supabase and throw error if it fails
-  const { error } = await supabase
-    .from(TABLE)
-    .update(updatePayload)
-    .eq('id', indentId);
+  if (itemRates && typeof itemRates === 'object' && Object.keys(itemRates).length > 0) {
+    await Promise.all(
+      Object.entries(itemRates).map(async ([itemId, itemRate]) => {
+        const numericRate = itemRate !== undefined && itemRate !== '' && itemRate !== null ? Number(itemRate) : effectiveRate;
+        const { error } = await supabase
+          .from(TABLE)
+          .update({ ...updatePayload, rate: numericRate })
+          .eq('id', itemId);
+        if (error) throw new Error(error.message || 'Database update failed');
+      })
+    );
+  } else {
+    const query = supabase.from(TABLE).update(updatePayload);
+    const { error } = indentNumber
+      ? await query.eq('indent_number', indentNumber)
+      : await query.eq('id', indentId);
 
-  if (error) {
-    console.error('Supabase vendor update failed:', error);
-    throw new Error(error.message || 'Database update failed');
+    if (error) {
+      console.error('Supabase vendor update failed:', error);
+      throw new Error(error.message || 'Database update failed');
+    }
   }
 
   // Update localStorage cache
@@ -380,6 +557,7 @@ export const updateVendorSelection = async ({
  */
 export const approveThreePartyVendor = async ({
   indentId,
+  indentNumber,
   winningVendor,
   decisionRemarks = '',
   approverName = 'Approver'
@@ -403,10 +581,10 @@ export const approveThreePartyVendor = async ({
     three_party_approval_remarks: decisionRemarks
   };
 
-  const { error } = await supabase
-    .from(TABLE)
-    .update(updatePayload)
-    .eq('id', indentId);
+  const tpQuery = supabase.from(TABLE).update(updatePayload);
+  const { error } = indentNumber
+    ? await tpQuery.eq('indent_number', indentNumber)
+    : await tpQuery.eq('id', indentId);
 
   if (error) {
     console.error('Supabase three party approval update failed:', error);
@@ -476,6 +654,8 @@ export const generateNextPONumber = () => {
  */
 export const createPurchaseOrder = async ({
   indentId,
+  indentNumber,
+  poItems,
   poNumber,
   vendorId,
   vendorName,
@@ -551,24 +731,48 @@ export const createPurchaseOrder = async ({
   }
 
   // 2. Advance the indent's stage in purchase_indents table to vendor_follow_up
-  const { error: indentUpdateErr } = await supabase
-    .from(TABLE)
-    .update({
-      current_stage: 'vendor_follow_up',
-      po_number: finalPoNumber,
-      material_name: materialName,
-      quantity: Number(quantity),
-      rate: Number(rate),
-      delivery_date: deliveryDate,
-      payment_term: paymentTerm,
-      po_created_at: createdAt,
-      po_created_by: createdBy
-    })
-    .eq('id', indentId);
+  if (Array.isArray(poItems) && poItems.length > 0) {
+    await Promise.all(
+      poItems.map(async (it) => {
+        const { error: itemErr } = await supabase
+          .from(TABLE)
+          .update({
+            current_stage: 'vendor_follow_up',
+            po_number: finalPoNumber,
+            material_name: it.materialName,
+            quantity: Number(it.quantity),
+            rate: Number(it.rate),
+            delivery_date: deliveryDate,
+            payment_term: paymentTerm,
+            po_created_at: createdAt,
+            po_created_by: createdBy
+          })
+          .eq('id', it.id);
+        if (itemErr) throw new Error(itemErr.message || 'Failed to update indent stage');
+      })
+    );
+  } else {
+    const poQuery = supabase
+      .from(TABLE)
+      .update({
+        current_stage: 'vendor_follow_up',
+        po_number: finalPoNumber,
+        material_name: materialName,
+        quantity: Number(quantity),
+        rate: Number(rate),
+        delivery_date: deliveryDate,
+        payment_term: paymentTerm,
+        po_created_at: createdAt,
+        po_created_by: createdBy
+      });
+    const { error: indentUpdateErr } = indentNumber
+      ? await poQuery.eq('indent_number', indentNumber)
+      : await poQuery.eq('id', indentId);
 
-  if (indentUpdateErr) {
-    console.error('Supabase PO indent stage update failed:', indentUpdateErr);
-    throw new Error(indentUpdateErr.message || 'Failed to update indent stage');
+    if (indentUpdateErr) {
+      console.error('Supabase PO indent stage update failed:', indentUpdateErr);
+      throw new Error(indentUpdateErr.message || 'Failed to update indent stage');
+    }
   }
 
   // 3. Update localStorage indents

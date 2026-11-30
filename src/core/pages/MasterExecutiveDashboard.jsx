@@ -38,39 +38,42 @@ export default function MasterExecutiveDashboard() {
   const [orders, setOrders] = useState([]);
   const [holidays, setHolidays] = useState([]);
 
-  // Fetch all real-time operational data
+  // Fetch all real-time operational data (only for modules the user can access)
   const loadDashboardData = async () => {
     try {
       setRefreshing(true);
-      const username = (user?.username || user?.name || '').toLowerCase();
+      const todayStr = new Date().toISOString().split('T')[0];
 
-      // 1. Fetch Orders from OTD
-      const ordersData = await fetchOrders().catch(() => []);
+      const [ordersData, clRes, delRes, holRes] = await Promise.all([
+        (canSeeOTD || canSeePC) ? fetchOrders().catch(() => []) : Promise.resolve([]),
+        canSeeChecklist
+          ? supabase
+              .from('checklist')
+              .select('task_id, name, status')
+              .order('task_id', { ascending: false })
+              .limit(300)
+          : Promise.resolve({ data: [] }),
+        canSeeDelegation
+          ? supabase
+              .from('delegation')
+              .select('task_id, name, status')
+              .order('task_id', { ascending: false })
+              .limit(200)
+          : Promise.resolve({ data: [] }),
+        canSeeCalendar
+          ? supabase
+              .from('holidays')
+              .select('holiday_date, holiday_name')
+              .gte('holiday_date', todayStr)
+              .order('holiday_date', { ascending: true })
+              .limit(10)
+          : Promise.resolve({ data: [] })
+      ]);
+
       setOrders(ordersData || []);
-
-      // 2. Fetch Checklist Tasks (today/active)
-      const { data: clData } = await supabase
-        .from('checklist')
-        .select('*')
-        .order('task_id', { ascending: false })
-        .limit(300);
-      setChecklistTasks(clData || []);
-
-      // 3. Fetch Delegation Tasks
-      const { data: delData } = await supabase
-        .from('delegation')
-        .select('*')
-        .order('task_id', { ascending: false })
-        .limit(200);
-      setDelegationTasks(delData || []);
-
-      // 4. Fetch Holidays
-      const { data: holData } = await supabase
-        .from('holidays')
-        .select('*')
-        .order('holiday_date', { ascending: true })
-        .limit(10);
-      setHolidays(holData || []);
+      setChecklistTasks(clRes?.data || []);
+      setDelegationTasks(delRes?.data || []);
+      setHolidays(holRes?.data || []);
     } catch (err) {
       console.error('Error loading dashboard metrics:', err);
     } finally {

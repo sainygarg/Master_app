@@ -15,7 +15,7 @@ import {
   FileText,
   DollarSign
 } from 'lucide-react';
-import { fetchIndents, updateVendorSelection } from '../services/purchaseService';
+import { fetchVendorStageIndents as fetchIndents, groupIndentsByNumber, updateVendorSelection } from '../services/purchaseService';
 import { fetchMasters, getCachedMasters } from '../../order-to-delivery/utils/masterDirectoryService';
 import { useUnifiedAuth } from '../../../core/auth/UnifiedAuthContext';
 import { useToastAlert } from '../../../core/context/ToastAlertContext';
@@ -74,14 +74,18 @@ export default function Vendor() {
       }
 
       // Pending Tab: Indents currently in Stage 3 needing vendor selection
-      const pendingForVendor = (allIndents || []).filter(
-        (i) => i.currentStage === 'vendor_selection' || (i.status === 'Approved' && !i.vendorName && i.currentStage !== 'approval' && i.currentStage !== 'three_party' && i.currentStage !== 'po')
+      const pendingForVendor = groupIndentsByNumber(
+        (allIndents || []).filter(
+          (i) => i.currentStage === 'vendor_selection' || (i.status === 'Approved' && !i.vendorName && i.currentStage !== 'approval' && i.currentStage !== 'three_party' && i.currentStage !== 'po')
+        )
       );
       setIndents(pendingForVendor);
 
       // History Tab: Indents where vendor selection was completed (moved to three_party or po or beyond)
-      const processedVendor = (allIndents || []).filter(
-        (i) => (i.currentStage === 'three_party' || i.currentStage === 'po' || i.vendorSelectedAt || (i.vendorName && i.currentStage !== 'vendor_selection' && i.currentStage !== 'approval'))
+      const processedVendor = groupIndentsByNumber(
+        (allIndents || []).filter(
+          (i) => (i.currentStage === 'three_party' || i.currentStage === 'po' || i.vendorSelectedAt || (i.vendorName && i.currentStage !== 'vendor_selection' && i.currentStage !== 'approval'))
+        )
       );
       setHistoryIndents(processedVendor);
     } catch (e) {
@@ -279,6 +283,7 @@ export default function Vendor() {
       try {
         await updateVendorSelection({
           indentId: selectedIndent.id,
+          indentNumber: selectedIndent.indentNumber,
           vendorId: threeVendors[0].vendorId,
           vendorName: threeVendors[0].vendorName.trim(),
           vendorContactPerson: threeVendors[0].contactPerson.trim(),
@@ -316,6 +321,7 @@ export default function Vendor() {
     try {
       await updateVendorSelection({
         indentId: selectedIndent.id,
+        indentNumber: selectedIndent.indentNumber,
         vendorId: selectedVendorId,
         vendorName: vendorName.trim(),
         vendorContactPerson: contactPerson.trim(),
@@ -361,12 +367,9 @@ export default function Vendor() {
         <div>
           <div className="flex items-center gap-2">
             <h1 className="font-serif text-2xl font-bold text-[#431021]">Vendor Selection</h1>
-            <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#F3ECE2] text-[#5B172E] border border-[#DECDB8]">
-              Stage 3
-            </span>
           </div>
           <p className="text-xs text-stone-500 mt-1">
-            Approved indents (Regular &amp; Three Party) routed here from Stage 2 (Approval). Assign approved vendors and quotes.
+            Approved indents (Regular &amp; Three Party). Assign approved vendors and quotes.
           </p>
         </div>
 
@@ -492,7 +495,7 @@ export default function Vendor() {
             </div>
             <p className="text-xs text-stone-500 mt-1">
               {activeTab === 'pending'
-                ? 'When an indent is approved in Stage 2 (Approval), it will appear here automatically.'
+                ? 'When an indent is approved, it will appear here automatically.'
                 : 'Indents with completed vendor assignments appear here.'}
             </p>
           </div>

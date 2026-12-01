@@ -624,6 +624,15 @@ const AllTasks = ({ defaultTab = "checklist", lockedTab = false }) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tasks, historyData, showHistory, activeTab, deptFilter, allUsers]);
 
+  const uniqueDepartments = useMemo(() => {
+    const depts = new Set(allDepartments);
+    const data = showHistory ? historyData : tasks;
+    data.forEach(t => {
+      if (t.department && t.department !== "-") depts.add(t.department);
+    });
+    return Array.from(depts).sort();
+  }, [allDepartments, tasks, historyData, showHistory]);
+
   // Filtering Logic
   const filteredPendingTasks = useMemo(() => {
     // Multi-level sort: Priority Group (Overdue > Today > Upcoming) → Date
@@ -1312,7 +1321,7 @@ const AllTasks = ({ defaultTab = "checklist", lockedTab = false }) => {
                           >
                             All Departments
                           </button>
-                          {allDepartments.map((dept) => (
+                          {uniqueDepartments.map((dept) => (
                             <button
                               key={dept}
                               onClick={() => {

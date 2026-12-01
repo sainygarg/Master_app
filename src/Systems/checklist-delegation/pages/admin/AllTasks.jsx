@@ -69,7 +69,7 @@ const AllTasks = ({ defaultTab = "checklist", lockedTab = false }) => {
   const [nameFilter, setNameFilter] = useState("all");
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
-  const [dateFilter, setDateFilter] = useState("all"); // all, today, overdue, upcoming
+  const [dateFilter, setDateFilter] = useState("overdue"); // all, today, overdue, upcoming
   const [deptFilter, setDeptFilter] = useState("all");
   const [allDepartments, setAllDepartments] = useState([]);
   const [dropdownOpen, setDropdownOpen] = useState({ dateFilter: false, nameFilter: false, deptFilter: false });
@@ -604,6 +604,17 @@ const AllTasks = ({ defaultTab = "checklist", lockedTab = false }) => {
     data.forEach(t => {
       if (t[nameField]) names.add(t[nameField]);
     });
+
+    // Also include users from allUsers so users on later pages (e.g. Jaya) are always selectable
+    if (Array.isArray(allUsers)) {
+      allUsers.forEach(u => {
+        const uName = u.user_name || u.name;
+        const uDept = u.department || u.dept;
+        if (uName && (deptFilter === "all" || !uDept || uDept === deptFilter)) {
+          names.add(uName);
+        }
+      });
+    }
 
     let result = Array.from(names);
 

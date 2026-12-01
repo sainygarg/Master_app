@@ -146,6 +146,20 @@ export const DesignSheetView = ({
 
   const handleSaveModal = async (isFinalSubmit = true) => {
     if (!editingOrder) return;
+    if (isFinalSubmit) {
+      if (!String(formData.fabricName || '').trim()) {
+        showToast('Please enter Fabric.', 'error');
+        return;
+      }
+      if (!String(formData.fabricMeters || '').trim()) {
+        showToast('Please enter Fabric Quantity (Mtr).', 'error');
+        return;
+      }
+      if (!String(formData.components || '').trim()) {
+        showToast('Please enter Components.', 'error');
+        return;
+      }
+    }
     setSaving(true);
     try {
       const payload = {
@@ -641,7 +655,9 @@ export const DesignSheetView = ({
                 </h4>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <div>
-                    <label className="block text-xs font-semibold text-stone-700 mb-1">Fabric - Which? *</label>
+                    <label className="block text-xs font-semibold text-stone-700 mb-1">
+                      Fabric <span className="text-red-500">*</span>
+                    </label>
                     <input
                       type="text"
                       value={formData.fabricName}
@@ -651,7 +667,9 @@ export const DesignSheetView = ({
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-stone-700 mb-1">Fabric Quantity (Mtr) *</label>
+                    <label className="block text-xs font-semibold text-stone-700 mb-1">
+                      Fabric Quantity (Mtr) <span className="text-red-500">*</span>
+                    </label>
                     <input
                       type="text"
                       value={formData.fabricMeters}
@@ -998,7 +1016,9 @@ export const DesignSheetView = ({
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-stone-700 mb-1">Components *</label>
+                    <label className="block text-xs font-semibold text-stone-700 mb-1">
+                      Components <span className="text-red-500">*</span>
+                    </label>
                     <input
                       type="text"
                       value={formData.components}

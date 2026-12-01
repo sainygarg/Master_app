@@ -190,13 +190,74 @@ export default function PO() {
     });
   };
 
-  // Calculations (aggregated across all materials in the selected indent group)
+  // Calculations (aggregated across all selected materials for the chosen vendor)
+  const selectedPoItems = poItems.filter((it) => it.selected !== false);
   const numTaxPercent = parseFloat(taxPercent) || 0;
-  const subtotal = poItems.length > 0
-    ? poItems.reduce((sum, it) => sum + (parseFloat(it.quantity) || 0) * (parseFloat(it.rate) || 0), 0)
-    : (parseFloat(quantity) || 0) * (parseFloat(rate) || 0);
+  const subtotal = selectedPoItems.length > 0
+    ? selectedPoItems.reduce((sum, it) => sum + (parseFloat(it.quantity) || 0) * (parseFloat(it.rate) || 0), 0)
+    : 0;
   const taxAmount = (subtotal * numTaxPercent) / 100;
   const grandTotal = subtotal + taxAmount;
+
+  // Distinct vendors that have indents ready for PO generation
+  const availableVendors = React.useMemo(() => {
+    const seen = new Set();
+    const list = [];
+    (indents || []).forEach((i) => {
+      const name = (i.vendorName || '').trim();
+      if (name && !seen.has(name.toLowerCase())) {
+        seen.add(name.toLowerCase());
+        list.push(name);
+      }
+    });
+    return list;
+  }, [indents]);
+
+  const handleVendorSelect = (chosenVendorName) => {
+    if (!chosenVendorName) {
+      handleIndentSelect('');
+      return;
+    }
+    const vendorIndents = (indents || []).filter(
+      (i) => (i.vendorName || '').trim().toLowerCase() === chosenVendorName.toLowerCase()
+    );
+    if (vendorIndents.length === 0) return;
+
+    const first = vendorIndents[0];
+    setSelectedIndent(first);
+    setPoNumber(generateNextPONumber());
+    setSelectedVendorId(first.vendorId || first.vendorName || '');
+    setVendorName(first.vendorName || '');
+    setVendorContactPerson(first.vendorContactPerson || '');
+    setVendorPhone(first.vendorPhone || '');
+    setVendorAddress(first.vendorAddress || '');
+    setVendorGst(first.vendorGst || '');
+    setVendorPaymentTerm(first.paymentTerm || '');
+    setDeliveryDate(first.deliveryDate || '');
+    setTaxPercent(5);
+
+    const indentNums = vendorIndents.map((i) => i.indentNumber).filter(Boolean);
+    setPoNotes(`Ref Indents: ${indentNums.join(', ')}. Please supply strictly as per specifications.`);
+
+    const flattened = [];
+    vendorIndents.forEach((ind) => {
+      (ind.items || [ind]).forEach((it) => {
+        flattened.push({
+          id: it.id,
+          indentNumber: ind.indentNumber,
+          materialName: it.materialName || '',
+          color: it.color || '',
+          reqQty: it.quantity || 0,
+          approvedQty: it.approvedQuantity || it.quantity || 0,
+          quantity: it.approvedQuantity || it.quantity || '',
+          uom: it.uom || 'Meters',
+          rate: it.rate !== null && it.rate !== undefined ? String(it.rate) : (it.quotationRate ? String(it.quotationRate) : ''),
+          selected: true
+        });
+      });
+    });
+    setPoItems(flattened);
+  };
 
   // Print / PDF Handler
   const handlePrintPo = () => {
@@ -212,8 +273,12 @@ export default function PO() {
       showToast('Please select a valid vendor for the Purchase Order.', 'error');
       return;
     }
-    for (let i = 0; i < poItems.length; i++) {
-      const it = poItems[i];
+    if (selectedPoItems.length === 0) {
+      showToast('Please select at least one item for the Purchase Order.', 'error');
+      return;
+    }
+    for (let i = 0; i < selectedPoItems.length; i++) {
+      const it = selectedPoItems[i];
       if (!it.materialName?.trim()) {
         showToast(`Item #${i + 1}: Material Name is required.`, 'error');
         return;
@@ -230,11 +295,11 @@ export default function PO() {
 
     setSubmitting(true);
     try {
-      const firstItem = poItems[0] || {};
+      const firstItem = selectedPoItems[0] || {};
       const res = await createPurchaseOrder({
         indentId: selectedIndent.id,
         indentNumber: selectedIndent.indentNumber,
-        poItems,
+        poItems: selectedPoItems,
         poNumber,
         vendorId: selectedVendorId,
         vendorName,
@@ -443,17 +508,17 @@ export default function PO() {
                   )}
                 </div>
 
-                {/* Primary Dropdown: Select Indent to auto-fill */}
+                {/* Primary Dropdown: Select Vendor (only vendors with PO-ready indents) */}
                 <div>
                   <select
-                    value={selectedIndent?.id || ''}
-                    onChange={(e) => handleIndentSelect(e.target.value)}
-                    className="w-full px-3 py-2 text-xs rounded-xl border border-[#DECDB8] bg-white text-[#5B172E] font-bold font-mono focus:outline-hidden focus:border-[#9B783E] shadow-2xs cursor-pointer"
+                    value={vendorName || ''}
+                    onChange={(e) => handleVendorSelect(e.target.value)}
+                    className="w-full px-3 py-2 text-xs rounded-xl border border-[#DECDB8] bg-white text-[#5B172E] font-bold focus:outline-hidden focus:border-[#9B783E] shadow-2xs cursor-pointer"
                   >
-                    <option value="">-- Select Indent --</option>
-                    {indents.map((item) => (
-                      <option key={item.id} value={item.id}>
-                        {item.indentNumber}
+                    <option value="">-- Select Vendor --</option>
+                    {availableVendors.map((vName) => (
+                      <option key={vName} value={vName}>
+                        {vName}
                       </option>
                     ))}
                   </select>
@@ -574,9 +639,9 @@ export default function PO() {
                 <thead className="bg-[#FAF6F0] text-stone-600 uppercase text-[10px] tracking-wider border-b border-[#E8DFD3]">
                   <tr>
                     <th className="px-3 py-3 w-10 text-center font-bold">S.No</th>
+                    <th className="px-3 py-3 font-bold w-24">Indent No.</th>
                     <th className="px-3 py-3 font-bold min-w-[180px]">Material Name</th>
                     <th className="px-3 py-3 font-bold w-24">Color</th>
-                    <th className="px-3 py-3 font-bold w-24 text-right">Req Qty</th>
                     <th className="px-3 py-3 font-bold w-24 text-right">Approved Qty</th>
                     <th className="px-3 py-3 font-bold w-28 text-right">PO Qty</th>
                     <th className="px-3 py-3 font-bold w-20">UOM</th>
@@ -606,6 +671,10 @@ export default function PO() {
                         <tr key={it.id || idx} className="hover:bg-amber-50/20">
                           <td className="px-3 py-3 text-center font-bold text-stone-500">{idx + 1}</td>
 
+                          <td className="px-3 py-3 font-bold text-[#5B172E] whitespace-nowrap">
+                            {it.indentNumber || '—'}
+                          </td>
+
                           <td className="px-3 py-3">
                             <input
                               type="text"
@@ -627,12 +696,8 @@ export default function PO() {
                             />
                           </td>
 
-                          <td className="px-3 py-3 text-right font-mono text-stone-600">
-                            {Number(it.reqQty || 0).toLocaleString()}
-                          </td>
-
                           <td className="px-3 py-3 text-right font-mono font-bold text-emerald-800">
-                            {Number(it.approvedQty || it.reqQty || 0).toLocaleString()}
+                            {Number(it.approvedQty || 0).toLocaleString()}
                           </td>
 
                           <td className="px-3 py-3 text-right">

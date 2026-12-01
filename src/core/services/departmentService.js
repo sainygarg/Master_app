@@ -6,15 +6,14 @@ import supabase from '../config/supabaseClient';
 // Both are merged (de-duplicated by name). No hardcoded or localStorage fallbacks.
 export const fetchDepartmentRows = async () => {
   const [masters, legacy] = await Promise.all([
-    supabase.from('order_delivery_masters').select('data').eq('kind', 'department'),
-    supabase.from('departments').select('*')
+    supabase.from('master_department').select('id, name, code'),
+    supabase.from('departments').select('id, name, given_by')
   ]);
 
   if (masters.error && legacy.error) throw masters.error;
 
   const byName = new Map();
-  (masters.data || []).forEach((r) => {
-    const d = r.data || {};
+  (masters.data || []).forEach((d) => {
     const name = String(d.name || '').trim();
     if (name) byName.set(name.toLowerCase(), { id: d.id, name, given_by: d.headName || d.given_by || '' });
   });

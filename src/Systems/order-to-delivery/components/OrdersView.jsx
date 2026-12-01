@@ -67,9 +67,6 @@ export const OrdersView = ({
             <h2 className="font-serif text-xl sm:text-2xl font-bold text-[#431021]">
               All Orders
             </h2>
-            <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#FAF5EE] text-[#5B172E] border border-[#DECDB8]">
-              {orders.length}
-            </span>
           </div>
         </div>
 

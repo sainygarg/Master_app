@@ -158,7 +158,7 @@ export const fetchPOStageIndents = async () => {
   try {
     const { data, error } = await supabase
       .from(TABLE)
-      .select('id, indent_number, indent_date, requester, priority, required_date, material_name, color, size, uom, quantity, approved_quantity, specification, current_stage, status, vendor_type, vendor_id, vendor_name, vendor_phone, vendor_address, vendor_gst, vendor_contact_person, rate, delivery_date, payment_term, payment_term_custom, po_number, po_created_at, po_created_by, created_at')
+      .select('id, indent_number, indent_date, requester, priority, required_date, material_name, color, size, uom, approved_quantity, specification, current_stage, status, vendor_type, vendor_id, vendor_name, vendor_phone, vendor_address, vendor_gst, vendor_contact_person, rate, delivery_date, payment_term, payment_term_custom, po_number, po_created_at, po_created_by, created_at')
       .in('current_stage', ['po', 'vendor_follow_up', 'receiving', 'quality_check', 'return', 'completed'])
       .order('created_at', { ascending: false });
     if (error) throw error;

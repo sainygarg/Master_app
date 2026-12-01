@@ -39,8 +39,8 @@ export const DesignSheetView = ({
 }) => {
   const { showToast } = useToastAlert();
 
-  // 3-Tier RBAC: Check if user has modify access to design-sheet or orders
-  const canEditDS = isApexAdmin(currentUser) || canModify(currentUser, 'design-sheet') || canModify(currentUser, 'orders');
+  // 3-Tier RBAC: Check if user has modify access to design-sheet
+  const canEditDS = isApexAdmin(currentUser) || canModify(currentUser, 'design-sheet');
 
   // Sub-tabs: 'pending' vs 'history'
   const [tab, setTab] = useState('pending'); // 'pending' | 'history'

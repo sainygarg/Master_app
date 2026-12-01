@@ -302,11 +302,12 @@ export default function MasterShell({ children }) {
   // Order Flow pages this user may see (admins see everything)
   const canDash = canUserAccessPage(user, 'dashboard');
   const canOrders = canUserAccessPage(user, 'orders');
+  const canDesignSheet = canUserAccessPage(user, 'design-sheet');
   const canPc = canUserAccessPage(user, 'pc');
   const canKarigarReport = canUserAccessPage(user, 'karigar-report');
   const canSettings = canUserAccessPage(user, 'settings');
   const permittedStages = STAGES.filter((s) => canUserAccessStage(user, s.id));
-  const showOrderFlow = canDash || canOrders || permittedStages.length > 0;
+  const showOrderFlow = canDash || canOrders || canDesignSheet || permittedStages.length > 0;
   const showChecklist = checklistSubpages.length > 0;
 
   // Current page title computation for header breadcrumb
@@ -785,7 +786,7 @@ export default function MasterShell({ children }) {
                       )}
 
                       {/* 2.5 Design Sheet */}
-                      {canOrders && (
+                      {canDesignSheet && (
                         <button
                           type="button"
                           onClick={() => handleNavigate('/order-to-delivery/design-sheet')}
@@ -1227,7 +1228,7 @@ export default function MasterShell({ children }) {
                       )}
 
                       {/* 2.5 Design Sheet */}
-                      {canOrders && (
+                      {canDesignSheet && (
                         <button
                           type="button"
                           onClick={() => handleNavigate('/order-to-delivery/design-sheet')}

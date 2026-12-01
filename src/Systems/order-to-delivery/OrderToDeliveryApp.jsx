@@ -119,7 +119,7 @@ export function App() {
     const allowed = {
       dashboard: canUserAccessPage(currentUser, 'dashboard'),
       orders: canUserAccessPage(currentUser, 'orders'),
-      'design-sheet': canUserAccessPage(currentUser, 'orders'),
+      'design-sheet': canUserAccessPage(currentUser, 'design-sheet'),
       stages: STAGES.some((s) => canUserAccessStage(currentUser, s.id)),
       settings: canUserAccessPage(currentUser, 'settings')
     };
@@ -577,7 +577,7 @@ export function App() {
           )}
 
           {/* 2.5 Design Sheet Page (Workshop Job Card between All Orders and Material Check) */}
-          {currentView === 'design-sheet' && canUserAccessPage(currentUser, 'orders') && (
+          {currentView === 'design-sheet' && canUserAccessPage(currentUser, 'design-sheet') && (
             <DesignSheetView
               order={selectedOrderForDetails}
               orders={filteredOrders}

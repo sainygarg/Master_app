@@ -109,10 +109,7 @@ const BulkImport = () => {
     }
 
     const isHoliday = (d) => holidays.includes(getLocalDateString(d));
-    const isWorkingDay = (d) => {
-      if (workingDaySet.size === 0) return true; // Fallback: if calendar is empty, allow all days
-      return workingDaySet.has(getLocalDateString(d));
-    };
+    const isWorkingDay = (d) => d.getDay() !== 0; // Mon–Sat are working days; Sundays are off days
     const toLocalISO = (d) => `${getLocalDateString(d)}T${time}:00`;
     const addDays = (d, n) => { const r = new Date(d); r.setDate(r.getDate() + n); return r; };
 
@@ -350,11 +347,19 @@ const BulkImport = () => {
         if (!dateStr) return null;
         const s = dateStr.trim();
 
-        // Strict MM/DD/YYYY parsing
+        // Strict DD/MM/YYYY (and YYYY-MM-DD) parsing
         const parts = s.split(/[-./\s]/).filter(Boolean);
         if (parts.length >= 3) {
-          const mm = parseInt(parts[0], 10);
-          const dd = parseInt(parts[1], 10);
+          if (parts[0].length === 4) {
+            const yyyy = parseInt(parts[0], 10);
+            const mm = parseInt(parts[1], 10);
+            const dd = parseInt(parts[2], 10);
+            if (mm >= 1 && mm <= 12 && dd >= 1 && dd <= 31 && yyyy > 2000) {
+              return new Date(yyyy, mm - 1, dd);
+            }
+          }
+          const dd = parseInt(parts[0], 10);
+          const mm = parseInt(parts[1], 10);
           const yyyy = parseInt(parts[2], 10);
 
           if (mm >= 1 && mm <= 12 && dd >= 1 && dd <= 31 && yyyy > 2000) {

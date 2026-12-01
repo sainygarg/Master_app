@@ -99,6 +99,9 @@ const AllTasks = ({ defaultTab = "checklist", lockedTab = false }) => {
 
   // Infinite Scroll Tracking
   const [visibleCount, setVisibleCount] = useState(50);
+  const [hasMore, setHasMore] = useState(true);
+  const serverOffsetRef = useRef(0);
+  const isFetchingMoreRef = useRef(false);
   const loadingRef = useRef(null);
   const nameDropdownRef = useRef(null);
   const dateDropdownRef = useRef(null);
@@ -289,14 +292,19 @@ const AllTasks = ({ defaultTab = "checklist", lockedTab = false }) => {
   };
 
   // Fetch tasks based on active state (Pending or History)
-  const fetchData = useCallback(async () => {
+  const fetchData = useCallback(async (isLoadMore = false) => {
     if (!username) return;
+    if (isLoadMore && isFetchingMoreRef.current) return;
 
     try {
-      setIsLoading(true);
+      if (isLoadMore) {
+        isFetchingMoreRef.current = true;
+      } else {
+        setIsLoading(true);
+        setTasks([]);
+        setHistoryData([]);
+      }
       setError(null);
-      setTasks([]);
-      setHistoryData([]);
 
       let tableName;
       let dateColumn;
@@ -521,13 +529,23 @@ const AllTasks = ({ defaultTab = "checklist", lockedTab = false }) => {
         }
       }
 
-      // Fetch
-      const { data, error: fetchError } = await query.limit(10000);
+      // Server-side search filter so results beyond the first page are reachable
+      if (searchTerm && searchTerm.trim() && (activeTab === "checklist" || activeTab === "delegation" || activeTab === "maintenance")) {
+        const term = searchTerm.trim();
+        query = query.or(`task_description.ilike.%${term}%,name.ilike.%${term}%,department.ilike.%${term}%,given_by.ilike.%${term}%`);
+      }
+
+      // Fetch in pages using .range() to bypass Supabase's 1000-row PostgREST cap
+      const PAGE_SIZE = 200;
+      const from = isLoadMore ? serverOffsetRef.current : 0;
+      const to = from + PAGE_SIZE - 1;
+      const { data, error: fetchError } = await query.range(from, to);
 
       if (fetchError) throw fetchError;
 
-      let allFetchedData = data || [];
-
+      const allFetchedData = data || [];
+      serverOffsetRef.current = from + allFetchedData.length;
+      setHasMore(allFetchedData.length === PAGE_SIZE);
 
       if (allFetchedData.length > 0) {
         // Filter out tasks that fall on holidays or non-working days (respect the updated calendar)
@@ -552,11 +570,11 @@ const AllTasks = ({ defaultTab = "checklist", lockedTab = false }) => {
         }));
 
         if (showHistory) {
-          setHistoryData(mappedData);
+          setHistoryData(prev => (isLoadMore ? [...prev, ...mappedData] : mappedData));
         } else {
-          setTasks(mappedData);
+          setTasks(prev => (isLoadMore ? [...prev, ...mappedData] : mappedData));
         }
-      } else {
+      } else if (!isLoadMore) {
         if (showHistory) {
           setHistoryData([]);
         } else {
@@ -567,6 +585,7 @@ const AllTasks = ({ defaultTab = "checklist", lockedTab = false }) => {
       console.error("Fetch error:", err);
       setError(err.message || "Failed to load data");
     } finally {
+      isFetchingMoreRef.current = false;
       setIsLoading(false);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -755,7 +774,12 @@ const AllTasks = ({ defaultTab = "checklist", lockedTab = false }) => {
     const observer = new IntersectionObserver(
       (entries) => {
         if (entries[0].isIntersecting && !isLoading) {
-          setVisibleCount((prev) => prev + 50);
+          if (visibleCount < exactTotalAvailable) {
+            setVisibleCount((prev) => prev + 50);
+          } else if (hasMore) {
+            fetchData(true);
+            setVisibleCount((prev) => prev + 50);
+          }
         }
       },
       { threshold: 0.1, rootMargin: '100px' }

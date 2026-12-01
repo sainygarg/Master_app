@@ -12,43 +12,19 @@ export const fetchUniqueDepartmentDataApi = async () => {
 
 export const fetchUniqueGivenByDataApi = async () => {
   try {
-    
-
     const { data, error } = await supabase
-      .from('assign_from')
-      .select('*') // Fetch all to be safe and check column names
-      .order('id', { ascending: true });
+      .from('users')
+      .select('user_name, name')
+      .or('is_admin.eq.true,role.ilike.admin')
+      .ilike('status', 'active')
+      .order('user_name', { ascending: true });
 
     if (error) {
-      console.error("❌ API ERROR (assign_from):", error.message);
+      console.error("❌ API ERROR (users admins):", error.message);
       return [];
     }
 
-    if (!data || data.length === 0) {
-      console.warn("⚠️ API: 'assign_from' table is empty. Add names in Settings.");
-      return [];
-    }
-
-    // Handle different possible column names (name, given_by, etc.)
-    const extractedNames = data.map(item => {
-      let val = item.name || item.given_by || item.value || (typeof item === 'string' ? item : null);
-
-      // Patch: if the value is a JSON string (due to previous bug), parse it
-      if (typeof val === 'string' && val.trim().startsWith('{')) {
-        try {
-          const parsed = JSON.parse(val);
-          return parsed.given_by || parsed.name || val;
-        } catch {
-          // Not valid JSON, keep as is
-        }
-      }
-      return val;
-    }).filter(val => val && val.toString().trim() !== "");
-
-    // Get unique values and sort
-    const uniqueNames = [...new Set(extractedNames)].sort();
-
-    
+    const uniqueNames = [...new Set((data || []).map((u) => (u.name || u.user_name || '').trim()).filter(Boolean))].sort();
     return uniqueNames;
   } catch (error) {
     console.error("❌ API: Unexpected failure fetching assigners:", error);

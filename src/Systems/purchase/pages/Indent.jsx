@@ -248,7 +248,7 @@ export default function Indent() {
                   <React.Fragment key={row.indentNumber || row.id}>
                     <tr
                       onClick={() => isMulti && toggleExpand(row.indentNumber)}
-                      className={`hover:bg-[#FCFAF7] ${isMulti ? 'cursor-pointer select-none' : ''}`}
+                      className={`hover:bg-[#FCFAF7] ${isMulti ? 'cursor-pointer' : ''}`}
                     >
                       <td className="py-3 px-4 font-bold text-[#5B172E] whitespace-nowrap">
                         <div className="flex items-center gap-1.5">
@@ -321,9 +321,31 @@ export default function Indent() {
 
                     {isMulti && isExpanded && row.items.map((it, idx) => (
                       <tr key={it.id || idx} className="bg-[#FAF8F5] text-xs border-t border-[#EFE7DC]/60">
-                        <td className="py-2 px-4 pl-9 text-stone-400" colSpan={6}>
+                        <td className="py-2 px-4 pl-9 text-stone-500 font-medium whitespace-nowrap">
                           Item #{idx + 1}
                         </td>
+                        <td className="py-2 px-4 text-stone-500 whitespace-nowrap">{it.indentDate || row.indentDate || '—'}</td>
+                        <td className="py-2 px-4 text-stone-700 whitespace-nowrap">{it.requester || row.requester || '—'}</td>
+                        <td className="py-2 px-4">
+                          <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                            (it.priority || row.priority) === 'Urgent' ? 'bg-rose-100 text-rose-800' :
+                            (it.priority || row.priority) === 'High' ? 'bg-amber-100 text-amber-800' :
+                            'bg-stone-100 text-stone-700'
+                          }`}>
+                            {it.priority || row.priority}
+                          </span>
+                        </td>
+                        <td className="py-2 px-4 whitespace-nowrap">
+                          <span className={`inline-block px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                            (it.status || row.status) === 'Approved' ? 'bg-emerald-100 text-emerald-800' :
+                            (it.status || row.status) === 'Hold' ? 'bg-amber-100 text-amber-800' :
+                            (it.status || row.status) === 'Rejected' ? 'bg-rose-100 text-rose-800' :
+                            'bg-stone-100 text-stone-700'
+                          }`}>
+                            {it.status || row.status || 'Pending Approval'}
+                          </span>
+                        </td>
+                        <td className="py-2 px-4 text-stone-500 whitespace-nowrap">{it.requiredDate || row.requiredDate || '—'}</td>
                         <td className="py-2 px-4 font-semibold text-stone-800">{it.materialName}</td>
                         <td className="py-2 px-4 text-stone-600">{[it.color, it.size].filter(Boolean).join(' • ') || '—'}</td>
                         <td className="py-2 px-4 font-bold text-stone-800 whitespace-nowrap">{it.quantity} {it.uom}</td>

@@ -1,4 +1,4 @@
-import React, { Suspense, lazy } from 'react';
+import React, { Suspense, lazy, useEffect } from 'react';
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { UnifiedAuthProvider, useUnifiedAuth } from './core/auth/UnifiedAuthContext';
 import { ToastAlertProvider } from './core/context/ToastAlertContext';
@@ -16,14 +16,21 @@ import {
 import MasterShell from './core/layout/MasterShell';
 import { LoginPage } from './Systems/order-to-delivery/components/LoginPage';
 
-// Lazy load route views to avoid loading entire app bundles simultaneously in dev mode
-const MasterExecutiveDashboard = lazy(() => import('./core/pages/MasterExecutiveDashboard'));
-const ProfilePage = lazy(() => import('./core/pages/ProfilePage'));
-const ProductionControlView = lazy(() => import('./Systems/pc/ProductionControlView'));
-const KarigarReportView = lazy(() => import('./Systems/karigar-report/KarigarReportView'));
-const PurchaseApp = lazy(() => import('./Systems/purchase/PurchaseApp'));
-const OrderToDeliveryApp = lazy(() => import('./Systems/order-to-delivery/OrderToDeliveryApp'));
-const ChecklistDelegationApp = lazy(() => import('./Systems/checklist-delegation/ChecklistDelegationApp'));
+const loadDashboard = () => import('./core/pages/MasterExecutiveDashboard');
+const loadProfile = () => import('./core/pages/ProfilePage');
+const loadPC = () => import('./Systems/pc/ProductionControlView');
+const loadKarigarReport = () => import('./Systems/karigar-report/KarigarReportView');
+const loadPurchase = () => import('./Systems/purchase/PurchaseApp');
+const loadOTD = () => import('./Systems/order-to-delivery/OrderToDeliveryApp');
+const loadChecklist = () => import('./Systems/checklist-delegation/ChecklistDelegationApp');
+
+const MasterExecutiveDashboard = lazy(loadDashboard);
+const ProfilePage = lazy(loadProfile);
+const ProductionControlView = lazy(loadPC);
+const KarigarReportView = lazy(loadKarigarReport);
+const PurchaseApp = lazy(loadPurchase);
+const OrderToDeliveryApp = lazy(loadOTD);
+const ChecklistDelegationApp = lazy(loadChecklist);
 
 function PageLoader() {
   return (
@@ -103,6 +110,31 @@ function ChecklistGate() {
 function AppRoutes() {
   const { isAuthenticated, user, login, logout } = useUnifiedAuth();
   const { pathname } = useLocation();
+
+  // Background-preload only the route chunks this user is permitted to access
+  useEffect(() => {
+    if (!isAuthenticated || !user) return;
+    const preload = () => {
+      const admin = isApexAdmin(user);
+      if (admin || canUserAccessPage(user, 'dashboard')) loadDashboard();
+      if (admin || canUserAccessPage(user, 'pc')) loadPC();
+      if (admin || canUserAccessPage(user, 'karigar-report')) loadKarigarReport();
+      if (admin || ALL_PURCHASE_PAGE_IDS.some((p) => canUserAccessPurchasePage(user, p.id))) loadPurchase();
+      if (
+        admin ||
+        canUserAccessPage(user, 'orders') ||
+        canUserAccessPage(user, 'design-sheet') ||
+        canUserAccessPage(user, 'settings') ||
+        STAGES.some((s) => canUserAccessStage(user, s.id))
+      ) {
+        loadOTD();
+      }
+      if (admin || ALL_CHECKLIST_PAGE_IDS.some((p) => canUserAccessChecklistPage(user, p.id))) loadChecklist();
+      loadProfile();
+    };
+    const timer = setTimeout(preload, 300);
+    return () => clearTimeout(timer);
+  }, [isAuthenticated, user]);
 
   // Guests always land on /login
   if (!isAuthenticated) {

@@ -63,10 +63,16 @@ export const StageDetailView = ({
   const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
   const [selectedOrderForUpdate, setSelectedOrderForUpdate] = useState(null);
 
+  const isFinalDeliveryDone = (o) =>
+    String(o.stageData?.final_trial_delivered_return?.deliveryDone || '').trim().toLowerCase() === 'yes';
+
   // Orders currently pending at this stage
-  // If order was stopped in alteration (Status = No), it is no longer pending
+  // If order was stopped in alteration (Status = No) or delivered in final_trial_delivered_return, it is no longer pending
   const pendingOrders = orders.filter(
-    (o) => o.currentStageId === selectedStageId && !(selectedStageId === 'alteration' && o.isAlterationStopped)
+    (o) =>
+      o.currentStageId === selectedStageId &&
+      !(selectedStageId === 'alteration' && o.isAlterationStopped) &&
+      !(selectedStageId === 'final_trial_delivered_return' && isFinalDeliveryDone(o))
   );
 
   // Orders that have passed or completed this stage in the past
@@ -80,6 +86,10 @@ export const StageDetailView = ({
       if (o.currentStageIndex > currentStageIndex) return true;
       if (o.stageData?.alteration?.status && o.currentStageId !== 'alteration') return true;
       return false;
+    }
+
+    if (selectedStageId === 'final_trial_delivered_return' && isFinalDeliveryDone(o)) {
+      return true;
     }
 
     return (

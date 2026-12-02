@@ -26,11 +26,9 @@ export const StageUpdateModal = ({
   onSaveOnly,
   onSaveAndAdvance
 }) => {
-  if (!isOpen || !order) return null;
-
   const currentStage = STAGES.find(s => s.id === stageId) || STAGES[0];
   const currentStageIndex = STAGES.findIndex(s => s.id === stageId);
-  const nextStageIndex = getNextStageIndex(order, currentStageIndex);
+  const nextStageIndex = order ? getNextStageIndex(order, currentStageIndex) : -1;
   const nextStage = STAGES[nextStageIndex];
 
   // Local state for editing fields in this stage
@@ -44,10 +42,19 @@ export const StageUpdateModal = ({
         if (f.showIf && !existingData[f.showIf.key] && existingData[f.key]) {
           existingData[f.showIf.key] = f.showIf.equals;
         }
+        if (f.type === 'select' && f.options && existingData[f.key]) {
+          const matched = f.options.find(
+            (opt) => opt.toLowerCase() === String(existingData[f.key]).trim().toLowerCase()
+          );
+          if (matched) existingData[f.key] = matched;
+        }
       });
+      console.log('[StageUpdateModal] loaded stageData:', { orderId: order.id, stageId, existingData });
       setFormData(existingData);
     }
   }, [order, stageId, isOpen]);
+
+  if (!isOpen || !order) return null;
 
   const handleChange = (key, value) => {
     setFormData(prev => {
@@ -237,17 +244,6 @@ export const StageUpdateModal = ({
             </button>
 
             <div className="flex items-center gap-2 w-full sm:w-auto order-1 sm:order-2">
-              {/* Save Draft Only */}
-              <button
-                type="button"
-                onClick={handleSaveDraft}
-                className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold text-stone-700 bg-white border border-[#DECDB8] hover:bg-[#FAF5EE] shadow-2xs transition-all"
-                title="Save inputs without advancing stage"
-              >
-                <Save className="w-3.5 h-3.5 text-stone-500" />
-                <span>Save Draft</span>
-              </button>
-
               {/* Save & Advance to Next Stage (or Stop & Move to History if Alteration Status is No) */}
               <button
                 type="button"

@@ -172,7 +172,9 @@ export function App() {
   // Persist an order; on failure tell the user and resync from the DB
   const persistOrder = async (order) => {
     try {
+      console.log('[persistOrder] saving order:', { id: order.id, isDelivered: order.isDelivered, stageData: order.stageData });
       await saveOrder(order);
+      console.log('[persistOrder] saved successfully:', order.id);
     } catch (e) {
       console.error("Failed to save order", e);
       showToast("Could not save order to database: " + e.message, "error");
@@ -341,7 +343,48 @@ export function App() {
     }
 
     if (currentIndex >= STAGES.length - 1) {
-      showToast(`Order ${orderId} is in final delivery stage.`, 'info');
+      const isDeliveryDoneYes = String(stageFields.deliveryDone || '').trim().toLowerCase() === 'yes';
+
+      const updatedOrders = orders.map((order) => {
+        if (order.id !== orderId) return order;
+
+        const newHistoryEntry = {
+          stageId: currentStgId,
+          stageName: STAGES[currentIndex]?.name || 'Final Delivery',
+          timestamp: new Date().toISOString(),
+          action: isDeliveryDoneYes ? 'Final Delivery Completed' : 'Final Delivery Updated (Delivery Done: No)',
+          actor: currentUser?.name || 'Staff User',
+          notes: stageFields.stageNotes || stageFields.remarks || (isDeliveryDoneYes ? 'Order delivered and moved to History.' : 'Kept in Pending.')
+        };
+
+        return {
+          ...order,
+          isDelivered: isDeliveryDoneYes,
+          ...(isDeliveryDoneYes ? { status: 'Delivered' } : {}),
+          stageData: {
+            ...order.stageData,
+            [currentStgId]: {
+              ...(order.stageData?.[currentStgId] || {}),
+              ...stageFields
+            }
+          },
+          history: [...(order.history || []), newHistoryEntry]
+        };
+      });
+
+      setOrders(updatedOrders);
+      persistOrder(updatedOrders.find((o) => o.id === orderId));
+
+      if (selectedOrderForDetails && selectedOrderForDetails.id === orderId) {
+        setSelectedOrderForDetails(updatedOrders.find((o) => o.id === orderId));
+      }
+
+      showToast(
+        isDeliveryDoneYes
+          ? `Order ${orderId} submitted and marked as delivered.`
+          : `Order ${orderId} updated.`,
+        isDeliveryDoneYes ? 'success' : 'info'
+      );
       return;
     }
 

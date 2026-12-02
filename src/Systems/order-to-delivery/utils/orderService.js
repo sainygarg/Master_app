@@ -168,7 +168,7 @@ const mapStageRowToData = (stageId, r) => {
     return { ...base, status: r.status || '', karigarName: r.karigar_name || '' };
   }
   if (stageId === 'final_trial_delivered_return') {
-    return { ...base, deliveryStatus: r.delivery_status || '', paymentStatus: r.payment_status || '', deliveredAt: r.delivered_at || '' };
+    return { ...base, finalTrialDone: r.final_trial_done || '', deliveryDone: r.delivery_done || '', deliveryStatus: r.delivery_status || '', paymentStatus: r.payment_status || '', deliveredAt: r.delivered_at || '' };
   }
   return base;
 };
@@ -226,6 +226,7 @@ export const fetchOrders = async () => {
         currentStageIndex: o.current_stage_index ?? 0,
         isDelivered: Boolean(o.is_delivered),
         isAlterationStopped: Boolean(o.is_alteration_stopped),
+        isDelivered: Boolean(o.is_delivered),
         pcTargetDate: o.pc_target_date || '',
         pcRemarks: o.pc_remarks || '',
         pcLastUpdated: o.pc_last_updated || null,
@@ -371,7 +372,7 @@ const buildStagePayload = (orderId, stageId, sd = {}, isCompleted = false) => {
     return { ...base, status: sd.status || '', karigar_name: sd.karigarName || '' };
   }
   if (stageId === 'final_trial_delivered_return') {
-    return { ...base, delivery_status: sd.deliveryStatus || '', payment_status: sd.paymentStatus || '', delivered_at: sd.deliveredAt || '' };
+    return { ...base, final_trial_done: sd.finalTrialDone || '', delivery_done: sd.deliveryDone || '', delivery_status: sd.deliveryStatus || '', payment_status: sd.paymentStatus || '', delivered_at: sd.deliveredAt || '' };
   }
   return base;
 };
@@ -395,6 +396,7 @@ export const saveOrder = async (order) => {
     current_stage_index: idx,
     is_delivered: idx >= 10,
     is_alteration_stopped: Boolean(order.isAlterationStopped),
+    is_delivered: Boolean(order.isDelivered),
     pc_target_date: order.pcTargetDate || '',
     pc_remarks: order.pcRemarks || '',
     pc_last_updated: order.pcLastUpdated || null,

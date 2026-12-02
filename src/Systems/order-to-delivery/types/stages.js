@@ -159,9 +159,8 @@ export const STAGES = [
     description: 'Successful delivery handover, payment settlement or post-trial rework',
     icon: 'CheckCircle2',
     fields: [
-      { key: 'finalTrialDone', label: 'Final Trial Done', type: 'select', options: ['Yes', 'No', 'Not Applicable'] },
-      { key: 'deliveryDone', label: 'Delivery Done', type: 'select', options: ['Yes', 'No', 'In Transit'] },
-      { key: 'status', label: 'Status', type: 'select', options: ['Delivered to Client', 'Client Trial Approved', 'Returned for Adjustment', 'Exchange Processed'] },
+      { key: 'finalTrialDone', label: 'Final Trial Done', type: 'select', options: ['Yes', 'No'] },
+      { key: 'deliveryDone', label: 'Delivery Done', type: 'select', options: ['Yes', 'No'] },
       { key: 'remarks', label: 'Remarks', type: 'textarea', placeholder: 'Final delivery confirmation, payment cleared...' },
     ]
   }

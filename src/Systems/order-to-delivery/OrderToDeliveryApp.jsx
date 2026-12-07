@@ -294,12 +294,6 @@ export function App() {
     const currentOrder = orders.find((o) => o.id === orderId);
     if (!currentOrder) return;
 
-    // MANDATORY GUARD: Order cannot move forward to next stage without successful fillup of Design Sheet
-    if (!currentOrder.designSheet || currentOrder.designSheet.status !== 'Completed') {
-      showToast(`Cannot advance order ${orderId}: Design Sheet must be completed and submitted first.`, 'error');
-      return;
-    }
-
     const currentIndex = currentOrder.currentStageIndex;
 
     // SPECIAL BRANCHING FOR ALTERATION STAGE:

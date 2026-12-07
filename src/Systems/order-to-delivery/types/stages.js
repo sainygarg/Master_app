@@ -8,8 +8,7 @@ export const STAGES = [
     description: 'Fabric inspection, Dyeing confirmation & trims readiness',
     icon: 'PackageCheck',
     fields: [
-      { key: 'dyeStatus', label: 'DYE Status', type: 'select', options: ['Yes', 'No', 'Not Required', 'In Process'] },
-      { key: 'receivedStatus', label: 'Received Status', type: 'select', options: ['Received', 'Partially Received', 'Not Received', 'Pending'] },
+      { key: 'dyeStatus', label: 'DYE Status', type: 'select', options: ['Yes', 'No'] },
       { key: 'materialReadyDate', label: 'Full Material Ready Date', type: 'date' },
       { key: 'remarks', label: 'Remarks', type: 'textarea', placeholder: 'Dye shade remarks, fabric texture...' },
     ]

@@ -27,14 +27,7 @@ export const CollapsibleDesignSheetPanel = ({ order, defaultOpen = false }) => {
   const ds = order?.designSheet;
 
   if (!ds) {
-    return (
-      <div className="p-3 rounded-xl bg-amber-50/70 border border-amber-200/80 text-amber-800 text-xs flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <Info className="w-4 h-4 text-amber-600 shrink-0" />
-          <span>Design sheet has not been submitted yet for this order.</span>
-        </div>
-      </div>
-    );
+    return null;
   }
 
   return (

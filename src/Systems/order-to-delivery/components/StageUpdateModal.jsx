@@ -77,7 +77,7 @@ export const StageUpdateModal = ({
 
   const handleAdvance = (e) => {
     e.preventDefault();
-    const missing = (stage?.fields || []).filter(
+    const missing = (currentStage?.fields || []).filter(
       (f) => f.required && !String(formData[f.key] ?? '').trim()
     );
     if (missing.length > 0) {

@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
+    "dev": "vite --host",
     "build": "vite build",
     "preview": "vite preview"
   },
@@ -14,6 +14,7 @@
     "canvas-confetti": "^1.9.4",
     "date-fns": "^4.4.0",
     "framer-motion": "^14.9.1",
+    "jspdf": "^4.2.1",
     "lucide-react": "^1.16.0",
     "papaparse": "^5.7.0",
     "react": "^18.3.1",

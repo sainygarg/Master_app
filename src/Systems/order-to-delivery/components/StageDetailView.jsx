@@ -44,11 +44,21 @@ export const StageDetailView = ({
   onViewOrderDetails,
   onOpenMeasurements
 }) => {
-  const currentStage = STAGES.find(s => s.id === selectedStageId) || STAGES[0];
-  const currentStageIndex = STAGES.findIndex(s => s.id === selectedStageId);
+  const isCuttingPage = selectedStageId === 'cutting';
+  const isMarkingPage = selectedStageId === 'marking';
+  const effectiveStageId = (isCuttingPage || isMarkingPage) ? 'embroidery_marking_cutting' : selectedStageId;
+
+  const currentStage = STAGES.find(s => s.id === effectiveStageId) || STAGES[0];
+  const currentStageIndex = STAGES.findIndex(s => s.id === effectiveStageId);
+
+  const matchesEmbroiderySplit = (o) => {
+    if (isCuttingPage) return String(o.embroidery || 'Yes').trim().toLowerCase() === 'yes';
+    if (isMarkingPage) return String(o.embroidery || '').trim().toLowerCase() === 'no';
+    return true;
+  };
 
   // Check if current user has modify permission for this stage
-  const canEditStage = isApexAdmin(currentUser) || canModify(currentUser, selectedStageId);
+  const canEditStage = isApexAdmin(currentUser) || canModify(currentUser, effectiveStageId);
 
   // Stage TAT master (used to compute the Planned date)
   const [tatConfig, setTatConfig] = useState(() => getCachedMasters("tat") || []);
@@ -70,31 +80,34 @@ export const StageDetailView = ({
   // If order was stopped in alteration (Status = No) or delivered in final_trial_delivered_return, it is no longer pending
   const pendingOrders = orders.filter(
     (o) =>
-      o.currentStageId === selectedStageId &&
-      !(selectedStageId === 'alteration' && o.isAlterationStopped) &&
-      !(selectedStageId === 'final_trial_delivered_return' && isFinalDeliveryDone(o))
+      ((isCuttingPage || isMarkingPage)
+        ? o.currentStageIndex <= currentStageIndex && matchesEmbroiderySplit(o)
+        : o.currentStageId === effectiveStageId) &&
+      !(effectiveStageId === 'alteration' && o.isAlterationStopped) &&
+      !(effectiveStageId === 'final_trial_delivered_return' && isFinalDeliveryDone(o))
   );
 
   // Orders that have passed or completed this stage in the past
   // Both Yes (advanced to Final Delivery) and No (stopped in Alteration) appear in History
   const historyOrders = orders.filter((o) => {
-    if (isStageSkipped(o, selectedStageId)) return false;
+    if (!matchesEmbroiderySplit(o)) return false;
+    if (isStageSkipped(o, effectiveStageId)) return false;
 
     // Special check for Alteration stage: both advanced (Yes) and stopped (No) orders
-    if (selectedStageId === 'alteration') {
+    if (effectiveStageId === 'alteration') {
       if (o.isAlterationStopped) return true;
       if (o.currentStageIndex > currentStageIndex) return true;
       if (o.stageData?.alteration?.status && o.currentStageId !== 'alteration') return true;
       return false;
     }
 
-    if (selectedStageId === 'final_trial_delivered_return' && isFinalDeliveryDone(o)) {
+    if (effectiveStageId === 'final_trial_delivered_return' && isFinalDeliveryDone(o)) {
       return true;
     }
 
     return (
       o.currentStageIndex > currentStageIndex ||
-      (o.stageData && o.stageData[selectedStageId] && o.currentStageId !== selectedStageId)
+      (o.stageData && o.stageData[effectiveStageId] && o.currentStageId !== effectiveStageId)
     );
   });
 
@@ -123,7 +136,7 @@ export const StageDetailView = ({
           </span>
           <div>
             <h2 className="font-serif text-xl sm:text-2xl font-bold text-[#431021] leading-tight">
-              {currentStage.name}
+              {isCuttingPage ? 'Cutting' : isMarkingPage ? 'Marking' : currentStage.name}
             </h2>
             <p className="text-xs text-stone-500 mt-0.5">
               {currentStage.description}

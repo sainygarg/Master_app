@@ -1,4 +1,5 @@
 import supabase from '../../../core/config/supabaseClient';
+import { generateAndUploadPoPdf } from './poPdfGenerator';
 
 const TABLE = 'purchase_indents';
 const APPROVALS_TABLE = 'purchase_approvals';
@@ -83,6 +84,7 @@ const mapIndentRow = (r) => ({
   approvalRemarks: r.approval_remarks || r.approvalRemarks || '',
   approvedBy: r.approved_by || r.approvedBy || '',
   approvedAt: r.approved_at || r.approvedAt || null,
+  poNumber: r.po_number || r.poNumber || '',
   createdAt: r.created_at || r.createdAt
 });
 
@@ -720,7 +722,7 @@ export const createPurchaseOrder = async ({
       uom,
       rate: Number(rate),
       grand_total: Number(grandTotal),
-      delivery_date: deliveryDate,
+      delivery_date: deliveryDate || null,
       payment_term: paymentTerm,
       notes,
       created_by: createdBy,
@@ -730,7 +732,30 @@ export const createPurchaseOrder = async ({
     /* fallback to local storage */
   }
 
-  // 2. Advance the indent's stage in purchase_indents table to vendor_follow_up
+  // 2. Generate & upload real PO PDF to Supabase Storage, then advance indent stage
+  let poLink = typeof window !== 'undefined'
+    ? `${window.location.origin}/purchase/po?po=${encodeURIComponent(finalPoNumber)}&view=pdf`
+    : '';
+  try {
+    const uploadedPdfUrl = await generateAndUploadPoPdf({
+      poNumber: finalPoNumber,
+      vendorName,
+      vendorPhone,
+      vendorAddress,
+      vendorGst,
+      vendorContactPerson,
+      paymentTerm,
+      deliveryDate,
+      items: Array.isArray(poItems) && poItems.length > 0 ? poItems : [{ indentNumber, materialName, quantity, uom, rate }],
+      subtotal,
+      taxAmount,
+      grandTotal,
+      notes
+    });
+    if (uploadedPdfUrl) poLink = uploadedPdfUrl;
+  } catch (pdfErr) {
+    console.warn('PO PDF upload fallback to URL:', pdfErr);
+  }
   if (Array.isArray(poItems) && poItems.length > 0) {
     await Promise.all(
       poItems.map(async (it) => {
@@ -742,8 +767,9 @@ export const createPurchaseOrder = async ({
             material_name: it.materialName,
             quantity: Number(it.quantity),
             rate: Number(it.rate),
-            delivery_date: deliveryDate,
+            delivery_date: deliveryDate || null,
             payment_term: paymentTerm,
+            attachment_url: poLink || null,
             po_created_at: createdAt,
             po_created_by: createdBy
           })
@@ -760,8 +786,9 @@ export const createPurchaseOrder = async ({
         material_name: materialName,
         quantity: Number(quantity),
         rate: Number(rate),
-        delivery_date: deliveryDate,
+        delivery_date: deliveryDate || null,
         payment_term: paymentTerm,
+        attachment_url: poLink || null,
         po_created_at: createdAt,
         po_created_by: createdBy
       });

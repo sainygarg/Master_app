@@ -21,7 +21,7 @@ import {
   Download,
   AlertCircle
 } from 'lucide-react';
-import { fetchPOStageIndents as fetchIndents, groupIndentsByNumber, createPurchaseOrder, generateNextPONumber } from '../services/purchaseService';
+import { fetchPOStageIndents as fetchIndents, fetchIndents as fetchAllIndents, groupIndentsByNumber, createPurchaseOrder, generateNextPONumber } from '../services/purchaseService';
 import { fetchMasters, getCachedMasters } from '../../order-to-delivery/utils/masterDirectoryService';
 import { useUnifiedAuth } from '../../../core/auth/UnifiedAuthContext';
 import { useToastAlert } from '../../../core/context/ToastAlertContext';
@@ -31,6 +31,21 @@ export default function PO() {
   const { user } = useUnifiedAuth();
   const { showToast } = useToastAlert();
   const canEdit = isApexAdmin(user) || canModify(user, '/purchase/po');
+
+  const poParam = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('po') : null;
+  const [sharedPoItems, setSharedPoItems] = useState(null);
+
+  useEffect(() => {
+    if (!poParam) return;
+    fetchAllIndents()
+      .then((all) => {
+        const matched = (all || []).filter(
+          (i) => String(i.poNumber || '').toLowerCase() === poParam.toLowerCase()
+        );
+        setSharedPoItems(matched);
+      })
+      .catch(() => setSharedPoItems([]));
+  }, [poParam]);
 
   const [indents, setIndents] = useState([]);
   const [historyIndents, setHistoryIndents] = useState([]);
@@ -338,7 +353,132 @@ export default function PO() {
   const filtered = currentList.filter((item) => {
     if (!search.trim()) return true;
     const q = search.toLowerCase();
+    if (poParam) {
+    if (sharedPoItems === null) {
+      return (
+        <div className="p-10 text-center text-xs text-stone-500">
+          Loading Purchase Order {poParam}...
+        </div>
+      );
+    }
+    if (sharedPoItems.length === 0) {
+      return (
+        <div className="p-10 text-center text-xs text-stone-500">
+          Purchase Order <strong>{poParam}</strong> not found.
+        </div>
+      );
+    }
+    const first = sharedPoItems[0] || {};
+    const subtotal = sharedPoItems.reduce(
+      (s, it) => s + Number(it.quantity ?? it.approvedQuantity ?? 0) * Number(it.rate ?? 0),
+      0
+    );
+    const taxAmt = sharedPoItems.reduce(
+      (s, it) =>
+        s + (Number(it.quantity ?? it.approvedQuantity ?? 0) * Number(it.rate ?? 0) * Number(it.tax ?? 0)) / 100,
+      0
+    );
+    const grand = subtotal + taxAmt;
+    const poDate = first.createdAt
+      ? new Date(first.createdAt).toLocaleDateString('en-GB')
+      : new Date().toLocaleDateString('en-GB');
+
     return (
+      <div className="max-w-5xl mx-auto bg-white border border-[#DECDB8] rounded-2xl p-6 sm:p-8 shadow-sm print:border-0 print:shadow-none">
+        <div className="flex justify-end mb-4 print:hidden">
+          <button
+            type="button"
+            onClick={() => window.print()}
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#5B172E] hover:bg-[#431021] text-white text-xs font-bold cursor-pointer"
+          >
+            <Printer className="w-4 h-4" />
+            <span>Download / Print PDF</span>
+          </button>
+        </div>
+        <div className="text-center pb-4">
+          <h1 className="font-serif text-2xl sm:text-3xl font-black text-[#431021]">SAINY COUTURE</h1>
+          <p className="text-[10px] uppercase tracking-[0.25em] text-stone-500 mt-1">
+            Luxury Haute Couture Atelier • Procurement Desk
+          </p>
+        </div>
+        <div className="flex justify-between items-end pb-3 border-b-2 border-[#431021]">
+          <div>
+            <h2 className="font-serif text-lg font-bold text-[#431021]">PURCHASE ORDER</h2>
+            <p className="text-[10px] uppercase text-stone-500">Original for Trader / Transporter / Supplier</p>
+          </div>
+          <div className="text-right text-xs">
+            <div className="font-bold text-[#431021]">PO No: {poParam}</div>
+            <div className="text-stone-500">PO Date: {poDate}</div>
+          </div>
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-5 text-xs">
+          <div className="border border-[#E8DFD3] rounded-xl p-4 bg-[#FAF6F0]/40 space-y-1">
+            <div className="text-[10px] uppercase font-bold text-stone-500">Vendor</div>
+            <div className="font-bold text-sm text-[#431021]">{first.vendorName || '—'}</div>
+            <div>Address: {first.vendorAddress || '—'}</div>
+            <div>GSTIN: {first.vendorGst || '—'}</div>
+            <div>Contact: {first.vendorPhone || '—'}</div>
+            <div>Payment Term: {first.paymentTerm || '—'}</div>
+          </div>
+          <div className="border border-[#E8DFD3] rounded-xl p-4 bg-[#FAF6F0]/40 space-y-1">
+            <div className="text-[10px] uppercase font-bold text-stone-500">Ship To:</div>
+            <div className="font-bold text-sm text-[#431021]">SAINY COUTURE ATELIER</div>
+            <div>Main Avenue, Civil Lines, Raipur, CG - 492001</div>
+            <div>GSTIN: 22AAAAA0000A1Z5</div>
+            <div>Expected Delivery: <strong>{first.deliveryDate || '—'}</strong></div>
+          </div>
+        </div>
+        <div className="mt-5 border border-[#E8DFD3] rounded-xl overflow-hidden">
+          <table className="w-full text-left text-xs border-collapse">
+            <thead>
+              <tr className="bg-[#FAF6F0] border-b border-[#E8DFD3] text-[10px] uppercase text-stone-600">
+                <th className="py-2 px-3">S.No</th>
+                <th className="py-2 px-3">Indent No.</th>
+                <th className="py-2 px-3">Material</th>
+                <th className="py-2 px-3">Color</th>
+                <th className="py-2 px-3 text-right">PO Qty</th>
+                <th className="py-2 px-3">UOM</th>
+                <th className="py-2 px-3 text-right">Rate</th>
+                <th className="py-2 px-3 text-right">Tax</th>
+                <th className="py-2 px-3 text-right">Total</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[#E8DFD3]">
+              {sharedPoItems.map((it, idx) => {
+                const q = Number(it.quantity ?? it.approvedQuantity ?? 0);
+                const r = Number(it.rate ?? 0);
+                const t = Number(it.tax ?? 0);
+                return (
+                  <tr key={it.id}>
+                    <td className="py-2 px-3">{idx + 1}</td>
+                    <td className="py-2 px-3 font-mono">{it.indentNumber || '—'}</td>
+                    <td className="py-2 px-3 font-semibold">{it.materialName || '—'}</td>
+                    <td className="py-2 px-3">{it.color || '—'}</td>
+                    <td className="py-2 px-3 text-right">{q}</td>
+                    <td className="py-2 px-3">{it.uom || '—'}</td>
+                    <td className="py-2 px-3 text-right">₹{r}</td>
+                    <td className="py-2 px-3 text-right">{t}%</td>
+                    <td className="py-2 px-3 text-right font-bold">₹{(q * r * (1 + t / 100)).toFixed(2)}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+        <div className="mt-5 flex justify-end">
+          <div className="w-72 border border-[#E8DFD3] rounded-xl p-4 bg-[#FAF6F0]/40 space-y-1.5 text-xs">
+            <div className="flex justify-between"><span>Taxable Subtotal:</span><span>₹{subtotal.toFixed(2)}</span></div>
+            <div className="flex justify-between"><span>Tax Amount:</span><span>₹{taxAmt.toFixed(2)}</span></div>
+            <div className="flex justify-between pt-2 border-t border-[#E8DFD3] font-black text-sm text-[#431021]">
+              <span>Grand Total:</span><span>₹{grand.toFixed(2)}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
       item.indentNumber?.toLowerCase().includes(q) ||
       item.materialName?.toLowerCase().includes(q) ||
       item.vendorName?.toLowerCase().includes(q) ||
@@ -347,6 +487,131 @@ export default function PO() {
       item.vendorType?.toLowerCase().includes(q)
     );
   });
+
+  if (poParam) {
+    if (sharedPoItems === null) {
+      return (
+        <div className="p-10 text-center text-xs text-stone-500">
+          Loading Purchase Order {poParam}...
+        </div>
+      );
+    }
+    if (sharedPoItems.length === 0) {
+      return (
+        <div className="p-10 text-center text-xs text-stone-500">
+          Purchase Order <strong>{poParam}</strong> not found.
+        </div>
+      );
+    }
+    const first = sharedPoItems[0] || {};
+    const subtotal = sharedPoItems.reduce(
+      (s, it) => s + Number(it.quantity ?? it.approvedQuantity ?? 0) * Number(it.rate ?? 0),
+      0
+    );
+    const taxAmt = sharedPoItems.reduce(
+      (s, it) =>
+        s + (Number(it.quantity ?? it.approvedQuantity ?? 0) * Number(it.rate ?? 0) * Number(it.tax ?? 0)) / 100,
+      0
+    );
+    const grand = subtotal + taxAmt;
+    const poDate = first.createdAt
+      ? new Date(first.createdAt).toLocaleDateString('en-GB')
+      : new Date().toLocaleDateString('en-GB');
+
+    return (
+      <div className="max-w-5xl mx-auto bg-white border border-[#DECDB8] rounded-2xl p-6 sm:p-8 shadow-sm print:border-0 print:shadow-none">
+        <div className="flex justify-end mb-4 print:hidden">
+          <button
+            type="button"
+            onClick={() => window.print()}
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#5B172E] hover:bg-[#431021] text-white text-xs font-bold cursor-pointer"
+          >
+            <Printer className="w-4 h-4" />
+            <span>Download / Print PDF</span>
+          </button>
+        </div>
+        <div className="text-center pb-4">
+          <h1 className="font-serif text-2xl sm:text-3xl font-black text-[#431021]">SAINY COUTURE</h1>
+          <p className="text-[10px] uppercase tracking-[0.25em] text-stone-500 mt-1">
+            Luxury Haute Couture Atelier • Procurement Desk
+          </p>
+        </div>
+        <div className="flex justify-between items-end pb-3 border-b-2 border-[#431021]">
+          <div>
+            <h2 className="font-serif text-lg font-bold text-[#431021]">PURCHASE ORDER</h2>
+            <p className="text-[10px] uppercase text-stone-500">Original for Trader / Transporter / Supplier</p>
+          </div>
+          <div className="text-right text-xs">
+            <div className="font-bold text-[#431021]">PO No: {poParam}</div>
+            <div className="text-stone-500">PO Date: {poDate}</div>
+          </div>
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-5 text-xs">
+          <div className="border border-[#E8DFD3] rounded-xl p-4 bg-[#FAF6F0]/40 space-y-1">
+            <div className="text-[10px] uppercase font-bold text-stone-500">Vendor</div>
+            <div className="font-bold text-sm text-[#431021]">{first.vendorName || '—'}</div>
+            <div>Address: {first.vendorAddress || '—'}</div>
+            <div>GSTIN: {first.vendorGst || '—'}</div>
+            <div>Contact: {first.vendorPhone || '—'}</div>
+            <div>Payment Term: {first.paymentTerm || '—'}</div>
+          </div>
+          <div className="border border-[#E8DFD3] rounded-xl p-4 bg-[#FAF6F0]/40 space-y-1">
+            <div className="text-[10px] uppercase font-bold text-stone-500">Ship To:</div>
+            <div className="font-bold text-sm text-[#431021]">SAINY COUTURE ATELIER</div>
+            <div>Main Avenue, Civil Lines, Raipur, CG - 492001</div>
+            <div>GSTIN: 22AAAAA0000A1Z5</div>
+            <div>Expected Delivery: <strong>{first.deliveryDate || '—'}</strong></div>
+          </div>
+        </div>
+        <div className="mt-5 border border-[#E8DFD3] rounded-xl overflow-hidden">
+          <table className="w-full text-left text-xs border-collapse">
+            <thead>
+              <tr className="bg-[#FAF6F0] border-b border-[#E8DFD3] text-[10px] uppercase text-stone-600">
+                <th className="py-2 px-3">S.No</th>
+                <th className="py-2 px-3">Indent No.</th>
+                <th className="py-2 px-3">Material</th>
+                <th className="py-2 px-3">Color</th>
+                <th className="py-2 px-3 text-right">PO Qty</th>
+                <th className="py-2 px-3">UOM</th>
+                <th className="py-2 px-3 text-right">Rate</th>
+                <th className="py-2 px-3 text-right">Tax</th>
+                <th className="py-2 px-3 text-right">Total</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[#E8DFD3]">
+              {sharedPoItems.map((it, idx) => {
+                const q = Number(it.quantity ?? it.approvedQuantity ?? 0);
+                const r = Number(it.rate ?? 0);
+                const t = Number(it.tax ?? 0);
+                return (
+                  <tr key={it.id}>
+                    <td className="py-2 px-3">{idx + 1}</td>
+                    <td className="py-2 px-3 font-mono">{it.indentNumber || '—'}</td>
+                    <td className="py-2 px-3 font-semibold">{it.materialName || '—'}</td>
+                    <td className="py-2 px-3">{it.color || '—'}</td>
+                    <td className="py-2 px-3 text-right">{q}</td>
+                    <td className="py-2 px-3">{it.uom || '—'}</td>
+                    <td className="py-2 px-3 text-right">₹{r}</td>
+                    <td className="py-2 px-3 text-right">{t}%</td>
+                    <td className="py-2 px-3 text-right font-bold">₹{(q * r * (1 + t / 100)).toFixed(2)}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+        <div className="mt-5 flex justify-end">
+          <div className="w-72 border border-[#E8DFD3] rounded-xl p-4 bg-[#FAF6F0]/40 space-y-1.5 text-xs">
+            <div className="flex justify-between"><span>Taxable Subtotal:</span><span>₹{subtotal.toFixed(2)}</span></div>
+            <div className="flex justify-between"><span>Tax Amount:</span><span>₹{taxAmt.toFixed(2)}</span></div>
+            <div className="flex justify-between pt-2 border-t border-[#E8DFD3] font-black text-sm text-[#431021]">
+              <span>Grand Total:</span><span>₹{grand.toFixed(2)}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">
@@ -667,7 +932,132 @@ export default function PO() {
                       const rowQty = parseFloat(it.quantity) || 0;
                       const rowRate = parseFloat(it.rate) || 0;
                       const rowTotal = rowQty * rowRate * (1 + numTaxPercent / 100);
-                      return (
+                      if (poParam) {
+    if (sharedPoItems === null) {
+      return (
+        <div className="p-10 text-center text-xs text-stone-500">
+          Loading Purchase Order {poParam}...
+        </div>
+      );
+    }
+    if (sharedPoItems.length === 0) {
+      return (
+        <div className="p-10 text-center text-xs text-stone-500">
+          Purchase Order <strong>{poParam}</strong> not found.
+        </div>
+      );
+    }
+    const first = sharedPoItems[0] || {};
+    const subtotal = sharedPoItems.reduce(
+      (s, it) => s + Number(it.quantity ?? it.approvedQuantity ?? 0) * Number(it.rate ?? 0),
+      0
+    );
+    const taxAmt = sharedPoItems.reduce(
+      (s, it) =>
+        s + (Number(it.quantity ?? it.approvedQuantity ?? 0) * Number(it.rate ?? 0) * Number(it.tax ?? 0)) / 100,
+      0
+    );
+    const grand = subtotal + taxAmt;
+    const poDate = first.createdAt
+      ? new Date(first.createdAt).toLocaleDateString('en-GB')
+      : new Date().toLocaleDateString('en-GB');
+
+    return (
+      <div className="max-w-5xl mx-auto bg-white border border-[#DECDB8] rounded-2xl p-6 sm:p-8 shadow-sm print:border-0 print:shadow-none">
+        <div className="flex justify-end mb-4 print:hidden">
+          <button
+            type="button"
+            onClick={() => window.print()}
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#5B172E] hover:bg-[#431021] text-white text-xs font-bold cursor-pointer"
+          >
+            <Printer className="w-4 h-4" />
+            <span>Download / Print PDF</span>
+          </button>
+        </div>
+        <div className="text-center pb-4">
+          <h1 className="font-serif text-2xl sm:text-3xl font-black text-[#431021]">SAINY COUTURE</h1>
+          <p className="text-[10px] uppercase tracking-[0.25em] text-stone-500 mt-1">
+            Luxury Haute Couture Atelier • Procurement Desk
+          </p>
+        </div>
+        <div className="flex justify-between items-end pb-3 border-b-2 border-[#431021]">
+          <div>
+            <h2 className="font-serif text-lg font-bold text-[#431021]">PURCHASE ORDER</h2>
+            <p className="text-[10px] uppercase text-stone-500">Original for Trader / Transporter / Supplier</p>
+          </div>
+          <div className="text-right text-xs">
+            <div className="font-bold text-[#431021]">PO No: {poParam}</div>
+            <div className="text-stone-500">PO Date: {poDate}</div>
+          </div>
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-5 text-xs">
+          <div className="border border-[#E8DFD3] rounded-xl p-4 bg-[#FAF6F0]/40 space-y-1">
+            <div className="text-[10px] uppercase font-bold text-stone-500">Vendor</div>
+            <div className="font-bold text-sm text-[#431021]">{first.vendorName || '—'}</div>
+            <div>Address: {first.vendorAddress || '—'}</div>
+            <div>GSTIN: {first.vendorGst || '—'}</div>
+            <div>Contact: {first.vendorPhone || '—'}</div>
+            <div>Payment Term: {first.paymentTerm || '—'}</div>
+          </div>
+          <div className="border border-[#E8DFD3] rounded-xl p-4 bg-[#FAF6F0]/40 space-y-1">
+            <div className="text-[10px] uppercase font-bold text-stone-500">Ship To:</div>
+            <div className="font-bold text-sm text-[#431021]">SAINY COUTURE ATELIER</div>
+            <div>Main Avenue, Civil Lines, Raipur, CG - 492001</div>
+            <div>GSTIN: 22AAAAA0000A1Z5</div>
+            <div>Expected Delivery: <strong>{first.deliveryDate || '—'}</strong></div>
+          </div>
+        </div>
+        <div className="mt-5 border border-[#E8DFD3] rounded-xl overflow-hidden">
+          <table className="w-full text-left text-xs border-collapse">
+            <thead>
+              <tr className="bg-[#FAF6F0] border-b border-[#E8DFD3] text-[10px] uppercase text-stone-600">
+                <th className="py-2 px-3">S.No</th>
+                <th className="py-2 px-3">Indent No.</th>
+                <th className="py-2 px-3">Material</th>
+                <th className="py-2 px-3">Color</th>
+                <th className="py-2 px-3 text-right">PO Qty</th>
+                <th className="py-2 px-3">UOM</th>
+                <th className="py-2 px-3 text-right">Rate</th>
+                <th className="py-2 px-3 text-right">Tax</th>
+                <th className="py-2 px-3 text-right">Total</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[#E8DFD3]">
+              {sharedPoItems.map((it, idx) => {
+                const q = Number(it.quantity ?? it.approvedQuantity ?? 0);
+                const r = Number(it.rate ?? 0);
+                const t = Number(it.tax ?? 0);
+                return (
+                  <tr key={it.id}>
+                    <td className="py-2 px-3">{idx + 1}</td>
+                    <td className="py-2 px-3 font-mono">{it.indentNumber || '—'}</td>
+                    <td className="py-2 px-3 font-semibold">{it.materialName || '—'}</td>
+                    <td className="py-2 px-3">{it.color || '—'}</td>
+                    <td className="py-2 px-3 text-right">{q}</td>
+                    <td className="py-2 px-3">{it.uom || '—'}</td>
+                    <td className="py-2 px-3 text-right">₹{r}</td>
+                    <td className="py-2 px-3 text-right">{t}%</td>
+                    <td className="py-2 px-3 text-right font-bold">₹{(q * r * (1 + t / 100)).toFixed(2)}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+        <div className="mt-5 flex justify-end">
+          <div className="w-72 border border-[#E8DFD3] rounded-xl p-4 bg-[#FAF6F0]/40 space-y-1.5 text-xs">
+            <div className="flex justify-between"><span>Taxable Subtotal:</span><span>₹{subtotal.toFixed(2)}</span></div>
+            <div className="flex justify-between"><span>Tax Amount:</span><span>₹{taxAmt.toFixed(2)}</span></div>
+            <div className="flex justify-between pt-2 border-t border-[#E8DFD3] font-black text-sm text-[#431021]">
+              <span>Grand Total:</span><span>₹{grand.toFixed(2)}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
                         <tr key={it.id || idx} className="hover:bg-amber-50/20">
                           <td className="px-3 py-3 text-center font-bold text-stone-500">{idx + 1}</td>
 

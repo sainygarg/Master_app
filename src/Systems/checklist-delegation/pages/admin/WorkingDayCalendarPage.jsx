@@ -205,7 +205,7 @@ const WorkingDayCalendarPage = () => {
                 {/* Header Section - Professional & Clean */}
                 <div className="flex flex-col md:flex-row justify-between items-center gap-4 py-6 border-b border-gray-200">
                     <div className="flex items-center gap-3">
-                        <div className="p-2 bg-blue-600 rounded text-white font-semibold shadow-sm">
+                        <div className="p-2 bg-[#5B172E] rounded text-white font-semibold shadow-sm">
                             <List size={22} />
                         </div>
                         <div>
@@ -243,7 +243,7 @@ const WorkingDayCalendarPage = () => {
                         <h2 className="text-base font-semibold text-gray-800">
                             Schedule for {monthName} {year}
                         </h2>
-                        <span className="text-xs font-bold px-2.5 py-1 bg-blue-50 text-blue-700 rounded-full border border-blue-100 uppercase">
+                        <span className="text-xs font-bold px-2.5 py-1 bg-[#5B172E]/10 text-[#5B172E] rounded-full border border-[#5B172E]/20 uppercase">
                             {allDaysInMonth.filter((d) => d.isWorking).length} Working Days
                         </span>
                     </div>
@@ -297,7 +297,7 @@ const WorkingDayCalendarPage = () => {
                                             </td>
                                             <td className="px-6 py-4 text-center">
                                                 {dayInfo.taskCount > 0 ? (
-                                                    <span className="inline-flex items-center justify-center w-6 h-6 rounded bg-blue-600 text-white font-bold text-[10px] shadow-sm">
+                                                    <span className="inline-flex items-center justify-center w-6 h-6 rounded bg-[#5B172E] text-white font-bold text-[10px] shadow-sm">
                                                         {dayInfo.taskCount}
                                                     </span>
                                                 ) : (

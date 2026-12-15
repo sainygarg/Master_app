@@ -1,7 +1,7 @@
 export const STAGES = [
   {
     id: 'material_check',
-    name: 'Material Check',
+    name: 'Material Ready',
     code: 'MC',
     badgeColor: 'bg-amber-100 text-amber-800 border-amber-200',
     dotColor: 'bg-amber-500',
@@ -70,11 +70,10 @@ export const STAGES = [
     description: 'Final panel sizing, cancan/lining assignment & master tailoring',
     icon: 'UserCheck',
     fields: [
-      { key: 'expectedCuttingDate', label: 'Date of Cutting Expected', type: 'date' },
-      { key: 'estimatedStitchingTime', label: 'Estimated Time of Stitching', type: 'text', placeholder: 'e.g. 3 Days / 18 Hours' },
-      { key: 'masterName', label: 'Master Name', type: 'text', placeholder: 'e.g. Master Salim' },
-      { key: 'karigarName', label: 'Karigar Name', type: 'text', placeholder: 'Karigar name' },
-      { key: 'status', label: 'Status', type: 'select', options: ['Allotted', 'In Cutting', 'Stitching Started', 'Pending Allotment'] },
+      { key: 'expectedCuttingDate', label: 'Date of Cutting Expected', type: 'date', required: true },
+      { key: 'estimatedStitchingTime', label: 'Estimated Time of Stitching', type: 'text', placeholder: 'e.g. 3 Days / 18 Hours', required: true },
+      { key: 'karigarName', label: 'Karigar Name', type: 'text', placeholder: 'Karigar name', required: true },
+      { key: 'status', label: 'Status', type: 'select', options: ['Allotted', 'In Cutting', 'Stitching Started', 'Pending Allotment'], required: true, halfWidth: true },
       { key: 'remarks', label: 'Remarks', type: 'textarea', placeholder: 'Tailoring instructions, cancan/cup specs...' },
     ]
   },

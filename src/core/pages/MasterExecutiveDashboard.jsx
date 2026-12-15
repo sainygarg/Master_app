@@ -17,13 +17,15 @@ import {
   ShoppingBag,
   ChevronRight,
   Building2,
-  UserCheck
+  UserCheck,
+  FileSpreadsheet
 } from 'lucide-react';
 import supabase from '../config/supabaseClient';
 import { useUnifiedAuth } from '../auth/UnifiedAuthContext';
 import { fetchOrders } from '../../Systems/order-to-delivery/utils/orderService';
+import { fetchIndents } from '../../Systems/purchase/services/purchaseService';
 import { STAGES } from '../../Systems/order-to-delivery/types/stages';
-import { canUserAccessPage, canUserAccessChecklistPage } from '../../Systems/order-to-delivery/utils/userAuthService';
+import { canUserAccessPage, canUserAccessChecklistPage, canUserAccessPurchasePage } from '../../Systems/order-to-delivery/utils/userAuthService';
 
 export default function MasterExecutiveDashboard() {
   const navigate = useNavigate();
@@ -37,6 +39,8 @@ export default function MasterExecutiveDashboard() {
   const [delegationTasks, setDelegationTasks] = useState([]);
   const [orders, setOrders] = useState([]);
   const [holidays, setHolidays] = useState([]);
+  const [purchaseIndents, setPurchaseIndents] = useState([]);
+  const [karigarReports, setKarigarReports] = useState([]);
 
   // Fetch all real-time operational data (only for modules the user can access)
   const loadDashboardData = async () => {
@@ -44,7 +48,7 @@ export default function MasterExecutiveDashboard() {
       setRefreshing(true);
       const todayStr = new Date().toISOString().split('T')[0];
 
-      const [ordersData, clRes, delRes, holRes] = await Promise.all([
+      const [ordersData, clRes, delRes, holRes, indentsData, karigarRes] = await Promise.all([
         (canSeeOTD || canSeePC) ? fetchOrders().catch(() => []) : Promise.resolve([]),
         canSeeChecklist
           ? supabase
@@ -67,6 +71,14 @@ export default function MasterExecutiveDashboard() {
               .gte('holiday_date', todayStr)
               .order('holiday_date', { ascending: true })
               .limit(10)
+          : Promise.resolve({ data: [] }),
+        canSeePurchase ? fetchIndents().catch(() => []) : Promise.resolve([]),
+        canSeeKarigarReport
+          ? supabase
+              .from('karigar_reports')
+              .select('id, report_date')
+              .order('report_date', { ascending: false })
+              .limit(500)
           : Promise.resolve({ data: [] })
       ]);
 
@@ -74,6 +86,8 @@ export default function MasterExecutiveDashboard() {
       setChecklistTasks(clRes?.data || []);
       setDelegationTasks(delRes?.data || []);
       setHolidays(holRes?.data || []);
+      setPurchaseIndents(indentsData || []);
+      setKarigarReports(karigarRes?.data || []);
     } catch (err) {
       console.error('Error loading dashboard metrics:', err);
     } finally {
@@ -213,6 +227,22 @@ export default function MasterExecutiveDashboard() {
   const canSeeChecklist = canUserAccessChecklistPage(user, '/checklist/task') || canUserAccessChecklistPage(user, '/checklist/admin');
   const canSeeDelegation = canUserAccessChecklistPage(user, '/checklist/delegation');
   const canSeeCalendar = canUserAccessChecklistPage(user, '/checklist/holiday-list') || canUserAccessChecklistPage(user, '/checklist/calendar');
+  const canSeePurchase = canUserAccessPurchasePage(user, '/purchase/dashboard') || canUserAccessPurchasePage(user, '/purchase/indent');
+  const canSeeKarigarReport = canUserAccessPage(user, 'karigar-report');
+
+  // Purchase & Karigar Report Metrics
+  const purchasePendingCount = useMemo(
+    () => purchaseIndents.filter((i) => !['Completed', 'Rejected'].includes(i.status)).length,
+    [purchaseIndents]
+  );
+  const purchaseCompletedCount = useMemo(
+    () => purchaseIndents.filter((i) => i.status === 'Completed').length,
+    [purchaseIndents]
+  );
+  const todayKarigarCount = useMemo(() => {
+    const todayStr = new Date().toISOString().split('T')[0];
+    return karigarReports.filter((r) => String(r.report_date || '').startsWith(todayStr)).length;
+  }, [karigarReports]);
 
   const visibleModulesCount = [canSeePC, (canSeeChecklist || canSeeDelegation), canSeeOTD].filter(Boolean).length;
 
@@ -263,7 +293,8 @@ export default function MasterExecutiveDashboard() {
         ========================================================================= */}
         <div className="grid grid-cols-1 md:grid-cols-12 gap-3 sm:gap-4">
 
-          {/* CARD 1: OVERALL MIS SCORE GAUGE (Light Luxury Theme) */}
+          {/* CARD 1: OVERALL MIS SCORE GAUGE (Hidden for now) */}
+          {false && (
           <div className="md:col-span-4 lg:col-span-3 bg-white border border-[#E8DFD3] rounded-2xl p-4 sm:p-5 flex flex-col justify-between relative shadow-xs">
             <div className="flex items-center justify-between">
               <div>
@@ -330,8 +361,10 @@ export default function MasterExecutiveDashboard() {
             </div>
           </div>
 
+          )}
+
           {/* CARD 2: PERSONAL & EMPLOYMENT DETAILS */}
-          <div className="md:col-span-8 lg:col-span-5 bg-white border border-[#E8DFD3] rounded-2xl p-4 sm:p-5 flex flex-col justify-between shadow-xs">
+          <div className="md:col-span-6 lg:col-span-6 bg-white border border-[#E8DFD3] rounded-2xl p-4 sm:p-5 flex flex-col justify-between shadow-xs">
             <div>
               <div className="flex items-center justify-between pb-3 border-b border-[#E8DFD3]">
                 <div>
@@ -415,7 +448,7 @@ export default function MasterExecutiveDashboard() {
           </div>
 
           {/* CARD 3: TASK COMPLETION & ACHIEVEMENTS */}
-          <div className="md:col-span-12 lg:col-span-4 bg-white border border-[#E8DFD3] rounded-2xl p-4 sm:p-5 flex flex-col justify-between shadow-xs">
+          <div className="md:col-span-6 lg:col-span-6 bg-white border border-[#E8DFD3] rounded-2xl p-4 sm:p-5 flex flex-col justify-between shadow-xs">
             <div>
               <div className="flex items-center justify-between pb-3 border-b border-[#E8DFD3]">
                 <div>
@@ -481,20 +514,14 @@ export default function MasterExecutiveDashboard() {
         </div>
 
         {/* =========================================================================
-            ROW 2: OPERATIONAL MODULE CARDS (PC, Checklist & Delegation, OTD)
+            ROW 2: OPERATIONAL MODULE CARDS (PC, Checklist & Delegation, OTD, Purchase, Karigar Report)
         ========================================================================= */}
-        {(canSeePC || canSeeChecklist || canSeeDelegation || canSeeOTD) && (
-          <div className={`grid grid-cols-1 ${
-            [canSeePC, (canSeeChecklist || canSeeDelegation), canSeeOTD].filter(Boolean).length === 1
-              ? 'md:grid-cols-1'
-              : [canSeePC, (canSeeChecklist || canSeeDelegation), canSeeOTD].filter(Boolean).length === 2
-                ? 'md:grid-cols-2'
-                : 'md:grid-cols-3'
-          } gap-3 sm:gap-4`}>
+        {(canSeePC || canSeeChecklist || canSeeDelegation || canSeeOTD || canSeePurchase || canSeeKarigarReport) && (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-3 sm:gap-4">
 
             {/* SECTION A: PRODUCTION CONTROL (PC) */}
             {canSeePC && (
-              <div className="bg-white border border-[#E8DFD3] rounded-2xl p-4 sm:p-5 flex flex-col justify-between shadow-xs">
+              <div className="lg:col-span-2 bg-white border border-[#E8DFD3] rounded-2xl p-4 sm:p-5 flex flex-col justify-between shadow-xs">
                 <div>
                   <div className="flex items-center justify-between pb-3 border-b border-[#E8DFD3]">
                     <div className="flex items-center gap-2">
@@ -561,7 +588,7 @@ export default function MasterExecutiveDashboard() {
 
             {/* SECTION B: CHECKLIST & DELEGATION */}
             {(canSeeChecklist || canSeeDelegation) && (
-              <div className="bg-white border border-[#E8DFD3] rounded-2xl p-4 sm:p-5 flex flex-col justify-between shadow-xs">
+              <div className="lg:col-span-2 bg-white border border-[#E8DFD3] rounded-2xl p-4 sm:p-5 flex flex-col justify-between shadow-xs">
                 <div>
                   <div className="flex items-center justify-between pb-3 border-b border-[#E8DFD3]">
                     <div className="flex items-center gap-2">
@@ -641,7 +668,7 @@ export default function MasterExecutiveDashboard() {
 
             {/* SECTION C: ORDER TO DELIVERY (OTD) */}
             {canSeeOTD && (
-              <div className="bg-white border border-[#E8DFD3] rounded-2xl p-4 sm:p-5 flex flex-col justify-between shadow-xs">
+              <div className="lg:col-span-2 bg-white border border-[#E8DFD3] rounded-2xl p-4 sm:p-5 flex flex-col justify-between shadow-xs">
                 <div>
                   <div className="flex items-center justify-between pb-3 border-b border-[#E8DFD3]">
                     <div className="flex items-center gap-2">
@@ -701,6 +728,100 @@ export default function MasterExecutiveDashboard() {
                   className="mt-4 w-full py-2 px-3 rounded-xl bg-[#5B172E] hover:bg-[#731D3A] text-xs font-bold text-white transition-colors flex items-center justify-center gap-1.5 shadow-xs cursor-pointer"
                 >
                   <span>View All Orders</span>
+                  <ChevronRight className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            )}
+
+            {/* SECTION D: PURCHASE */}
+            {canSeePurchase && (
+              <div className="lg:col-span-3 bg-white border border-[#E8DFD3] rounded-2xl p-4 sm:p-5 flex flex-col justify-between shadow-xs">
+                <div>
+                  <div className="flex items-center justify-between pb-3 border-b border-[#E8DFD3]">
+                    <div className="flex items-center gap-2">
+                      <div className="p-1.5 rounded-lg bg-amber-50 text-amber-700 border border-amber-200">
+                        <ShoppingBag className="w-4 h-4" />
+                      </div>
+                      <div>
+                        <h3 className="text-sm font-bold text-[#431021]">Purchase</h3>
+                        <p className="text-[11px] text-stone-500">Indents, POs & material procurement</p>
+                      </div>
+                    </div>
+                    <button
+                      onClick={() => navigate('/purchase/dashboard')}
+                      className="text-stone-400 hover:text-[#5B172E] p-1 rounded-md hover:bg-[#FAF6F0]"
+                    >
+                      <ArrowUpRight className="w-4 h-4" />
+                    </button>
+                  </div>
+
+                  <div className="grid grid-cols-3 gap-2 mt-4 text-center">
+                    <div className="p-2.5 rounded-xl bg-[#FAF6F0] border border-[#E8DFD3]">
+                      <span className="text-[10px] text-stone-500 font-bold uppercase block">Total</span>
+                      <span className="text-lg font-black text-[#431021] mt-0.5 block">{purchaseIndents.length}</span>
+                    </div>
+                    <div className="p-2.5 rounded-xl bg-amber-50 border border-amber-200">
+                      <span className="text-[10px] text-amber-800 font-bold uppercase block">In Progress</span>
+                      <span className="text-lg font-black text-amber-700 mt-0.5 block">{purchasePendingCount}</span>
+                    </div>
+                    <div className="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200">
+                      <span className="text-[10px] text-emerald-800 font-bold uppercase block">Completed</span>
+                      <span className="text-lg font-black text-emerald-700 mt-0.5 block">{purchaseCompletedCount}</span>
+                    </div>
+                  </div>
+                </div>
+
+                <button
+                  onClick={() => navigate('/purchase/dashboard')}
+                  className="mt-4 w-full py-2 px-3 rounded-xl bg-[#FAF6F0] hover:bg-[#F3ECE2] border border-[#DECDB8] text-xs font-bold text-[#5B172E] transition-colors flex items-center justify-center gap-1.5 cursor-pointer shadow-2xs"
+                >
+                  <span>Open Purchase</span>
+                  <ChevronRight className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            )}
+
+            {/* SECTION E: KARIGAR REPORT */}
+            {canSeeKarigarReport && (
+              <div className="lg:col-span-3 bg-white border border-[#E8DFD3] rounded-2xl p-4 sm:p-5 flex flex-col justify-between shadow-xs">
+                <div>
+                  <div className="flex items-center justify-between pb-3 border-b border-[#E8DFD3]">
+                    <div className="flex items-center gap-2">
+                      <div className="p-1.5 rounded-lg bg-purple-50 text-purple-700 border border-purple-200">
+                        <FileSpreadsheet className="w-4 h-4" />
+                      </div>
+                      <div>
+                        <h3 className="text-sm font-bold text-[#431021]">Karigar Report</h3>
+                        <p className="text-[11px] text-stone-500">Artisan daily work & hours log</p>
+                      </div>
+                    </div>
+                    <button
+                      onClick={() => navigate('/karigar-report')}
+                      className="text-stone-400 hover:text-[#5B172E] p-1 rounded-md hover:bg-[#FAF6F0]"
+                    >
+                      <ArrowUpRight className="w-4 h-4" />
+                    </button>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-2.5 mt-4">
+                    <div className="p-3 rounded-xl bg-[#FAF6F0] border border-[#E8DFD3]">
+                      <span className="text-[10px] text-stone-500 font-bold uppercase block">Today's Logs</span>
+                      <span className="text-xl font-black text-[#431021] mt-1 block">{todayKarigarCount}</span>
+                      <span className="text-[10px] text-stone-400">Submitted today</span>
+                    </div>
+                    <div className="p-3 rounded-xl bg-purple-50 border border-purple-200">
+                      <span className="text-[10px] text-purple-800 font-bold uppercase block">Total Reports</span>
+                      <span className="text-xl font-black text-purple-900 mt-1 block">{karigarReports.length}</span>
+                      <span className="text-[10px] text-purple-600/80">Recorded entries</span>
+                    </div>
+                  </div>
+                </div>
+
+                <button
+                  onClick={() => navigate('/karigar-report')}
+                  className="mt-4 w-full py-2 px-3 rounded-xl bg-[#FAF6F0] hover:bg-[#F3ECE2] border border-[#DECDB8] text-xs font-bold text-[#5B172E] transition-colors flex items-center justify-center gap-1.5 cursor-pointer shadow-2xs"
+                >
+                  <span>Open Karigar Report</span>
                   <ChevronRight className="w-3.5 h-3.5" />
                 </button>
               </div>

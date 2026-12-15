@@ -21,6 +21,7 @@ const loadProfile = () => import('./core/pages/ProfilePage');
 const loadPC = () => import('./Systems/pc/ProductionControlView');
 const loadKarigarReport = () => import('./Systems/karigar-report/KarigarReportView');
 const loadPurchase = () => import('./Systems/purchase/PurchaseApp');
+const loadWhatsApp = () => import('./Systems/whatsapp/WhatsAppApp');
 const loadOTD = () => import('./Systems/order-to-delivery/OrderToDeliveryApp');
 const loadChecklist = () => import('./Systems/checklist-delegation/ChecklistDelegationApp');
 
@@ -29,6 +30,7 @@ const ProfilePage = lazy(loadProfile);
 const ProductionControlView = lazy(loadPC);
 const KarigarReportView = lazy(loadKarigarReport);
 const PurchaseApp = lazy(loadPurchase);
+const WhatsAppApp = lazy(loadWhatsApp);
 const OrderToDeliveryApp = lazy(loadOTD);
 const ChecklistDelegationApp = lazy(loadChecklist);
 
@@ -218,6 +220,16 @@ function AppRoutes() {
         element={
           <ProtectedRoute>
             <PurchaseApp />
+          </ProtectedRoute>
+        }
+      />
+
+      {/* System: WhatsApp */}
+      <Route
+        path="/whatsapp/*"
+        element={
+          <ProtectedRoute>
+            <WhatsAppApp />
           </ProtectedRoute>
         }
       />

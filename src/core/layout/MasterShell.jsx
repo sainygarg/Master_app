@@ -78,6 +78,7 @@ export default function MasterShell({ children }) {
   const isOrderFlow = location.pathname.startsWith('/order-to-delivery') && !isPc && !isKarigarReport;
   const isChecklist = location.pathname.startsWith('/checklist') && !isPc && !isKarigarReport;
   const isPurchaseActive = location.pathname.startsWith('/purchase');
+  const isWhatsAppActive = location.pathname.startsWith('/whatsapp');
 
   // 1. Order Flow Main Dropdown state
   const [orderFlowOpen, setOrderFlowOpen] = useState(() => {
@@ -98,6 +99,18 @@ export default function MasterShell({ children }) {
     if (typeof window === 'undefined') return false;
     return window.location.pathname.startsWith('/purchase');
   });
+
+  // 4. WhatsApp Main Dropdown state
+  const [whatsappOpen, setWhatsappOpen] = useState(() => {
+    if (typeof window === 'undefined') return false;
+    return window.location.pathname.startsWith('/whatsapp');
+  });
+
+  const whatsappSubpages = [
+    { label: 'Chat Inbox', href: '/whatsapp/chat-inbox', icon: FileText },
+    { label: 'Templates', href: '/whatsapp/templates', icon: Layers },
+    { label: 'Webhooks', href: '/whatsapp/webhooks', icon: Zap },
+  ];
 
   const pendingCounts = useChecklistDelegationPendingCounts(
     60000,
@@ -126,7 +139,7 @@ export default function MasterShell({ children }) {
     { label: 'Vendor Selection', href: '/purchase/vendor-selection', icon: UserCheck, badge: purchasePendingCounts.vendorSelection },
     { label: 'Three Party Approval', href: '/purchase/3-party-approval', icon: ShieldCheck, badge: purchasePendingCounts.threeParty },
     { label: 'PO', href: '/purchase/po', icon: FileText, badge: purchasePendingCounts.po },
-    { label: 'Vendor Follow Up', href: '/purchase/vendor-follow-up', icon: BadgeCheck, badge: purchasePendingCounts.vendorFollowUp },
+    { label: 'Delivery', href: '/purchase/vendor-follow-up', icon: BadgeCheck, badge: purchasePendingCounts.vendorFollowUp },
     { label: 'Receiving', href: '/purchase/receiving', icon: Package, badge: purchasePendingCounts.receiving },
     { label: 'Quality Check', href: '/purchase/quality-check', icon: ClipboardCheck, badge: purchasePendingCounts.qualityCheck },
     { label: 'Return', href: '/purchase/return', icon: Truck, badge: purchasePendingCounts.return }
@@ -810,11 +823,43 @@ export default function MasterShell({ children }) {
                         </button>
                       )}
 
-                      {/* 3 to 12. The 10 Stages */}
-                      {permittedStages.map((stage) => {
-                        const stageOrders = orders.filter((o) => o.currentStageId === stage.id);
+                      {/* 3 to 12. The Stages */}
+                      {permittedStages.flatMap((stage) =>
+                        stage.id === 'embroidery_marking_cutting'
+                          ? [
+                              {
+                                ...stage,
+                                id: 'marking',
+                                name: 'Marking',
+                                iconId: stage.id,
+                                count: orders.filter(
+                                  (o) =>
+                                    o.currentStageIndex <= 1 &&
+                                    String(o.embroidery || '').trim().toLowerCase() === 'no'
+                                ).length,
+                              },
+                              {
+                                ...stage,
+                                id: 'cutting',
+                                name: 'Cutting',
+                                iconId: stage.id,
+                                count: orders.filter(
+                                  (o) =>
+                                    o.currentStageIndex <= 1 &&
+                                    String(o.embroidery || 'Yes').trim().toLowerCase() === 'yes'
+                                ).length,
+                              },
+                            ]
+                          : [
+                              {
+                                ...stage,
+                                iconId: stage.id,
+                                count: orders.filter((o) => o.currentStageId === stage.id).length,
+                              },
+                            ]
+                      ).map((stage) => {
                         const isStageActive = isOrderFlow && currentViewParam === 'stages' && currentStageParam === stage.id;
-                        const StageIcon = STAGE_ICONS[stage.id] || Sparkles;
+                        const StageIcon = STAGE_ICONS[stage.iconId] || Sparkles;
                         return (
                           <button
                             key={stage.id}
@@ -831,10 +876,10 @@ export default function MasterShell({ children }) {
                               </div>
                               <span className="truncate text-[11px] font-medium">{stage.name}</span>
                             </div>
-                            {stageOrders.length > 0 && (
+                            {stage.count > 0 && (
                               <span className={`text-[9px] px-1.5 py-0.2 rounded-full font-bold shrink-0 ${isStageActive ? 'bg-white/20 text-white' : 'bg-[#E11D48] text-white'
                                 }`}>
-                                {stageOrders.length}
+                                {stage.count}
                               </span>
                             )}
                           </button>
@@ -914,6 +959,68 @@ export default function MasterShell({ children }) {
                   )}
                 </div>
               )}
+
+              {/* ── SYSTEM 5: WHATSAPP ──────────────────────────────────────── */}
+              <div className="pt-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (isCollapsed) {
+                      setIsCollapsed(false);
+                      setWhatsappOpen(true);
+                      if (!isWhatsAppActive) handleNavigate('/whatsapp/chat-inbox');
+                    } else {
+                      setWhatsappOpen(!whatsappOpen);
+                    }
+                  }}
+                  className={`w-full flex items-center ${isCollapsed ? 'justify-center px-2' : 'justify-between px-3'} py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                    isWhatsAppActive
+                      ? 'bg-[#F3ECE2] text-[#5B172E] border border-[#DECDB8]'
+                      : 'text-stone-700 hover:bg-[#F3ECE2] hover:text-[#5B172E]'
+                  }`}
+                  title={isCollapsed ? 'WhatsApp' : undefined}
+                >
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <div className={`p-1.5 rounded-lg ${isWhatsAppActive ? 'bg-[#5B172E] text-white shadow-2xs' : 'bg-white border border-[#E8DFD3] text-stone-500'}`}>
+                      <Zap className="w-4 h-4 shrink-0" />
+                    </div>
+                    {!isCollapsed && <span className="truncate">WhatsApp</span>}
+                  </div>
+                  {!isCollapsed && (
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      {whatsappOpen ? <ChevronDown className="w-3.5 h-3.5 text-stone-400" /> : <ChevronRight className="w-3.5 h-3.5 text-stone-400" />}
+                    </div>
+                  )}
+                </button>
+
+                {!isCollapsed && whatsappOpen && (
+                  <div className="mt-1.5 ml-3 pl-3 border-l border-[#E8DFD3] space-y-1">
+                    {whatsappSubpages.map((sub) => {
+                      const SubIcon = sub.icon;
+                      const isSubActive = location.pathname === sub.href;
+                      return (
+                        <button
+                          key={sub.href}
+                          type="button"
+                          onClick={() => handleNavigate(sub.href)}
+                          className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs transition-all text-left cursor-pointer group ${
+                            isSubActive
+                              ? 'bg-[#5B172E] text-white font-bold shadow-xs'
+                              : 'text-stone-600 hover:bg-[#F3ECE2] hover:text-[#5B172E]'
+                          }`}
+                        >
+                          <div className="flex items-center gap-2.5 min-w-0 pr-1">
+                            <div className={`p-1 rounded-md transition-colors ${isSubActive ? 'bg-white/20 text-white' : 'bg-[#FAF5EE] text-stone-500 group-hover:text-[#5B172E]'}`}>
+                              {SubIcon && <SubIcon className="w-3 h-3 shrink-0" />}
+                            </div>
+                            <span className="truncate text-[11px] font-medium">{sub.label}</span>
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
 
               {/* =========================================================================
                   PAGE 5: MASTER SETTING (MAIN PAGE)
@@ -1247,9 +1354,41 @@ export default function MasterShell({ children }) {
                         </button>
                       )}
 
-                      {/* 3 to 12. The 10 Stages (Same hierarchy) */}
-                      {permittedStages.map((stage, idx) => {
-                        const stageOrders = orders.filter((o) => o.currentStageId === stage.id);
+                      {/* 3 to 12. The Stages (Same hierarchy) */}
+                      {permittedStages.flatMap((stage) =>
+                        stage.id === 'embroidery_marking_cutting'
+                          ? [
+                              {
+                                ...stage,
+                                id: 'marking',
+                                name: 'Marking',
+                                iconId: stage.id,
+                                count: orders.filter(
+                                  (o) =>
+                                    o.currentStageIndex <= 1 &&
+                                    String(o.embroidery || '').trim().toLowerCase() === 'no'
+                                ).length,
+                              },
+                              {
+                                ...stage,
+                                id: 'cutting',
+                                name: 'Cutting',
+                                iconId: stage.id,
+                                count: orders.filter(
+                                  (o) =>
+                                    o.currentStageIndex <= 1 &&
+                                    String(o.embroidery || 'Yes').trim().toLowerCase() === 'yes'
+                                ).length,
+                              },
+                            ]
+                          : [
+                              {
+                                ...stage,
+                                iconId: stage.id,
+                                count: orders.filter((o) => o.currentStageId === stage.id).length,
+                              },
+                            ]
+                      ).map((stage) => {
                         const isStageActive = isOrderFlow && currentViewParam === 'stages' && currentStageParam === stage.id;
                         return (
                           <button
@@ -1261,7 +1400,7 @@ export default function MasterShell({ children }) {
                           >
                             <div className="flex items-center gap-2 min-w-0 pr-1">
                               {(() => {
-                                const StageIcon = STAGE_ICONS[stage.id] || Sparkles;
+                                const StageIcon = STAGE_ICONS[stage.iconId] || Sparkles;
                                 return (
                                   <StageIcon className={`w-3.5 h-3.5 shrink-0 ${isStageActive ? 'text-[#C5A059]' : 'text-stone-400'
                                     }`} />
@@ -1269,10 +1408,10 @@ export default function MasterShell({ children }) {
                               })()}
                               <span className="truncate text-[11px]">{stage.name}</span>
                             </div>
-                            {stageOrders.length > 0 && (
+                            {stage.count > 0 && (
                               <span className={`text-[9px] px-1.5 py-0.2 rounded-full font-bold shrink-0 ${isStageActive ? 'bg-white/20 text-white' : 'bg-[#E11D48] text-white'
                                 }`}>
-                                {stageOrders.length}
+                                {stage.count}
                               </span>
                             )}
                           </button>
@@ -1336,6 +1475,68 @@ export default function MasterShell({ children }) {
                   )}
                 </div>
               )}
+
+              {/* ── SYSTEM 5: WHATSAPP ──────────────────────────────────────── */}
+              <div className="pt-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (isCollapsed) {
+                      setIsCollapsed(false);
+                      setWhatsappOpen(true);
+                      if (!isWhatsAppActive) handleNavigate('/whatsapp/chat-inbox');
+                    } else {
+                      setWhatsappOpen(!whatsappOpen);
+                    }
+                  }}
+                  className={`w-full flex items-center ${isCollapsed ? 'justify-center px-2' : 'justify-between px-3'} py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                    isWhatsAppActive
+                      ? 'bg-[#F3ECE2] text-[#5B172E] border border-[#DECDB8]'
+                      : 'text-stone-700 hover:bg-[#F3ECE2] hover:text-[#5B172E]'
+                  }`}
+                  title={isCollapsed ? 'WhatsApp' : undefined}
+                >
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <div className={`p-1.5 rounded-lg ${isWhatsAppActive ? 'bg-[#5B172E] text-white shadow-2xs' : 'bg-white border border-[#E8DFD3] text-stone-500'}`}>
+                      <Zap className="w-4 h-4 shrink-0" />
+                    </div>
+                    {!isCollapsed && <span className="truncate">WhatsApp</span>}
+                  </div>
+                  {!isCollapsed && (
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      {whatsappOpen ? <ChevronDown className="w-3.5 h-3.5 text-stone-400" /> : <ChevronRight className="w-3.5 h-3.5 text-stone-400" />}
+                    </div>
+                  )}
+                </button>
+
+                {!isCollapsed && whatsappOpen && (
+                  <div className="mt-1.5 ml-3 pl-3 border-l border-[#E8DFD3] space-y-1">
+                    {whatsappSubpages.map((sub) => {
+                      const SubIcon = sub.icon;
+                      const isSubActive = location.pathname === sub.href;
+                      return (
+                        <button
+                          key={sub.href}
+                          type="button"
+                          onClick={() => handleNavigate(sub.href)}
+                          className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs transition-all text-left cursor-pointer group ${
+                            isSubActive
+                              ? 'bg-[#5B172E] text-white font-bold shadow-xs'
+                              : 'text-stone-600 hover:bg-[#F3ECE2] hover:text-[#5B172E]'
+                          }`}
+                        >
+                          <div className="flex items-center gap-2.5 min-w-0 pr-1">
+                            <div className={`p-1 rounded-md transition-colors ${isSubActive ? 'bg-white/20 text-white' : 'bg-[#FAF5EE] text-stone-500 group-hover:text-[#5B172E]'}`}>
+                              {SubIcon && <SubIcon className="w-3 h-3 shrink-0" />}
+                            </div>
+                            <span className="truncate text-[11px] font-medium">{sub.label}</span>
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
 
               {/* 5. Master Setting in Mobile */}
               {canSettings && (

@@ -494,7 +494,7 @@ const CalendarPage = () => {
                 {/* Header Section - Professional & Clean */}
                 <div className="flex flex-col md:flex-row justify-between items-center gap-4 py-8 border-b border-gray-200">
                     <div className="flex items-center gap-3">
-                        <div className="p-2 bg-blue-600 rounded text-white shadow-sm">
+                        <div className="p-2 bg-[#5B172E] rounded text-white shadow-sm">
                             <CalendarIcon size={24} />
                         </div>
                         <div>
@@ -508,7 +508,7 @@ const CalendarPage = () => {
                         <div className="relative w-full sm:w-auto" ref={filterRef}>
                             <button
                                 onClick={() => setShowPersonFilter(!showPersonFilter)}
-                                className={`w-full sm:w-auto flex items-center justify-between gap-3 px-4 py-2 rounded-lg border transition-all text-sm font-bold uppercase tracking-wide ${selectedPersons.length > 0 ? 'bg-blue-600 border-blue-600 text-white shadow-md' : 'bg-white border-gray-300 text-gray-700 hover:border-blue-500'}`}
+                                className={`w-full sm:w-auto flex items-center justify-between gap-3 px-4 py-2 rounded-lg border transition-all text-sm font-bold uppercase tracking-wide ${selectedPersons.length > 0 ? 'bg-[#5B172E] border-[#5B172E] text-white shadow-md' : 'bg-white border-gray-300 text-gray-700 hover:border-[#5B172E]'}`}
                             >
                                 <div className="flex items-center gap-2">
                                     <Users size={16} />
@@ -527,7 +527,7 @@ const CalendarPage = () => {
                                                 placeholder="Search team member..."
                                                 value={searchTerm}
                                                 onChange={(e) => setSearchTerm(e.target.value)}
-                                                className="w-full pl-9 pr-8 py-1.5 border border-gray-300 rounded-lg text-xs font-bold focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500"
+                                                className="w-full pl-9 pr-8 py-1.5 border border-gray-300 rounded-lg text-xs font-bold focus:outline-none focus:ring-1 focus:ring-[#5B172E] focus:border-[#5B172E]"
                                             />
                                             <button
                                                 onClick={handleVoiceSearch}

@@ -77,6 +77,13 @@ export const StageUpdateModal = ({
 
   const handleAdvance = (e) => {
     e.preventDefault();
+    const missing = (stage?.fields || []).filter(
+      (f) => f.required && !String(formData[f.key] ?? '').trim()
+    );
+    if (missing.length > 0) {
+      alert(`Please fill all mandatory fields: ${missing.map((f) => f.label).join(', ')}`);
+      return;
+    }
     onSaveAndAdvance(order.id, stageId, formData);
     onClose();
   };
@@ -155,9 +162,9 @@ export const StageUpdateModal = ({
 
                 if (field.type === 'select') {
                   return (
-                    <div key={field.key} className={field.options.length > 3 ? 'sm:col-span-2' : ''}>
+                    <div key={field.key} className={!field.halfWidth && field.options.length > 3 ? 'sm:col-span-2' : ''}>
                       <label className="block font-semibold text-stone-700 mb-1">
-                        {field.label}
+                        {field.label} {field.required && <span className="text-red-500">*</span>}
                       </label>
                       <select
                         value={val}
@@ -179,7 +186,7 @@ export const StageUpdateModal = ({
                   return (
                     <div key={field.key}>
                       <label className="block font-semibold text-stone-700 mb-1">
-                        {field.label}
+                        {field.label} {field.required && <span className="text-red-500">*</span>}
                       </label>
                       <input
                         type="date"
@@ -195,7 +202,7 @@ export const StageUpdateModal = ({
                   return (
                     <div key={field.key} className="sm:col-span-2">
                       <label className="block font-semibold text-stone-700 mb-1">
-                        {field.label}
+                        {field.label} {field.required && <span className="text-red-500">*</span>}
                       </label>
                       <textarea
                         rows={2}
@@ -212,7 +219,7 @@ export const StageUpdateModal = ({
                 return (
                   <div key={field.key} className={field.placeholder && field.placeholder.length > 30 ? 'sm:col-span-2' : ''}>
                     <label className="block font-semibold text-stone-700 mb-1">
-                      {field.label}
+                      {field.label} {field.required && <span className="text-red-500">*</span>}
                     </label>
                     <input
                       type="text"

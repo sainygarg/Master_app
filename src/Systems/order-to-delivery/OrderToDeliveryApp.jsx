@@ -84,7 +84,9 @@ export function App() {
     loadUsers();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentView]);
-  const selectedStageId = STAGES.some((s) => s.id === pathSegs[2]) ? pathSegs[2] : STAGES[0].id;
+  const selectedStageId = (STAGES.some((s) => s.id === pathSegs[2]) || pathSegs[2] === 'cutting' || pathSegs[2] === 'marking')
+    ? pathSegs[2]
+    : STAGES[0].id;
 
   // Keeps the latest requested stage so setSelectedStageId(x); setCurrentView('stages') works in one tick
   const stageRef = useRef(selectedStageId);

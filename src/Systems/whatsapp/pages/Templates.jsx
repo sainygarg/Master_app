@@ -26,6 +26,7 @@ export default function Templates() {
   const [category, setCategory] = useState('MARKETING');
   const [headerType, setHeaderType] = useState('NONE'); // NONE | TEXT | IMAGE | VIDEO | DOCUMENT
   const [headerText, setHeaderText] = useState('');
+  const [headerMediaUrl, setHeaderMediaUrl] = useState('');
   const [body, setBody] = useState('');
   const [footer, setFooter] = useState('');
   const [buttons, setButtons] = useState([]);
@@ -384,6 +385,23 @@ export default function Templates() {
                   className="w-full px-3 py-2 rounded-xl border border-[#DECDB8] bg-[#FAF6F0]/50 focus:outline-none focus:border-[#5B172E]"
                 />
               )}
+              {['IMAGE', 'VIDEO', 'DOCUMENT'].includes(headerType) && (
+                <div className="p-3.5 rounded-xl border border-dashed border-[#DECDB8] bg-[#FAF6F0]/50 space-y-2.5">
+                  <div className="text-[11px] font-bold text-[#431021]">
+                    Attach Sample {headerType} for Meta Review
+                  </div>
+                  <p className="text-[10px] text-stone-500">
+                    Attach a sample {headerType.toLowerCase()} or enter a public URL for Meta AI review.
+                  </p>
+                  <input
+                    type="url"
+                    value={headerMediaUrl}
+                    onChange={(e) => setHeaderMediaUrl(e.target.value)}
+                    placeholder={`https://example.com/sample.${headerType === 'IMAGE' ? 'jpg' : headerType === 'VIDEO' ? 'mp4' : 'pdf'}`}
+                    className="w-full px-3 py-2 rounded-xl border border-[#DECDB8] bg-white focus:outline-none focus:border-[#5B172E]"
+                  />
+                </div>
+              )}
             </div>
 
             {/* 3. Message Body & Variables */}
@@ -494,6 +512,11 @@ export default function Templates() {
                 <div className="bg-white border border-[#E8DFD3] rounded-xl p-3 max-w-[90%] shadow-2xs space-y-1.5">
                   {headerType === 'TEXT' && headerText && (
                     <div className="font-bold text-[#431021]">{headerText}</div>
+                  )}
+                  {['IMAGE', 'VIDEO', 'DOCUMENT'].includes(headerType) && (
+                    <div className="p-3 rounded-lg bg-[#FAF6F0] border border-[#E8DFD3] text-center text-[11px] font-bold text-[#5B172E]">
+                      {headerType === 'DOCUMENT' ? 'Document.pdf' : `${headerType} Header Sample`}
+                    </div>
                   )}
                   <p className="text-stone-800 whitespace-pre-wrap">
                     {body || 'Your message body text will appear here.'}

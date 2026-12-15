@@ -109,6 +109,7 @@ export default function MasterShell({ children }) {
   const whatsappSubpages = [
     { label: 'Chat Inbox', href: '/whatsapp/chat-inbox', icon: FileText },
     { label: 'Broadcast', href: '/whatsapp/broadcast', icon: Layers },
+    { label: 'Contacts', href: '/whatsapp/contacts', icon: UserCheck },
   ];
 
   const pendingCounts = useChecklistDelegationPendingCounts(

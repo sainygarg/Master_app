@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import * as XLSX from 'xlsx';
-import { MessageSquare, Search, Send, RefreshCw, Phone, CheckCheck, Plus, X, User, Hash, Upload, Download } from 'lucide-react';
+import { MessageSquare, Search, Send, RefreshCw, Phone, CheckCheck, Plus, X, User, Hash, Upload, Download, Edit3, Trash2 } from 'lucide-react';
 import supabase from '../../../core/config/supabaseClient';
 import { useToastAlert } from '../../../core/context/ToastAlertContext';
 
@@ -40,7 +40,11 @@ export default function ChatInbox() {
         .select('id, name, user_name, phone, mobile, number')
         .ilike('status', 'active')
         .order('name', { ascending: true });
-      setUsersList(data || []);
+      let localContacts = [];
+      try {
+        localContacts = JSON.parse(localStorage.getItem('sainy_wa_contacts_v1') || '[]');
+      } catch { localContacts = []; }
+      setUsersList([...localContacts, ...(data || [])]);
     } catch {
       setUsersList([]);
     }
@@ -189,6 +193,40 @@ export default function ChatInbox() {
     [conversations, selectedPhone]
   );
 
+  const handleEditContactName = async () => {
+    if (!activeConv) return;
+    const nextName = window.prompt('Enter new contact name:', activeConv.name);
+    if (!nextName || !nextName.trim()) return;
+    try {
+      const { error } = await supabase
+        .from('whatsapp_logs')
+        .update({ recipient_name: nextName.trim() })
+        .eq('phone_number', activeConv.phone);
+      if (error) throw error;
+      showToast('Contact name updated!', 'success');
+      await loadLogs();
+    } catch (err) {
+      showToast('Failed to update: ' + (err.message || 'Unknown error'), 'error');
+    }
+  };
+
+  const handleDeleteConversation = async () => {
+    if (!activeConv) return;
+    if (!window.confirm(`Delete all messages with ${activeConv.name}?`)) return;
+    try {
+      const { error } = await supabase
+        .from('whatsapp_logs')
+        .delete()
+        .eq('phone_number', activeConv.phone);
+      if (error) throw error;
+      showToast('Conversation deleted!', 'success');
+      setSelectedPhone(null);
+      await loadLogs();
+    } catch (err) {
+      showToast('Failed to delete: ' + (err.message || 'Unknown error'), 'error');
+    }
+  };
+
   const handleSendReply = async (e) => {
     e.preventDefault();
     if (!replyText.trim() || !activeConv) return;
@@ -328,16 +366,36 @@ export default function ChatInbox() {
         <div className="md:col-span-8 flex flex-col bg-[#FAF6F0]">
           {activeConv ? (
             <>
-              <div className="px-4 py-2.5 bg-white border-b border-[#E8DFD3] flex items-center gap-3">
-                <div className="w-9 h-9 rounded-full bg-[#5B172E] text-white flex items-center justify-center font-bold text-xs shrink-0">
-                  {getInitials(activeConv.name)}
-                </div>
-                <div>
-                  <div className="text-xs font-bold text-[#431021]">{activeConv.name}</div>
-                  <div className="text-[10px] text-stone-500 flex items-center gap-1">
-                    <Phone className="w-3 h-3 text-[#5B172E]" />
-                    <span>{activeConv.phone}</span>
+              <div className="px-4 py-2.5 bg-white border-b border-[#E8DFD3] flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <div className="w-9 h-9 rounded-full bg-[#5B172E] text-white flex items-center justify-center font-bold text-xs shrink-0">
+                    {getInitials(activeConv.name)}
                   </div>
+                  <div>
+                    <div className="text-xs font-bold text-[#431021]">{activeConv.name}</div>
+                    <div className="text-[10px] text-stone-500 flex items-center gap-1">
+                      <Phone className="w-3 h-3 text-[#5B172E]" />
+                      <span>{activeConv.phone}</span>
+                    </div>
+                  </div>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={handleEditContactName}
+                    className="p-1.5 rounded-lg border border-[#DECDB8] text-[#5B172E] hover:bg-[#FAF6F0] cursor-pointer"
+                    title="Edit Contact Name"
+                  >
+                    <Edit3 className="w-3.5 h-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleDeleteConversation}
+                    className="p-1.5 rounded-lg border border-rose-200 text-rose-600 hover:bg-rose-50 cursor-pointer"
+                    title="Delete Conversation"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </button>
                 </div>
               </div>
 
@@ -353,7 +411,31 @@ export default function ChatInbox() {
                           : 'bg-[#5B172E] text-white ml-auto rounded-tr-none'
                       }`}
                     >
-                      <p className="whitespace-pre-wrap leading-relaxed">{m.message_content || '—'}</p>
+                      {(() => {
+                        const content = String(m.message_content || '').trim();
+                        const isUrl = content.startsWith('http://') || content.startsWith('https://');
+                        const isImg = m.message_type === 'image' || /\.(jpg|jpeg|png|webp|gif)(\?|$)/i.test(content);
+                        if (isUrl && isImg) {
+                          return (
+                            <a href={content} target="_blank" rel="noreferrer" className="block">
+                              <img src={content} alt="attachment" className="max-h-56 rounded-lg object-cover border border-black/10" />
+                            </a>
+                          );
+                        }
+                        if (isUrl) {
+                          return (
+                            <a
+                              href={content}
+                              target="_blank"
+                              rel="noreferrer"
+                              className={`inline-flex items-center gap-1.5 underline font-semibold ${isInbound ? 'text-[#5B172E]' : 'text-white'}`}
+                            >
+                              <span>Open {m.message_type || 'Document'}</span>
+                            </a>
+                          );
+                        }
+                        return <p className="whitespace-pre-wrap leading-relaxed">{content || '—'}</p>;
+                      })()}
                       <div className={`flex items-center justify-end gap-1 text-[9px] mt-1 ${isInbound ? 'text-stone-400' : 'text-white/75'}`}>
                         <span>
                           {m.created_at

@@ -20,54 +20,20 @@ export default function Contacts() {
   const loadContacts = async () => {
     setLoading(true);
     try {
-      const [usersRes, logsRes] = await Promise.all([
-        supabase.from('users').select('id, name, user_name, phone, mobile, number').ilike('status', 'active'),
-        supabase.from('whatsapp_logs').select('recipient_name, phone_number').order('created_at', { ascending: false }).limit(200)
-      ]);
-
-      const byPhone = new Map();
-
-      let savedLocal = [];
-      try {
-        savedLocal = JSON.parse(localStorage.getItem(LOCAL_CONTACTS_KEY) || '[]');
-      } catch { savedLocal = []; }
-
-      savedLocal.forEach((c) => {
-        if (c.phone) byPhone.set(c.phone, { ...c, source: 'Added' });
-      });
-
-      (usersRes.data || []).forEach((u) => {
-        const phone = u.phone || u.mobile || u.number || '';
-        const key = phone || `user_${u.id}`;
-        if (!byPhone.has(key)) {
-          byPhone.set(key, {
-            id: u.id,
-            name: u.name || u.user_name || 'User',
-            phone: phone || 'No phone',
-            tag: 'Team',
-            source: 'System'
-          });
-        }
-      });
-
-      (logsRes.data || []).forEach((l) => {
-        if (l.phone_number && !byPhone.has(l.phone_number)) {
-          byPhone.set(l.phone_number, {
-            id: l.phone_number,
-            name: l.recipient_name || l.phone_number,
-            phone: l.phone_number,
-            tag: 'Chat',
-            source: 'WhatsApp'
-          });
-        }
-      });
-
-      let hiddenPhones = [];
-      try {
-        hiddenPhones = JSON.parse(localStorage.getItem(HIDDEN_CONTACTS_KEY) || '[]');
-      } catch { hiddenPhones = []; }
-
-      setContacts(Array.from(byPhone.values()).filter((c) => !hiddenPhones.includes(c.phone)));
+      const { data, error } = await supabase
+        .from('whatsapp_contacts')
+        .select('id, name, phone_number')
+        .order('created_at', { ascending: false });
+      if (error) throw error;
+      setContacts(
+        (data || []).map((c) => ({
+          id: `db_${c.id}`,
+          name: c.name,
+          phone: c.phone_number,
+          tag: 'Client',
+          source: 'Added'
+        }))
+      );
     } catch {
       setContacts([]);
     } finally {
@@ -85,20 +51,35 @@ export default function Contacts() {
     setShowAdd(true);
   };
 
-  const handleAddContact = (e) => {
+  const handleAddContact = async (e) => {
     e.preventDefault();
     if (!form.name.trim() || !form.phone.trim()) return;
+    const nameVal = form.name.trim();
+    const phoneVal = form.phone.trim();
+
+    if (editingPhone && editingPhone !== phoneVal) {
+      await supabase.from('whatsapp_contacts').delete().eq('phone_number', editingPhone);
+    }
+    const { error } = await supabase
+      .from('whatsapp_contacts')
+      .upsert({ name: nameVal, phone_number: phoneVal }, { onConflict: 'phone_number' });
+
+    if (error) {
+      showToast(`Failed to save contact: ${error.message}`, 'error');
+      return;
+    }
+
     let savedLocal = [];
     try {
       savedLocal = JSON.parse(localStorage.getItem(LOCAL_CONTACTS_KEY) || '[]');
     } catch { savedLocal = []; }
     const filteredLocal = savedLocal.filter(
-      (c) => c.phone !== (editingPhone || form.phone.trim())
+      (c) => c.phone !== (editingPhone || phoneVal)
     );
     const newEntry = {
       id: `wa_${Date.now()}`,
-      name: form.name.trim(),
-      phone: form.phone.trim(),
+      name: nameVal,
+      phone: phoneVal,
       tag: form.tag,
       source: 'Added'
     };
@@ -160,8 +141,19 @@ export default function Contacts() {
     URL.revokeObjectURL(url);
   };
 
-  const confirmBulkImport = () => {
+  const confirmBulkImport = async () => {
     if (bulkPreview.length === 0) return;
+    const rowsToUpsert = bulkPreview.map((c) => ({
+      name: c.name,
+      phone_number: c.phone
+    }));
+    const { error } = await supabase
+      .from('whatsapp_contacts')
+      .upsert(rowsToUpsert, { onConflict: 'phone_number' });
+    if (error) {
+      showToast(`Bulk import failed: ${error.message}`, 'error');
+      return;
+    }
     let savedLocal = [];
     try {
       savedLocal = JSON.parse(localStorage.getItem(LOCAL_CONTACTS_KEY) || '[]');
@@ -172,8 +164,9 @@ export default function Contacts() {
     loadContacts();
   };
 
-  const handleDeleteContact = (contact) => {
+  const handleDeleteContact = async (contact) => {
     try {
+      await supabase.from('whatsapp_contacts').delete().eq('phone_number', contact.phone);
       const savedLocal = JSON.parse(localStorage.getItem(LOCAL_CONTACTS_KEY) || '[]');
       localStorage.setItem(
         LOCAL_CONTACTS_KEY,

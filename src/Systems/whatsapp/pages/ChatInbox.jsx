@@ -47,29 +47,20 @@ export default function ChatInbox() {
     setBulkContacts([]);
     setShowNewChat(true);
     try {
-      const { data } = await supabase
-        .from('users')
-        .select('id, name, user_name, phone, mobile, number')
-        .ilike('status', 'active')
+      const { data, error } = await supabase
+        .from('whatsapp_contacts')
+        .select('id, name, phone_number')
         .order('name', { ascending: true });
-      let localContacts = [];
-      try {
-        localContacts = JSON.parse(localStorage.getItem('sainy_wa_contacts_v1') || '[]');
-      } catch { localContacts = []; }
-      const chatContacts = conversations.map((c) => ({
-        id: `chat_${c.phone}`,
-        name: c.name,
-        phone: c.phone,
-      }));
-      const merged = [...localContacts, ...chatContacts, ...(data || [])];
-      const seen = new Set();
-      const unique = merged.filter((u) => {
-        const key = String(u.phone || u.mobile || u.number || u.id || '').trim();
-        if (!key || seen.has(key)) return true;
-        seen.add(key);
-        return true;
-      });
-      setUsersList(unique);
+      if (error) throw error;
+      setUsersList(
+        (data || [])
+          .filter((c) => c.name && c.phone_number)
+          .map((c) => ({
+            id: `db_${c.id}`,
+            name: c.name,
+            phone: c.phone_number,
+          }))
+      );
     } catch {
       setUsersList([]);
     }
@@ -144,19 +135,67 @@ export default function ChatInbox() {
       return;
     }
 
+    const apiUrl = import.meta.env.VITE_WHATSAPP_API_URL || 'https://graph.facebook.com/v21.0';
+    const phoneId = import.meta.env.VITE_WHATSAPP_PHONE_NUMBER_ID;
+    const token = import.meta.env.VITE_WHATSAPP_ACCESS_TOKEN;
+
+    if (!phoneId || !token) {
+      showToast('WhatsApp API credentials missing in .env', 'error');
+      return;
+    }
+
     try {
-      const entries = targets.map((t) => ({
-        recipient_name: t.name,
-        phone_number: t.phone,
-        message_type: 'Template',
-        stage: 'Manual',
-        message_content: `[Template: ${selectedTemplate}]`,
-        status: 'sent',
-        sender_name: 'Admin',
-        direction: 'outbound'
-      }));
+      const tplObj = waTemplates.find((tpl) => tpl.name === selectedTemplate);
+      const tplBody = tplObj?.components?.find((c) => c.type === 'BODY')?.text || tplObj?.body;
+      const tplContent = tplBody || `[Template: ${selectedTemplate}]`;
+      const tplLang = tplObj?.language || 'en';
+
+      const entries = [];
+      let lastErr = '';
+
+      for (const t of targets) {
+        try {
+          const res = await fetch(`${apiUrl}/${phoneId}/messages`, {
+            method: 'POST',
+            headers: {
+              Authorization: `Bearer ${token}`,
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+              messaging_product: 'whatsapp',
+              to: t.phone,
+              type: 'template',
+              template: {
+                name: selectedTemplate,
+                language: { code: tplLang },
+              },
+            }),
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data?.error?.message || `Meta API Error (${res.status})`);
+
+          entries.push({
+            recipient_name: t.name,
+            phone_number: t.phone,
+            message_type: 'Template',
+            stage: 'Manual',
+            message_content: tplContent,
+            status: 'sent',
+            sender_name: 'Admin',
+            message_id: data?.messages?.[0]?.id || null,
+            direction: 'outbound',
+          });
+        } catch (err) {
+          lastErr = err.message;
+        }
+      }
+
+      if (entries.length === 0) {
+        throw new Error(lastErr || 'Failed to send template');
+      }
+
       await supabase.from('whatsapp_logs').insert(entries);
-      showToast(`Template "${selectedTemplate}" sent to ${targets.length} contact(s)!`, 'success');
+      showToast(`Template "${selectedTemplate}" sent to ${entries.length} contact(s)!`, 'success');
       setShowNewChat(false);
       setSelectedPhone(targets[0].phone);
       await loadLogs();
@@ -207,7 +246,7 @@ export default function ChatInbox() {
       }
     });
     const list = Array.from(map.values()).filter((c) => {
-      if (filterTab === 'unread') return c.messages.some((m) => m.direction === 'inbound');
+      if (filterTab === 'unread') return c.unreadCount > 0;
       if (filterTab === 'awaiting') return c.messages[0]?.direction === 'inbound';
       return true;
     });
@@ -609,10 +648,12 @@ export default function ChatInbox() {
               conversations.map((c) => {
                 const isActive = activeConv?.phone === c.phone;
                 return (
-                  <button
+                  <div
                     key={c.phone}
-                    type="button"
+                    role="button"
+                    tabIndex={0}
                     onClick={() => handleSelectConversation(c.phone)}
+                    onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') handleSelectConversation(c.phone); }}
                     className={`w-full text-left px-3.5 py-3 flex items-center gap-3 transition-colors cursor-pointer ${
                       isActive ? 'bg-[#F3ECE2]' : 'hover:bg-[#FAF6F0]'
                     }`}
@@ -645,7 +686,7 @@ export default function ChatInbox() {
                         )}
                       </div>
                     </div>
-                  </button>
+                  </div>
                 );
               })
             )}

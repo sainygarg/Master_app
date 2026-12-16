@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import * as XLSX from 'xlsx';
-import { MessageSquare, Search, Send, RefreshCw, Phone, CheckCheck, Plus, X, User, Hash, Upload, Download, Edit3, Trash2 } from 'lucide-react';
+import { MessageSquare, Search, Send, RefreshCw, Phone, CheckCheck, Plus, X, User, Hash, Upload, Download, Edit3, Trash2, Paperclip, FileText, FileSpreadsheet, Reply, Copy, Forward, ArrowLeft, Clock } from 'lucide-react';
 import supabase from '../../../core/config/supabaseClient';
 import { useToastAlert } from '../../../core/context/ToastAlertContext';
 
@@ -12,6 +12,18 @@ export default function ChatInbox() {
   const [filterTab, setFilterTab] = useState('all'); // 'all' | 'unread' | 'awaiting'
   const [selectedPhone, setSelectedPhone] = useState(null);
   const [replyText, setReplyText] = useState('');
+  const [uploadingMedia, setUploadingMedia] = useState(false);
+  const [replyingTo, setReplyingTo] = useState(null);
+  const [forwardMsg, setForwardMsg] = useState(null);
+  const [forwardPhone, setForwardPhone] = useState('');
+  const [forwardPhones, setForwardPhones] = useState([]);
+  const [forwardSearch, setForwardSearch] = useState('');
+  const [now, setNow] = useState(Date.now());
+
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(timer);
+  }, []);
   const [showNewChat, setShowNewChat] = useState(false);
   const [newChatStep, setNewChatStep] = useState(1);
   const [contactMode, setContactMode] = useState('existing'); // 'existing' | 'new'
@@ -44,7 +56,20 @@ export default function ChatInbox() {
       try {
         localContacts = JSON.parse(localStorage.getItem('sainy_wa_contacts_v1') || '[]');
       } catch { localContacts = []; }
-      setUsersList([...localContacts, ...(data || [])]);
+      const chatContacts = conversations.map((c) => ({
+        id: `chat_${c.phone}`,
+        name: c.name,
+        phone: c.phone,
+      }));
+      const merged = [...localContacts, ...chatContacts, ...(data || [])];
+      const seen = new Set();
+      const unique = merged.filter((u) => {
+        const key = String(u.phone || u.mobile || u.number || u.id || '').trim();
+        if (!key || seen.has(key)) return true;
+        seen.add(key);
+        return true;
+      });
+      setUsersList(unique);
     } catch {
       setUsersList([]);
     }
@@ -171,10 +196,15 @@ export default function ChatInbox() {
           name: l.recipient_name || key,
           lastMessage: l.message_content || '',
           lastTime: l.created_at,
+          unreadCount: 0,
           messages: []
         });
       }
-      map.get(key).messages.push(l);
+      const conv = map.get(key);
+      conv.messages.push(l);
+      if (l.direction === 'inbound' && !l.is_read) {
+        conv.unreadCount += 1;
+      }
     });
     const list = Array.from(map.values()).filter((c) => {
       if (filterTab === 'unread') return c.messages.some((m) => m.direction === 'inbound');
@@ -188,8 +218,25 @@ export default function ChatInbox() {
     );
   }, [logs, search, filterTab]);
 
+  const handleSelectConversation = async (phone) => {
+    setSelectedPhone(phone);
+    setLogs((prev) =>
+      prev.map((l) =>
+        (l.phone_number || l.recipient_name || 'Unknown') === phone && l.direction === 'inbound' && !l.is_read
+          ? { ...l, is_read: true }
+          : l
+      )
+    );
+    await supabase
+      .from('whatsapp_logs')
+      .update({ is_read: true })
+      .eq('phone_number', phone)
+      .eq('direction', 'inbound')
+      .eq('is_read', false);
+  };
+
   const activeConv = useMemo(
-    () => conversations.find((c) => c.phone === selectedPhone) || conversations[0] || null,
+    () => (selectedPhone ? conversations.find((c) => c.phone === selectedPhone) || null : null),
     [conversations, selectedPhone]
   );
 
@@ -229,9 +276,231 @@ export default function ChatInbox() {
 
   const handleSendReply = async (e) => {
     e.preventDefault();
-    if (!replyText.trim() || !activeConv) return;
-    showToast(`Message queued for ${activeConv.name} (${activeConv.phone})`, 'success');
-    setReplyText('');
+    const msg = replyText.trim();
+    if (!msg || !activeConv) return;
+
+    const apiUrl = import.meta.env.VITE_WHATSAPP_API_URL || 'https://graph.facebook.com/v21.0';
+    const phoneId = import.meta.env.VITE_WHATSAPP_PHONE_NUMBER_ID;
+    const token = import.meta.env.VITE_WHATSAPP_ACCESS_TOKEN;
+
+    if (!phoneId || !token) {
+      showToast('WhatsApp API credentials missing in .env', 'error');
+      return;
+    }
+
+    try {
+      const res = await fetch(`${apiUrl}/${phoneId}/messages`, {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${token}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          messaging_product: 'whatsapp',
+          to: activeConv.phone,
+          type: 'text',
+          text: { body: msg },
+          ...(replyingTo?.message_id ? { context: { message_id: replyingTo.message_id } } : {}),
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data?.error?.message || `Meta API Error (${res.status})`);
+      }
+
+      await supabase.from('whatsapp_logs').insert([
+        {
+          recipient_name: activeConv.name,
+          phone_number: activeConv.phone,
+          message_type: 'text',
+          stage: 'Reply',
+          message_content: msg,
+          status: 'sent',
+          sender_name: 'You',
+          message_id: data?.messages?.[0]?.id || null,
+          direction: 'outbound',
+        },
+      ]);
+
+      setReplyText('');
+      setReplyingTo(null);
+      showToast(`Message sent to ${activeConv.name}`, 'success');
+      await loadLogs();
+    } catch (err) {
+      showToast(`Failed to send: ${err.message}`, 'error');
+    }
+  };
+
+  const handleSendMedia = async (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file || !activeConv) return;
+
+    const apiUrl = import.meta.env.VITE_WHATSAPP_API_URL || 'https://graph.facebook.com/v21.0';
+    const phoneId = import.meta.env.VITE_WHATSAPP_PHONE_NUMBER_ID;
+    const token = import.meta.env.VITE_WHATSAPP_ACCESS_TOKEN;
+
+    if (!phoneId || !token) {
+      showToast('WhatsApp API credentials missing in .env', 'error');
+      return;
+    }
+
+    setUploadingMedia(true);
+    try {
+      const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+      const path = `whatsapp-media/${Date.now()}_${safeName}`;
+      const { error: upErr } = await supabase.storage
+        .from('order-images')
+        .upload(path, file, { contentType: file.type, upsert: true });
+      if (upErr) throw new Error(upErr.message);
+
+      const { data: urlData } = supabase.storage.from('order-images').getPublicUrl(path);
+      const publicUrl = urlData?.publicUrl;
+      if (!publicUrl) throw new Error('Failed to get public URL');
+
+      const mediaType = file.type.startsWith('image/') ? 'image' : 'document';
+      const payload =
+        mediaType === 'image'
+          ? { messaging_product: 'whatsapp', to: activeConv.phone, type: 'image', image: { link: publicUrl } }
+          : {
+              messaging_product: 'whatsapp',
+              to: activeConv.phone,
+              type: 'document',
+              document: { link: publicUrl, filename: file.name },
+            };
+
+      const res = await fetch(`${apiUrl}/${phoneId}/messages`, {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${token}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data?.error?.message || `Meta API Error (${res.status})`);
+      }
+
+      await supabase.from('whatsapp_logs').insert([
+        {
+          recipient_name: activeConv.name,
+          phone_number: activeConv.phone,
+          message_type: mediaType,
+          stage: 'Reply',
+          message_content: publicUrl,
+          status: 'sent',
+          sender_name: 'You',
+          message_id: data?.messages?.[0]?.id || null,
+          direction: 'outbound',
+        },
+      ]);
+
+      showToast(`${mediaType === 'image' ? 'Image' : 'Document'} sent to ${activeConv.name}`, 'success');
+      await loadLogs();
+    } catch (err) {
+      showToast(`Failed to send file: ${err.message}`, 'error');
+    } finally {
+      setUploadingMedia(false);
+    }
+  };
+
+  const handleCopyMessage = async (m) => {
+    try {
+      await navigator.clipboard.writeText(String(m.message_content || ''));
+      showToast('Message copied to clipboard', 'success');
+    } catch {
+      showToast('Failed to copy message', 'error');
+    }
+  };
+
+  const handleDeleteMessage = async (m) => {
+    if (!m?.id) return;
+    try {
+      const { error } = await supabase.from('whatsapp_logs').delete().eq('id', m.id);
+      if (error) throw error;
+      showToast('Message deleted', 'success');
+      await loadLogs();
+    } catch (err) {
+      showToast(`Failed to delete: ${err.message}`, 'error');
+    }
+  };
+
+  const handleForwardSubmit = async (e) => {
+    e.preventDefault();
+    const targets = Array.from(new Set([...forwardPhones, ...(forwardPhone.trim() ? [forwardPhone.trim()] : [])]));
+    if (targets.length === 0 || !forwardMsg) return;
+
+    const apiUrl = import.meta.env.VITE_WHATSAPP_API_URL || 'https://graph.facebook.com/v21.0';
+    const phoneId = import.meta.env.VITE_WHATSAPP_PHONE_NUMBER_ID;
+    const token = import.meta.env.VITE_WHATSAPP_ACCESS_TOKEN;
+    if (!phoneId || !token) {
+      showToast('WhatsApp API credentials missing in .env', 'error');
+      return;
+    }
+
+    const content = String(forwardMsg.message_content || '').trim();
+    const isUrl = content.startsWith('http://') || content.startsWith('https://');
+    const isImg = forwardMsg.message_type === 'image' || /\.(jpg|jpeg|png|webp|gif)(\?|$)/i.test(content);
+    const msgType = isUrl ? (isImg ? 'image' : 'document') : 'text';
+
+    let sentCount = 0;
+    let lastErr = '';
+    const logsToInsert = [];
+
+    for (const toPhone of targets) {
+      const payload =
+        msgType === 'image'
+          ? { messaging_product: 'whatsapp', to: toPhone, type: 'image', image: { link: content } }
+          : msgType === 'document'
+          ? {
+              messaging_product: 'whatsapp',
+              to: toPhone,
+              type: 'document',
+              document: { link: content, filename: decodeURIComponent(content.split('/').pop()?.split('?')[0] || 'Document').replace(/^\d+_/, '') },
+            }
+          : { messaging_product: 'whatsapp', to: toPhone, type: 'text', text: { body: content } };
+
+      try {
+        const res = await fetch(`${apiUrl}/${phoneId}/messages`, {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data?.error?.message || `Meta API Error (${res.status})`);
+
+        const targetConv = conversations.find((c) => c.phone === toPhone);
+        logsToInsert.push({
+          recipient_name: targetConv?.name || toPhone,
+          phone_number: toPhone,
+          message_type: msgType,
+          stage: 'Forward',
+          message_content: content,
+          status: 'sent',
+          sender_name: 'You',
+          message_id: data?.messages?.[0]?.id || null,
+          direction: 'outbound',
+        });
+        sentCount += 1;
+      } catch (err) {
+        lastErr = err.message;
+      }
+    }
+
+    if (logsToInsert.length > 0) {
+      await supabase.from('whatsapp_logs').insert(logsToInsert);
+      await loadLogs();
+    }
+
+    if (sentCount > 0) {
+      showToast(`Forwarded to ${sentCount} contact${sentCount > 1 ? 's' : ''}`, 'success');
+      setForwardMsg(null);
+      setForwardPhone('');
+      setForwardPhones([]);
+    } else {
+      showToast(`Forward failed: ${lastErr}`, 'error');
+    }
   };
 
   const getInitials = (name) =>
@@ -262,9 +531,9 @@ export default function ChatInbox() {
         </button>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-12 bg-white border border-[#E8DFD3] rounded-2xl overflow-hidden shadow-sm h-[600px]">
+      <div className="grid grid-cols-1 md:grid-cols-12 bg-white border border-[#E8DFD3] rounded-2xl overflow-hidden shadow-md h-[calc(100vh-175px)] min-h-[560px]">
         {/* Left Conversation List */}
-        <div className="md:col-span-4 border-r border-[#E8DFD3] flex flex-col bg-white">
+        <div className={`md:col-span-4 border-r border-[#E8DFD3] ${activeConv ? 'hidden md:flex' : 'flex'} flex-col bg-white min-h-0 h-full`}>
           <div className="px-4 py-3 bg-[#FAF6F0] border-b border-[#E8DFD3] flex items-center justify-between">
             <div className="flex items-center gap-2.5">
               <div className="w-8 h-8 rounded-full bg-[#5B172E] text-white flex items-center justify-center font-bold text-xs">
@@ -278,14 +547,24 @@ export default function ChatInbox() {
                 </div>
               </div>
             </div>
-            <button
-              type="button"
-              onClick={openNewChat}
-              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#5B172E] hover:bg-[#431021] text-white text-[10px] font-bold cursor-pointer"
-            >
-              <Plus className="w-3 h-3" />
-              <span>New Chat</span>
-            </button>
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={loadLogs}
+                title="Refresh Chats"
+                className="p-1.5 rounded-lg border border-[#DECDB8] bg-white hover:bg-[#FAF6F0] text-[#5B172E] cursor-pointer transition-colors"
+              >
+                <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
+              </button>
+              <button
+                type="button"
+                onClick={openNewChat}
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#5B172E] hover:bg-[#431021] text-white text-[10px] font-bold cursor-pointer"
+              >
+                <Plus className="w-3 h-3" />
+                <span>New Chat</span>
+              </button>
+            </div>
           </div>
 
           <div className="p-2.5 bg-white border-b border-[#E8DFD3] space-y-2">
@@ -333,7 +612,7 @@ export default function ChatInbox() {
                   <button
                     key={c.phone}
                     type="button"
-                    onClick={() => setSelectedPhone(c.phone)}
+                    onClick={() => handleSelectConversation(c.phone)}
                     className={`w-full text-left px-3.5 py-3 flex items-center gap-3 transition-colors cursor-pointer ${
                       isActive ? 'bg-[#F3ECE2]' : 'hover:bg-[#FAF6F0]'
                     }`}
@@ -349,10 +628,21 @@ export default function ChatInbox() {
                         </span>
                       </div>
                       <div className="flex items-center justify-between mt-0.5">
-                        <span className="text-[11px] text-stone-500 truncate">{c.lastMessage || '—'}</span>
-                        <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-[#5B172E]/10 text-[#5B172E] font-bold ml-1 shrink-0">
-                          {c.messages.length}
+                        <span className="text-[11px] text-stone-500 truncate">
+                          {(() => {
+                            const lm = String(c.lastMessage || '').trim();
+                            if (!lm) return '—';
+                            if (lm.startsWith('http://') || lm.startsWith('https://')) {
+                              return /\.(jpg|jpeg|png|webp|gif)(\?|$)/i.test(lm) ? '📷 Photo' : '📄 Document';
+                            }
+                            return lm;
+                          })()}
                         </span>
+                        {c.unreadCount > 0 && (
+                          <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-[#5B172E] text-white font-bold ml-1 shrink-0">
+                            {c.unreadCount}
+                          </span>
+                        )}
                       </div>
                     </div>
                   </button>
@@ -363,11 +653,19 @@ export default function ChatInbox() {
         </div>
 
         {/* Right Chat Thread */}
-        <div className="md:col-span-8 flex flex-col bg-[#FAF6F0]">
+        <div className={`md:col-span-8 ${activeConv ? 'flex' : 'hidden md:flex'} flex-col bg-[#FAF6F0] min-h-0 h-full overflow-hidden`}>
           {activeConv ? (
             <>
               <div className="px-4 py-2.5 bg-white border-b border-[#E8DFD3] flex items-center justify-between">
-                <div className="flex items-center gap-3">
+                <div className="flex items-center gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => setSelectedPhone(null)}
+                    className="md:hidden p-1.5 -ml-1 rounded-lg hover:bg-[#FAF6F0] text-[#5B172E] cursor-pointer"
+                    title="Back to chats"
+                  >
+                    <ArrowLeft className="w-4 h-4" />
+                  </button>
                   <div className="w-9 h-9 rounded-full bg-[#5B172E] text-white flex items-center justify-center font-bold text-xs shrink-0">
                     {getInitials(activeConv.name)}
                   </div>
@@ -399,18 +697,67 @@ export default function ChatInbox() {
                 </div>
               </div>
 
-              <div className="flex-1 p-4 overflow-y-auto space-y-2.5">
+              <div
+                className="flex-1 p-4 overflow-y-auto space-y-2.5 flex flex-col"
+                style={{
+                  backgroundImage: 'radial-gradient(#DECDB8 0.8px, transparent 0.8px)',
+                  backgroundSize: '18px 18px',
+                }}
+              >
                 {activeConv.messages.slice().reverse().map((m, idx) => {
                   const isInbound = m.direction === 'inbound';
                   return (
                     <div
                       key={m.id || idx}
-                      className={`max-w-[75%] rounded-xl px-3.5 py-2 text-xs shadow-2xs ${
+                      className={`group relative w-fit max-w-[60%] rounded-xl px-3.5 py-2 text-xs shadow-2xs ${
                         isInbound
                           ? 'bg-white border border-[#E8DFD3] text-stone-800 mr-auto rounded-tl-none'
                           : 'bg-[#5B172E] text-white ml-auto rounded-tr-none'
                       }`}
                     >
+                      <div
+                        className={`opacity-0 group-hover:opacity-100 transition-opacity absolute top-1/2 -translate-y-1/2 ${
+                          isInbound ? 'left-full ml-2' : 'right-full mr-2'
+                        } flex items-center gap-0.5 bg-white border border-[#E8DFD3] rounded-lg px-1 py-0.5 shadow-sm z-10`}
+                      >
+                        <button
+                          type="button"
+                          onClick={() => setReplyingTo(m)}
+                          title="Reply"
+                          className="p-1 rounded hover:bg-[#FAF6F0] text-[#5B172E] cursor-pointer"
+                        >
+                          <Reply className="w-3 h-3" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleCopyMessage(m)}
+                          title="Copy"
+                          className="p-1 rounded hover:bg-[#FAF6F0] text-[#5B172E] cursor-pointer"
+                        >
+                          <Copy className="w-3 h-3" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setForwardMsg(m);
+                            setForwardPhone('');
+                            setForwardPhones([]);
+                            setForwardSearch('');
+                          }}
+                          title="Forward"
+                          className="p-1 rounded hover:bg-[#FAF6F0] text-[#5B172E] cursor-pointer"
+                        >
+                          <Forward className="w-3 h-3" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteMessage(m)}
+                          title="Delete"
+                          className="p-1 rounded hover:bg-rose-50 text-rose-600 cursor-pointer"
+                        >
+                          <Trash2 className="w-3 h-3" />
+                        </button>
+                      </div>
                       {(() => {
                         const content = String(m.message_content || '').trim();
                         const isUrl = content.startsWith('http://') || content.startsWith('https://');
@@ -423,14 +770,43 @@ export default function ChatInbox() {
                           );
                         }
                         if (isUrl) {
+                          const rawName = decodeURIComponent(content.split('/').pop()?.split('?')[0] || 'Document');
+                          const cleanName = rawName.replace(/^\d+_/, '');
+                          const ext = cleanName.split('.').pop()?.toUpperCase() || 'FILE';
+                          const isExcel = /^(XLS|XLSX|CSV)$/i.test(ext) || /spreadsheet|excel/i.test(content);
+                          const isPdf = ext === 'PDF';
+                          const typeLabel = isExcel ? 'Excel Spreadsheet' : isPdf ? 'PDF Document' : `${ext} Document`;
                           return (
                             <a
                               href={content}
                               target="_blank"
                               rel="noreferrer"
-                              className={`inline-flex items-center gap-1.5 underline font-semibold ${isInbound ? 'text-[#5B172E]' : 'text-white'}`}
+                              className={`flex items-center gap-3 p-2.5 rounded-xl border transition-colors min-w-[220px] max-w-[280px] ${
+                                isInbound
+                                  ? 'bg-[#FAF6F0] border-[#E8DFD3] hover:bg-[#F3ECE2] text-[#431021]'
+                                  : 'bg-white/10 border-white/20 hover:bg-white/15 text-white'
+                              }`}
                             >
-                              <span>Open {m.message_type || 'Document'}</span>
+                              <div
+                                className={`w-10 h-10 rounded-lg flex items-center justify-center shrink-0 ${
+                                  isExcel
+                                    ? 'bg-emerald-600 text-white'
+                                    : isPdf
+                                    ? 'bg-rose-600 text-white'
+                                    : isInbound
+                                    ? 'bg-[#5B172E] text-white'
+                                    : 'bg-white/20 text-white'
+                                }`}
+                              >
+                                {isExcel ? <FileSpreadsheet className="w-5 h-5" /> : <FileText className="w-5 h-5" />}
+                              </div>
+                              <div className="min-w-0 flex-1">
+                                <div className="text-xs font-semibold truncate">{cleanName}</div>
+                                <div className={`text-[10px] mt-0.5 ${isInbound ? 'text-stone-500' : 'text-white/75'}`}>
+                                  {typeLabel}
+                                </div>
+                              </div>
+                              <Download className={`w-4 h-4 shrink-0 ${isInbound ? 'text-[#5B172E]' : 'text-white/85'}`} />
                             </a>
                           );
                         }
@@ -449,13 +825,70 @@ export default function ChatInbox() {
                 })}
               </div>
 
-              <form onSubmit={handleSendReply} className="p-3 bg-white border-t border-[#E8DFD3] flex items-center gap-2">
+              {replyingTo && (
+                <div className="px-4 py-2 bg-[#FAF6F0] border-t border-[#E8DFD3] flex items-center justify-between gap-2">
+                  <div className="min-w-0 flex-1 border-l-2 border-[#5B172E] pl-2.5">
+                    <div className="text-[10px] font-bold text-[#5B172E]">
+                      Replying to {replyingTo.direction === 'inbound' ? activeConv.name : 'You'}
+                    </div>
+                    <div className="text-xs text-stone-600 truncate">{replyingTo.message_content}</div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setReplyingTo(null)}
+                    className="p-1 rounded-full hover:bg-[#E8DFD3]/60 text-stone-500 cursor-pointer"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              )}
+
+              {(() => {
+                const inboundMsgs = activeConv.messages.filter((m) => m.direction === 'inbound' && m.created_at);
+                const lastInbound = inboundMsgs.length > 0 ? inboundMsgs[0] : null;
+                const lastInboundMs = lastInbound ? new Date(lastInbound.created_at).getTime() : 0;
+                const remainingMs = lastInboundMs ? lastInboundMs + 24 * 60 * 60 * 1000 - now : 0;
+                const isOpen = remainingMs > 0;
+                const hrs = Math.floor(remainingMs / 3600000);
+                const mins = Math.floor((remainingMs % 3600000) / 60000);
+                const secs = Math.floor((remainingMs % 60000) / 1000);
+                const pad = (n) => String(n).padStart(2, '0');
+                return (
+                  <div
+                    className={`px-4 py-1.5 border-t border-[#E8DFD3] flex items-center justify-between text-[11px] font-semibold bg-[#FAF6F0] ${
+                      isOpen ? 'text-[#5B172E]' : 'text-stone-600'
+                    }`}
+                  >
+                    <span className="flex items-center gap-1.5">
+                      <Clock className="w-3.5 h-3.5" />
+                      {isOpen
+                        ? `Free Reply Window: ${pad(hrs)}h ${pad(mins)}m ${pad(secs)}s left`
+                        : '24h Free Reply Window expired — send a Template to re-open'}
+                    </span>
+                  </div>
+                );
+              })()}
+
+              <form onSubmit={handleSendReply} className="p-3 bg-[#F7F2EA] border-t border-[#E8DFD3] flex items-center gap-2">
+                <label
+                  className={`w-9 h-9 rounded-full border border-[#DECDB8] bg-white hover:bg-[#FAF6F0] text-[#5B172E] flex items-center justify-center cursor-pointer transition-colors shadow-2xs ${uploadingMedia ? 'opacity-50 pointer-events-none' : ''}`}
+                  title="Attach Image, PDF, Doc, or Excel"
+                >
+                  <Paperclip className="w-4 h-4" />
+                  <input
+                    type="file"
+                    accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.csv"
+                    onChange={handleSendMedia}
+                    disabled={uploadingMedia}
+                    className="hidden"
+                  />
+                </label>
                 <input
                   type="text"
                   value={replyText}
                   onChange={(e) => setReplyText(e.target.value)}
-                  placeholder="Type a message"
-                  className="flex-1 px-4 py-2 text-xs bg-[#FAF6F0]/60 border border-[#DECDB8] rounded-full focus:outline-none focus:border-[#5B172E]"
+                  placeholder={uploadingMedia ? 'Uploading file...' : 'Type a message'}
+                  className="flex-1 px-4 py-2 text-xs bg-white border border-[#DECDB8] rounded-full focus:outline-none focus:border-[#5B172E] shadow-2xs"
                 />
                 <button
                   type="submit"
@@ -467,14 +900,28 @@ export default function ChatInbox() {
               </form>
             </>
           ) : (
-            <div className="flex-1 flex flex-col items-center justify-center text-stone-500 p-8 text-center">
-              <div className="w-16 h-16 rounded-full bg-[#5B172E]/10 flex items-center justify-center mb-3">
-                <MessageSquare className="w-8 h-8 text-[#5B172E]" />
+            <div
+              className="flex-1 flex flex-col items-center justify-center text-stone-500 p-8 text-center"
+              style={{
+                backgroundImage: 'radial-gradient(#DECDB8 0.8px, transparent 0.8px)',
+                backgroundSize: '18px 18px',
+              }}
+            >
+              <div className="w-20 h-20 rounded-full bg-white border-4 border-[#E8DFD3] shadow-sm flex items-center justify-center mb-4">
+                <MessageSquare className="w-9 h-9 text-[#5B172E]" />
               </div>
-              <h3 className="text-sm font-bold text-[#431021]">Select a chat to begin customer management</h3>
-              <p className="text-xs text-stone-400 mt-1 max-w-xs">
-                Pick a conversation from the left to view message history, dispatch templates, and manage this customer's profile.
+              <h3 className="text-base font-bold text-[#431021]">Sainy Couture WhatsApp Inbox</h3>
+              <p className="text-xs text-stone-500 mt-1.5 max-w-sm leading-relaxed">
+                Select a conversation from the left to view messages, send photos &amp; documents, or start a new chat.
               </p>
+              <button
+                type="button"
+                onClick={openNewChat}
+                className="mt-4 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#5B172E] hover:bg-[#431021] text-white text-xs font-bold shadow-xs cursor-pointer transition-colors"
+              >
+                <Plus className="w-3.5 h-3.5" />
+                <span>Start New Chat</span>
+              </button>
             </div>
           )}
         </div>
@@ -553,16 +1000,47 @@ export default function ChatInbox() {
                           className="w-full pl-9 pr-3 py-2 rounded-xl border border-[#DECDB8] focus:outline-none focus:border-[#5B172E]"
                         />
                       </div>
-                      <div className="max-h-48 overflow-y-auto border border-[#E8DFD3] rounded-xl divide-y divide-[#E8DFD3]">
-                        {usersList
-                          .filter((u) => {
-                            const q = userSearch.toLowerCase();
-                            return (
-                              String(u.name || u.user_name || '').toLowerCase().includes(q) ||
-                              String(u.phone || u.mobile || '').toLowerCase().includes(q)
-                            );
-                          })
-                          .map((u) => {
+                      {(() => {
+                        const q = userSearch.trim().toLowerCase();
+                        const filteredUsers = usersList.filter((u) => {
+                          if (!q) return true;
+                          return (
+                            String(u.name || u.user_name || '').toLowerCase().includes(q) ||
+                            String(u.phone || u.mobile || u.number || '').toLowerCase().includes(q)
+                          );
+                        });
+                        const allSelected =
+                          filteredUsers.length > 0 && filteredUsers.every((u) => selectedUserIds.includes(u.id));
+                        return (
+                          <div className="max-h-48 overflow-y-auto border border-[#E8DFD3] rounded-xl divide-y divide-[#E8DFD3]">
+                            {filteredUsers.length > 0 && (
+                              <label className="flex items-center justify-between px-2.5 py-2 bg-[#FAF6F0] cursor-pointer sticky top-0 z-10">
+                                <span className="flex items-center gap-2.5 text-[11px] font-bold text-[#431021]">
+                                  <input
+                                    type="checkbox"
+                                    checked={allSelected}
+                                    onChange={() => {
+                                      if (allSelected) {
+                                        const ids = new Set(filteredUsers.map((u) => u.id));
+                                        setSelectedUserIds((prev) => prev.filter((id) => !ids.has(id)));
+                                      } else {
+                                        setSelectedUserIds((prev) =>
+                                          Array.from(new Set([...prev, ...filteredUsers.map((u) => u.id)]))
+                                        );
+                                      }
+                                    }}
+                                    className="accent-[#5B172E] w-3.5 h-3.5 rounded cursor-pointer"
+                                  />
+                                  <span>Select All ({filteredUsers.length})</span>
+                                </span>
+                                {selectedUserIds.length > 0 && (
+                                  <span className="text-[10px] font-bold text-[#5B172E]">
+                                    {selectedUserIds.length} selected
+                                  </span>
+                                )}
+                              </label>
+                            )}
+                            {filteredUsers.map((u) => {
                             const checked = selectedUserIds.includes(u.id);
                             return (
                               <label
@@ -588,7 +1066,9 @@ export default function ChatInbox() {
                               </label>
                             );
                           })}
-                      </div>
+                          </div>
+                        );
+                      })()}
                     </div>
                   ) : (
                     <div className="space-y-3">
@@ -794,6 +1274,100 @@ export default function ChatInbox() {
                 </button>
               </div>
             </div>
+          </div>
+        </div>
+      )}
+
+      {forwardMsg && (
+        <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-[1px] flex items-center justify-center p-4">
+          <div className="bg-white border border-[#DECDB8] rounded-2xl w-full max-w-md shadow-2xl overflow-hidden">
+            <div className="px-5 py-3.5 border-b border-[#E8DFD3] flex items-center justify-between bg-[#FAF6F0]">
+              <h3 className="text-sm font-bold text-[#431021]">Forward Message</h3>
+              <button
+                type="button"
+                onClick={() => setForwardMsg(null)}
+                className="p-1 rounded-lg hover:bg-[#E8DFD3]/60 text-stone-500 cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <form onSubmit={handleForwardSubmit} className="p-5 space-y-4">
+              <div>
+                <div className="relative mb-3">
+                  <Search className="w-3.5 h-3.5 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                  <input
+                    type="text"
+                    value={forwardSearch}
+                    onChange={(e) => setForwardSearch(e.target.value)}
+                    placeholder="Search contact by name or phone..."
+                    className="w-full pl-8 pr-3 py-2 text-xs bg-[#FAF6F0]/60 border border-[#DECDB8] rounded-xl focus:outline-none focus:border-[#5B172E]"
+                  />
+                </div>
+                <label className="block text-[11px] font-bold text-[#431021] mb-1.5">
+                  Select Contacts ({forwardPhones.length} selected)
+                </label>
+                <div className="max-h-44 overflow-y-auto border border-[#E8DFD3] rounded-xl divide-y divide-[#E8DFD3] mb-2.5">
+                  {conversations
+                    .filter((c) => {
+                      const q = forwardSearch.trim().toLowerCase();
+                      if (!q) return true;
+                      return c.name.toLowerCase().includes(q) || c.phone.toLowerCase().includes(q);
+                    })
+                    .map((c) => {
+                    const checked = forwardPhones.includes(c.phone);
+                    return (
+                      <label
+                        key={c.phone}
+                        className={`flex items-center gap-2.5 px-3 py-2 cursor-pointer transition-colors ${
+                          checked ? 'bg-[#5B172E]/5' : 'hover:bg-[#FAF6F0]'
+                        }`}
+                      >
+                        <input
+                          type="checkbox"
+                          checked={checked}
+                          onChange={() =>
+                            setForwardPhones((prev) =>
+                              prev.includes(c.phone) ? prev.filter((p) => p !== c.phone) : [...prev, c.phone]
+                            )
+                          }
+                          className="accent-[#5B172E] w-3.5 h-3.5 rounded cursor-pointer"
+                        />
+                        <div className="w-8 h-8 rounded-full bg-[#5B172E] text-white flex items-center justify-center font-bold text-[11px] shrink-0">
+                          {getInitials(c.name)}
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <div className="text-xs font-semibold text-[#431021] truncate">{c.name}</div>
+                          <div className="text-[10px] text-stone-500">{c.phone}</div>
+                        </div>
+                      </label>
+                    );
+                  })}
+                </div>
+                <input
+                  type="text"
+                  value={forwardPhone}
+                  onChange={(e) => setForwardPhone(e.target.value)}
+                  placeholder="Or add another phone (e.g. 919876543210)"
+                  className="w-full px-3 py-2 text-xs bg-[#FAF6F0]/60 border border-[#DECDB8] rounded-xl focus:outline-none focus:border-[#5B172E]"
+                />
+              </div>
+              <div className="flex justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setForwardMsg(null)}
+                  className="px-4 py-2 text-xs font-semibold rounded-xl border border-[#DECDB8] text-stone-600 hover:bg-[#FAF6F0] cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={forwardPhones.length === 0 && !forwardPhone.trim()}
+                  className="px-4 py-2 text-xs font-semibold rounded-xl bg-[#5B172E] hover:bg-[#431021] text-white disabled:opacity-50 cursor-pointer"
+                >
+                  Forward {forwardPhones.length + (forwardPhone.trim() ? 1 : 0) > 0 ? `(${forwardPhones.length + (forwardPhone.trim() ? 1 : 0)})` : ''}
+                </button>
+              </div>
+            </form>
           </div>
         </div>
       )}

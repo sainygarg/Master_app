@@ -8,7 +8,8 @@ import {
   Clock,
   Send,
   Trash2,
-  Sparkles
+  Sparkles,
+  Edit3
 } from 'lucide-react';
 import { useToastAlert } from '../../../core/context/ToastAlertContext';
 
@@ -18,6 +19,7 @@ export default function Templates() {
   const [templates, setTemplates] = useState([]);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
+  const [testingConn, setTestingConn] = useState(false);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('all'); // 'all' | 'APPROVED' | 'PENDING'
 
@@ -156,13 +158,121 @@ export default function Templates() {
     if (statusFilter === 'APPROVED' && t.status !== 'APPROVED') return false;
     if (statusFilter === 'PENDING' && t.status === 'APPROVED') return false;
     const q = search.toLowerCase();
-    return (
+    const handleEditTemplate = (t) => {
+    setName(t.name || '');
+    setCategory(t.category || 'UTILITY');
+    setBody(t.body || '');
+    setViewMode('create');
+    showToast(`Loaded "${t.name}" into editor`, 'info');
+  };
+
+  const handleDeleteTemplate = async (t) => {
+    const apiUrl = import.meta.env.VITE_WHATSAPP_API_URL || 'https://graph.facebook.com/v21.0';
+    const wabaId = import.meta.env.VITE_WHATSAPP_WABA_ID;
+    const token = import.meta.env.VITE_WHATSAPP_ACCESS_TOKEN;
+
+    if (!wabaId || !token) {
+      showToast('WhatsApp API credentials missing in .env', 'error');
+      return;
+    }
+
+    try {
+      const res = await fetch(`${apiUrl}/${wabaId}/message_templates?name=${encodeURIComponent(t.name)}`, {
+        method: 'DELETE',
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data?.error?.message || `Meta API Error (${res.status})`);
+      showToast(`Template "${t.name}" deleted`, 'success');
+      await loadTemplates();
+    } catch (err) {
+      showToast(`Delete failed: ${err.message}`, 'error');
+    }
+  };
+
+  const handleTestConnection = async () => {
+    const phoneId = import.meta.env.VITE_WHATSAPP_PHONE_NUMBER_ID;
+    const token = import.meta.env.VITE_WHATSAPP_ACCESS_TOKEN;
+    if (!phoneId || !token) {
+      showToast('WhatsApp API credentials missing in .env', 'error');
+      return;
+    }
+    setTestingConn(true);
+    try {
+      const res = await fetch(`${apiUrl}/${phoneId}`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data?.error?.message || `HTTP ${res.status}`);
+      showToast(`Connected! Number: ${data.display_phone_number || phoneId}`, 'success');
+    } catch (err) {
+      showToast(`Connection failed: ${err.message}`, 'error');
+    } finally {
+      setTestingConn(false);
+    }
+  };
+
+  return (
       t.name.toLowerCase().includes(q) ||
       t.body.toLowerCase().includes(q)
     );
   });
 
   const isValidName = /^[a-z0-9_]+$/.test(name.trim());
+
+  const handleEditTemplate = (t) => {
+    setName(t.name || '');
+    setCategory(t.category || 'UTILITY');
+    setBody(t.body || '');
+    setViewMode('create');
+    showToast(`Loaded "${t.name}" into editor`, 'info');
+  };
+
+  const handleDeleteTemplate = async (t) => {
+    const apiUrl = import.meta.env.VITE_WHATSAPP_API_URL || 'https://graph.facebook.com/v21.0';
+    const wabaId = import.meta.env.VITE_WHATSAPP_WABA_ID;
+    const token = import.meta.env.VITE_WHATSAPP_ACCESS_TOKEN;
+
+    if (!wabaId || !token) {
+      showToast('WhatsApp API credentials missing in .env', 'error');
+      return;
+    }
+
+    try {
+      const res = await fetch(`${apiUrl}/${wabaId}/message_templates?name=${encodeURIComponent(t.name)}`, {
+        method: 'DELETE',
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data?.error?.message || `Meta API Error (${res.status})`);
+      showToast(`Template "${t.name}" deleted`, 'success');
+      await loadTemplates();
+    } catch (err) {
+      showToast(`Delete failed: ${err.message}`, 'error');
+    }
+  };
+
+  const handleTestConnection = async () => {
+    const phoneId = import.meta.env.VITE_WHATSAPP_PHONE_NUMBER_ID;
+    const token = import.meta.env.VITE_WHATSAPP_ACCESS_TOKEN;
+    if (!phoneId || !token) {
+      showToast('WhatsApp API credentials missing in .env', 'error');
+      return;
+    }
+    setTestingConn(true);
+    try {
+      const res = await fetch(`${apiUrl}/${phoneId}`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data?.error?.message || `HTTP ${res.status}`);
+      showToast(`Connected! Number: ${data.display_phone_number || phoneId}`, 'success');
+    } catch (err) {
+      showToast(`Connection failed: ${err.message}`, 'error');
+    } finally {
+      setTestingConn(false);
+    }
+  };
 
   return (
     <div className="space-y-4">
@@ -188,6 +298,15 @@ export default function Templates() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={handleTestConnection}
+            disabled={testingConn}
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-[#DECDB8] bg-white hover:bg-[#FAF6F0] text-xs font-bold text-[#5B172E] cursor-pointer"
+          >
+            <RefreshCw className={`w-3.5 h-3.5 ${testingConn ? 'animate-spin' : ''}`} />
+            <span>{testingConn ? 'Testing...' : 'Test Connection'}</span>
+          </button>
           <button
             type="button"
             onClick={loadTemplates}
@@ -306,6 +425,24 @@ export default function Templates() {
                     >
                       Check Status
                     </button>
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => handleEditTemplate(t)}
+                        title="Edit Template"
+                        className="p-1.5 rounded-lg border border-[#DECDB8] bg-white hover:bg-[#FAF6F0] text-[#5B172E] cursor-pointer transition-colors"
+                      >
+                        <Edit3 className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteTemplate(t)}
+                        title="Delete Template"
+                        className="p-1.5 rounded-lg border border-rose-200 bg-white hover:bg-rose-50 text-rose-600 cursor-pointer transition-colors"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
                   </div>
                 </div>
               ))

@@ -292,7 +292,7 @@ export default function Contacts() {
                 </tr>
               ) : (
                 filtered.map((c, idx) => (
-                  <tr key={c.phone || idx} className="hover:bg-[#FAF6F0]/60 transition-colors">
+                  <tr key={c.id || `${c.name}-${c.phone}-${idx}`} className="hover:bg-[#FAF6F0]/60 transition-colors">
                     <td className="px-3 py-1.5 font-mono text-stone-400">{idx + 1}</td>
                     <td className="px-3 py-1.5 font-bold text-[#431021]">{c.name}</td>
                     <td className="px-3 py-1.5 font-mono text-stone-700 flex items-center gap-1.5">

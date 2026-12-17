@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import * as XLSX from 'xlsx';
-import { MessageSquare, Search, Send, RefreshCw, Phone, CheckCheck, Plus, X, User, Hash, Upload, Download, Edit3, Trash2, Paperclip, FileText, FileSpreadsheet, Reply, Copy, Forward, ArrowLeft, Clock } from 'lucide-react';
+import { MessageSquare, Search, Send, RefreshCw, Phone, CheckCheck, Plus, X, User, Hash, Upload, Download, Edit3, Trash2, Paperclip, FileText, FileSpreadsheet, Reply, Copy, Forward, ArrowLeft, Clock, MapPin } from 'lucide-react';
 import supabase from '../../../core/config/supabaseClient';
 import { useToastAlert } from '../../../core/context/ToastAlertContext';
 
@@ -150,54 +150,69 @@ export default function ChatInbox() {
       const tplContent = tplBody || `[Template: ${selectedTemplate}]`;
       const tplLang = tplObj?.language || 'en';
 
-      const entries = [];
-      let lastErr = '';
+      const cleanPhone = (p) => {
+        const d = String(p || '').replace(/\D/g, '');
+        return d.length === 10 ? `91${d}` : d;
+      };
 
-      for (const t of targets) {
-        try {
-          const res = await fetch(`${apiUrl}/${phoneId}/messages`, {
-            method: 'POST',
-            headers: {
-              Authorization: `Bearer ${token}`,
-              'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({
-              messaging_product: 'whatsapp',
-              to: t.phone,
-              type: 'template',
-              template: {
-                name: selectedTemplate,
-                language: { code: tplLang },
+      const results = await Promise.all(
+        targets.map(async (t) => {
+          const toPhone = cleanPhone(t.phone);
+          try {
+            const res = await fetch(`${apiUrl}/${phoneId}/messages`, {
+              method: 'POST',
+              headers: {
+                Authorization: `Bearer ${token}`,
+                'Content-Type': 'application/json',
               },
-            }),
-          });
-          const data = await res.json();
-          if (!res.ok) throw new Error(data?.error?.message || `Meta API Error (${res.status})`);
+              body: JSON.stringify({
+                messaging_product: 'whatsapp',
+                to: toPhone,
+                type: 'template',
+                template: {
+                  name: selectedTemplate,
+                  language: { code: tplLang },
+                },
+              }),
+            });
+            const data = await res.json();
+            if (!res.ok) throw new Error(data?.error?.message || `Meta API Error (${res.status})`);
 
-          entries.push({
-            recipient_name: t.name,
-            phone_number: t.phone,
-            message_type: 'Template',
-            stage: 'Manual',
-            message_content: tplContent,
-            status: 'sent',
-            sender_name: 'Admin',
-            message_id: data?.messages?.[0]?.id || null,
-            direction: 'outbound',
-          });
-        } catch (err) {
-          lastErr = err.message;
-        }
-      }
+            return {
+              ok: true,
+              entry: {
+                recipient_name: t.name,
+                phone_number: toPhone,
+                message_type: 'Template',
+                stage: 'Manual',
+                message_content: tplContent,
+                status: 'sent',
+                sender_name: 'Admin',
+                message_id: data?.messages?.[0]?.id || null,
+                direction: 'outbound',
+              },
+            };
+          } catch (err) {
+            return { ok: false, error: `${t.name}: ${err.message}` };
+          }
+        })
+      );
+
+      const entries = results.filter((r) => r.ok).map((r) => r.entry);
+      const errors = results.filter((r) => !r.ok).map((r) => r.error);
 
       if (entries.length === 0) {
-        throw new Error(lastErr || 'Failed to send template');
+        throw new Error(errors[0] || 'Failed to send template');
       }
 
       await supabase.from('whatsapp_logs').insert(entries);
-      showToast(`Template "${selectedTemplate}" sent to ${entries.length} contact(s)!`, 'success');
+      if (errors.length > 0) {
+        showToast(`Sent to ${entries.length}, failed ${errors.length}: ${errors[0]}`, 'error');
+      } else {
+        showToast(`Template "${selectedTemplate}" sent to ${entries.length} contact(s)!`, 'success');
+      }
       setShowNewChat(false);
-      setSelectedPhone(targets[0].phone);
+      setSelectedPhone(entries[0].phone_number);
       await loadLogs();
     } catch (err) {
       showToast('Failed to send message: ' + (err.message || 'Unknown error'), 'error');
@@ -211,7 +226,7 @@ export default function ChatInbox() {
         .from('whatsapp_logs')
         .select('*')
         .order('created_at', { ascending: false })
-        .limit(200);
+        .limit(5000);
       if (error) throw error;
       setLogs(data || []);
     } catch {
@@ -802,6 +817,31 @@ export default function ChatInbox() {
                       {(() => {
                         const content = String(m.message_content || '').trim();
                         const isUrl = content.startsWith('http://') || content.startsWith('https://');
+                        const isLocation = m.message_type === 'location' || content.includes('maps.google.com');
+                        if (isLocation && isUrl) {
+                          return (
+                            <a
+                              href={content}
+                              target="_blank"
+                              rel="noreferrer"
+                              className={`flex items-center gap-3 p-2.5 rounded-xl border transition-colors min-w-[210px] ${
+                                isInbound
+                                  ? 'bg-[#FAF6F0] border-[#E8DFD3] hover:bg-[#F3ECE2] text-[#431021]'
+                                  : 'bg-white/10 border-white/20 hover:bg-white/15 text-white'
+                              }`}
+                            >
+                              <div className="w-9 h-9 rounded-lg bg-[#5B172E] text-white flex items-center justify-center shrink-0">
+                                <MapPin className="w-4 h-4" />
+                              </div>
+                              <div className="min-w-0 flex-1">
+                                <div className="text-xs font-bold">Shared Location</div>
+                                <div className={`text-[10px] truncate ${isInbound ? 'text-stone-500' : 'text-white/75'}`}>
+                                  Open in Google Maps
+                                </div>
+                              </div>
+                            </a>
+                          );
+                        }
                         const isImg = m.message_type === 'image' || /\.(jpg|jpeg|png|webp|gif)(\?|$)/i.test(content);
                         if (isUrl && isImg) {
                           return (
@@ -859,7 +899,12 @@ export default function ChatInbox() {
                             ? new Date(m.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
                             : ''}
                         </span>
-                        {!isInbound && <CheckCheck className="w-3 h-3 text-[#C5A059]" />}
+                        {!isInbound && (
+                          <CheckCheck
+                            className={`w-3.5 h-3.5 ${m.status === 'read' ? 'text-sky-400' : 'text-white/60'}`}
+                            title={m.status === 'read' ? 'Read' : m.status === 'delivered' ? 'Delivered' : 'Sent'}
+                          />
+                        )}
                       </div>
                     </div>
                   );
@@ -886,7 +931,7 @@ export default function ChatInbox() {
 
               {(() => {
                 const inboundMsgs = activeConv.messages.filter((m) => m.direction === 'inbound' && m.created_at);
-                const lastInbound = inboundMsgs.length > 0 ? inboundMsgs[0] : null;
+                const lastInbound = inboundMsgs.length > 0 ? inboundMsgs[0] : activeConv.messages.find((m) => m.created_at) || null;
                 const lastInboundMs = lastInbound ? new Date(lastInbound.created_at).getTime() : 0;
                 const remainingMs = lastInboundMs ? lastInboundMs + 24 * 60 * 60 * 1000 - now : 0;
                 const isOpen = remainingMs > 0;
@@ -904,7 +949,7 @@ export default function ChatInbox() {
                       <Clock className="w-3.5 h-3.5" />
                       {isOpen
                         ? `Free Reply Window: ${pad(hrs)}h ${pad(mins)}m ${pad(secs)}s left`
-                        : '24h Free Reply Window expired — send a Template to re-open'}
+                        : 'Free Reply Window: 00h 00m 00s (Expired — send a Template to re-open)'}
                     </span>
                   </div>
                 );

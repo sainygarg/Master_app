@@ -1,6 +1,7 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
+import supabase from '../config/supabaseClient';
 import { fetchNotifications } from '../../Systems/checklist-delegation/redux/slice/notificationSlice';
 import {
   LayoutDashboard,
@@ -101,13 +102,73 @@ export default function MasterShell({ children }) {
   });
 
   // 4. WhatsApp Main Dropdown state
+  const [waUnreadCount, setWaUnreadCount] = useState(0);
+  const [waPopupMsg, setWaPopupMsg] = useState(null);
+  const lastWaIdRef = useRef(null);
+  useEffect(() => {
+    let active = true;
+    const fetchWaUnread = async () => {
+      try {
+        const [{ data: unreadRows }, { data: latestRows }] = await Promise.all([
+          supabase
+            .from('whatsapp_logs')
+            .select('id')
+            .eq('direction', 'inbound')
+            .or('is_read.is.null,is_read.eq.false'),
+          supabase
+            .from('whatsapp_logs')
+            .select('id, recipient_name, phone_number, message_content, created_at')
+            .eq('direction', 'inbound')
+            .order('id', { ascending: false })
+            .limit(1)
+        ]);
+        if (!active) return;
+        if (Array.isArray(unreadRows)) setWaUnreadCount(unreadRows.length);
+        const latest = latestRows?.[0];
+        if (latest?.id) {
+          if (lastWaIdRef.current !== null && latest.id > lastWaIdRef.current) {
+            setWaPopupMsg(latest);
+            try {
+              const ctx = new (window.AudioContext || window.webkitAudioContext)();
+              const playTone = (freq, start, dur) => {
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(freq, ctx.currentTime + start);
+                gain.gain.setValueAtTime(0.18, ctx.currentTime + start);
+                gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + start + dur);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start(ctx.currentTime + start);
+                osc.stop(ctx.currentTime + start + dur);
+              };
+              playTone(880, 0, 0.12);
+              playTone(1174.66, 0.12, 0.18);
+            } catch {
+              // ignore autoplay restriction
+            }
+          }
+          lastWaIdRef.current = latest.id;
+        }
+      } catch {
+        // ignore
+      }
+    };
+    fetchWaUnread();
+    const timer = setInterval(fetchWaUnread, 5000);
+    return () => {
+      active = false;
+      clearInterval(timer);
+    };
+  }, [location.pathname]);
+
   const [whatsappOpen, setWhatsappOpen] = useState(() => {
     if (typeof window === 'undefined') return false;
     return window.location.pathname.startsWith('/whatsapp');
   });
 
   const whatsappSubpages = [
-    { label: 'Chat Inbox', href: '/whatsapp/chat-inbox', icon: FileText },
+    { label: 'Chat Inbox', href: '/whatsapp/chat-inbox', icon: FileText, badge: waUnreadCount > 0 ? waUnreadCount : null },
     { label: 'Broadcast', href: '/whatsapp/broadcast', icon: Layers },
     { label: 'Contacts', href: '/whatsapp/contacts', icon: UserCheck },
   ];
@@ -988,6 +1049,11 @@ export default function MasterShell({ children }) {
                   </div>
                   {!isCollapsed && (
                     <div className="flex items-center gap-1.5 shrink-0">
+                      {waUnreadCount > 0 && (
+                        <span className="px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-rose-600 text-white leading-none">
+                          {waUnreadCount}
+                        </span>
+                      )}
                       {whatsappOpen ? <ChevronDown className="w-3.5 h-3.5 text-stone-400" /> : <ChevronRight className="w-3.5 h-3.5 text-stone-400" />}
                     </div>
                   )}
@@ -1015,6 +1081,13 @@ export default function MasterShell({ children }) {
                             </div>
                             <span className="truncate text-[11px] font-medium">{sub.label}</span>
                           </div>
+                          {Boolean(sub.badge) && sub.badge > 0 && (
+                            <span className={`px-1.5 py-0.5 text-[10px] font-bold rounded-full leading-none shrink-0 ${
+                              isSubActive ? 'bg-white text-[#5B172E]' : 'bg-rose-600 text-white'
+                            }`}>
+                              {sub.badge}
+                            </span>
+                          )}
                         </button>
                       );
                     })}
@@ -1504,6 +1577,11 @@ export default function MasterShell({ children }) {
                   </div>
                   {!isCollapsed && (
                     <div className="flex items-center gap-1.5 shrink-0">
+                      {waUnreadCount > 0 && (
+                        <span className="px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-rose-600 text-white leading-none">
+                          {waUnreadCount}
+                        </span>
+                      )}
                       {whatsappOpen ? <ChevronDown className="w-3.5 h-3.5 text-stone-400" /> : <ChevronRight className="w-3.5 h-3.5 text-stone-400" />}
                     </div>
                   )}
@@ -1531,6 +1609,13 @@ export default function MasterShell({ children }) {
                             </div>
                             <span className="truncate text-[11px] font-medium">{sub.label}</span>
                           </div>
+                          {Boolean(sub.badge) && sub.badge > 0 && (
+                            <span className={`px-1.5 py-0.5 text-[10px] font-bold rounded-full leading-none shrink-0 ${
+                              isSubActive ? 'bg-white text-[#5B172E]' : 'bg-rose-600 text-white'
+                            }`}>
+                              {sub.badge}
+                            </span>
+                          )}
                         </button>
                       );
                     })}
@@ -1681,6 +1766,51 @@ export default function MasterShell({ children }) {
         </main>
       </div>
 
+      {waPopupMsg && (
+        <div className="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-full max-w-md px-4 pointer-events-auto">
+          <div className="bg-white border-2 border-[#5B172E]/30 rounded-2xl px-4 py-2.5 shadow-2xl flex items-center gap-3 animate-in fade-in slide-in-from-top-4 duration-200">
+            <div className="w-10 h-10 rounded-full bg-[#5B172E] text-white flex items-center justify-center font-bold text-xs shrink-0">
+              {String(waPopupMsg.recipient_name || waPopupMsg.phone_number || 'WA')
+                .trim()
+                .slice(0, 2)
+                .toUpperCase()}
+            </div>
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center gap-1.5">
+                <span className="px-1.5 py-0.5 rounded bg-[#5B172E] text-white text-[9px] font-bold uppercase tracking-wide">
+                  WHATSAPP
+                </span>
+                <span className="text-xs font-bold text-[#431021] truncate">
+                  {waPopupMsg.recipient_name || waPopupMsg.phone_number}
+                </span>
+              </div>
+              <div className="text-xs text-stone-600 truncate mt-0.5">
+                {String(waPopupMsg.message_content || '').startsWith('http')
+                  ? '📎 Media / Document received'
+                  : waPopupMsg.message_content}
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                setWaPopupMsg(null);
+                handleNavigate('/whatsapp/chat-inbox');
+              }}
+              className="px-3.5 py-1.5 rounded-full bg-[#5B172E] hover:bg-[#431021] text-white text-xs font-bold shrink-0 cursor-pointer transition-colors"
+            >
+              Reply →
+            </button>
+            <button
+              type="button"
+              onClick={() => setWaPopupMsg(null)}
+              className="p-1 rounded-full hover:bg-[#FAF6F0] text-stone-400 hover:text-stone-600 shrink-0 cursor-pointer"
+              title="Dismiss"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

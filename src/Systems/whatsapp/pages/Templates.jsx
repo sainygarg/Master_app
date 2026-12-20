@@ -9,8 +9,10 @@ import {
   Send,
   Trash2,
   Sparkles,
-  Edit3
+  Edit3,
+  Upload
 } from 'lucide-react';
+import supabase from '../../../core/config/supabaseClient';
 import { useToastAlert } from '../../../core/context/ToastAlertContext';
 
 export default function Templates() {
@@ -29,6 +31,7 @@ export default function Templates() {
   const [headerType, setHeaderType] = useState('NONE'); // NONE | TEXT | IMAGE | VIDEO | DOCUMENT
   const [headerText, setHeaderText] = useState('');
   const [headerMediaUrl, setHeaderMediaUrl] = useState('');
+  const [uploadingHeader, setUploadingHeader] = useState(false);
   const [body, setBody] = useState('');
   const [footer, setFooter] = useState('');
   const [buttons, setButtons] = useState([]);
@@ -212,6 +215,29 @@ export default function Templates() {
     }
   };
 
+  const handleHeaderFileUpload = async (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    setUploadingHeader(true);
+    try {
+      const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+      const path = `whatsapp-media/tpl_${Date.now()}_${safeName}`;
+      const { error: upErr } = await supabase.storage
+        .from('order-images')
+        .upload(path, file, { contentType: file.type, upsert: true });
+      if (upErr) throw new Error(upErr.message);
+      const { data: urlData } = supabase.storage.from('order-images').getPublicUrl(path);
+      if (!urlData?.publicUrl) throw new Error('Failed to get public URL');
+      setHeaderMediaUrl(urlData.publicUrl);
+      showToast(`${headerType} uploaded successfully!`, 'success');
+    } catch (err) {
+      showToast(`Upload failed: ${err.message}`, 'error');
+    } finally {
+      setUploadingHeader(false);
+    }
+  };
+
   return (
       t.name.toLowerCase().includes(q) ||
       t.body.toLowerCase().includes(q)
@@ -271,6 +297,29 @@ export default function Templates() {
       showToast(`Connection failed: ${err.message}`, 'error');
     } finally {
       setTestingConn(false);
+    }
+  };
+
+  const handleHeaderFileUpload = async (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    setUploadingHeader(true);
+    try {
+      const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+      const path = `whatsapp-media/tpl_${Date.now()}_${safeName}`;
+      const { error: upErr } = await supabase.storage
+        .from('order-images')
+        .upload(path, file, { contentType: file.type, upsert: true });
+      if (upErr) throw new Error(upErr.message);
+      const { data: urlData } = supabase.storage.from('order-images').getPublicUrl(path);
+      if (!urlData?.publicUrl) throw new Error('Failed to get public URL');
+      setHeaderMediaUrl(urlData.publicUrl);
+      showToast(`${headerType} uploaded successfully!`, 'success');
+    } catch (err) {
+      showToast(`Upload failed: ${err.message}`, 'error');
+    } finally {
+      setUploadingHeader(false);
     }
   };
 
@@ -525,18 +574,37 @@ export default function Templates() {
               {['IMAGE', 'VIDEO', 'DOCUMENT'].includes(headerType) && (
                 <div className="p-3.5 rounded-xl border border-dashed border-[#DECDB8] bg-[#FAF6F0]/50 space-y-2.5">
                   <div className="text-[11px] font-bold text-[#431021]">
-                    Attach Sample {headerType} for Meta Review
+                    Upload Sample {headerType} for Meta Review
                   </div>
-                  <p className="text-[10px] text-stone-500">
-                    Attach a sample {headerType.toLowerCase()} or enter a public URL for Meta AI review.
-                  </p>
-                  <input
-                    type="url"
-                    value={headerMediaUrl}
-                    onChange={(e) => setHeaderMediaUrl(e.target.value)}
-                    placeholder={`https://example.com/sample.${headerType === 'IMAGE' ? 'jpg' : headerType === 'VIDEO' ? 'mp4' : 'pdf'}`}
-                    className="w-full px-3 py-2 rounded-xl border border-[#DECDB8] bg-white focus:outline-none focus:border-[#5B172E]"
-                  />
+                  <label className={`flex items-center justify-center gap-2 px-4 py-3 rounded-xl border border-[#DECDB8] bg-white hover:bg-[#FAF6F0] text-xs font-bold text-[#5B172E] cursor-pointer transition-colors ${uploadingHeader ? 'opacity-50 pointer-events-none' : ''}`}>
+                    <Upload className="w-4 h-4" />
+                    <span>{uploadingHeader ? 'Uploading...' : `Choose ${headerType.toLowerCase()} file`}</span>
+                    <input
+                      type="file"
+                      accept={
+                        headerType === 'IMAGE'
+                          ? 'image/*'
+                          : headerType === 'VIDEO'
+                          ? 'video/*'
+                          : '.pdf,.doc,.docx,.xls,.xlsx'
+                      }
+                      onChange={handleHeaderFileUpload}
+                      disabled={uploadingHeader}
+                      className="hidden"
+                    />
+                  </label>
+                  {headerMediaUrl && (
+                    <div className="flex items-center justify-between gap-2 px-3 py-1.5 rounded-lg bg-emerald-50 border border-emerald-200 text-[11px] text-emerald-800">
+                      <span className="truncate font-medium">✓ Uploaded: {headerMediaUrl.split('/').pop()}</span>
+                      <button
+                        type="button"
+                        onClick={() => setHeaderMediaUrl('')}
+                        className="text-rose-600 font-bold hover:underline shrink-0 cursor-pointer"
+                      >
+                        Remove
+                      </button>
+                    </div>
+                  )}
                 </div>
               )}
             </div>

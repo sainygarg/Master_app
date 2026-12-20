@@ -594,7 +594,9 @@ export default function ChatInbox() {
                 WA
               </div>
               <div>
-                <div className="text-xs font-bold text-[#431021]">WhatsApp Inbox</div>
+                <div className="text-xs font-bold text-[#431021]">
+                  WhatsApp Inbox ({conversations.length})
+                </div>
                 <div className="text-[10px] text-emerald-700 font-semibold flex items-center gap-1">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
                   <span>Online</span>
@@ -1256,6 +1258,23 @@ export default function ChatInbox() {
                       ))
                     )}
                   </select>
+                  {(() => {
+                    const tpl = waTemplates.find((t) => t.name === selectedTemplate);
+                    if (!tpl) return null;
+                    const header = tpl.components?.find((c) => c.type === 'HEADER')?.text;
+                    const body = tpl.components?.find((c) => c.type === 'BODY')?.text || tpl.body;
+                    const footer = tpl.components?.find((c) => c.type === 'FOOTER')?.text;
+                    return (
+                      <div className="mt-2 p-3 rounded-xl bg-[#FAF6F0] border border-[#E8DFD3] space-y-1 max-h-40 overflow-y-auto">
+                        <div className="text-[10px] font-bold uppercase text-[#5B172E]">Template Preview</div>
+                        {header && <div className="text-xs font-bold text-[#431021]">{header}</div>}
+                        <div className="text-xs text-stone-700 whitespace-pre-wrap leading-relaxed">
+                          {body || 'No preview available'}
+                        </div>
+                        {footer && <div className="text-[10px] text-stone-400 pt-1">{footer}</div>}
+                      </div>
+                    );
+                  })()}
                 </div>
               )}
 
@@ -1278,7 +1297,7 @@ export default function ChatInbox() {
                     onClick={() => setNewChatStep(2)}
                     className="py-2 rounded-xl bg-[#5B172E] hover:bg-[#431021] text-white font-bold cursor-pointer disabled:opacity-50"
                   >
-                    Next — Choose Template
+                    Next — Choose Template{contactMode === 'existing' && selectedUserIds.length > 0 ? ` (${selectedUserIds.length})` : ''}
                   </button>
                 ) : (
                   <button

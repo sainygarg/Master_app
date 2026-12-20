@@ -170,6 +170,7 @@ export default function MasterShell({ children }) {
   const whatsappSubpages = [
     { label: 'Chat Inbox', href: '/whatsapp/chat-inbox', icon: FileText, badge: waUnreadCount > 0 ? waUnreadCount : null },
     { label: 'Broadcast', href: '/whatsapp/broadcast', icon: Layers },
+    { label: 'Sent', href: '/whatsapp/sent', icon: CheckCircle2 },
     { label: 'Contacts', href: '/whatsapp/contacts', icon: UserCheck },
   ];
 

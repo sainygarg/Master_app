@@ -718,9 +718,17 @@ export default function Templates() {
                   {headerType === 'TEXT' && headerText && (
                     <div className="font-bold text-[#431021]">{headerText}</div>
                   )}
-                  {['IMAGE', 'VIDEO', 'DOCUMENT'].includes(headerType) && (
+                  {headerType === 'IMAGE' && headerMediaUrl ? (
+                    <img src={headerMediaUrl} alt="Header Preview" className="w-full max-h-48 object-cover rounded-lg border border-[#E8DFD3]" />
+                  ) : headerType === 'VIDEO' && headerMediaUrl ? (
+                    <video src={headerMediaUrl} controls className="w-full max-h-48 rounded-lg border border-[#E8DFD3]" />
+                  ) : ['IMAGE', 'VIDEO', 'DOCUMENT'].includes(headerType) && (
                     <div className="p-3 rounded-lg bg-[#FAF6F0] border border-[#E8DFD3] text-center text-[11px] font-bold text-[#5B172E]">
-                      {headerType === 'DOCUMENT' ? 'Document.pdf' : `${headerType} Header Sample`}
+                      {headerType === 'DOCUMENT'
+                        ? headerMediaUrl
+                          ? headerMediaUrl.split('/').pop()
+                          : 'Document.pdf'
+                        : `${headerType} Header Sample`}
                     </div>
                   )}
                   <p className="text-stone-800 whitespace-pre-wrap">

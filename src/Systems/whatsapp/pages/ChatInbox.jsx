@@ -36,6 +36,9 @@ export default function ChatInbox() {
   const [showBulkPreview, setShowBulkPreview] = useState(false);
   const [selectedTemplate, setSelectedTemplate] = useState('');
   const [waTemplates, setWaTemplates] = useState([]);
+  const [tplHeaderType, setTplHeaderType] = useState('NONE');
+  const [tplHeaderMediaUrl, setTplHeaderMediaUrl] = useState('');
+  const [uploadingTplHeader, setUploadingTplHeader] = useState(false);
 
   const openNewChat = async () => {
     setNewChatStep(1);
@@ -119,6 +122,29 @@ export default function ChatInbox() {
     URL.revokeObjectURL(url);
   };
 
+  const handleTplHeaderUpload = async (e, format) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    setUploadingTplHeader(true);
+    try {
+      const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+      const path = `whatsapp-media/tpl_${Date.now()}_${safeName}`;
+      const { error: upErr } = await supabase.storage
+        .from('order-images')
+        .upload(path, file, { contentType: file.type, upsert: true });
+      if (upErr) throw new Error(upErr.message);
+      const { data: urlData } = supabase.storage.from('order-images').getPublicUrl(path);
+      if (!urlData?.publicUrl) throw new Error('Failed to get public URL');
+      setTplHeaderMediaUrl(urlData.publicUrl);
+      showToast(`${format} uploaded!`, 'success');
+    } catch (err) {
+      showToast(`Upload failed: ${err.message}`, 'error');
+    } finally {
+      setUploadingTplHeader(false);
+    }
+  };
+
   const handleSendNewChat = async () => {
     const targets =
       contactMode === 'existing'
@@ -149,6 +175,21 @@ export default function ChatInbox() {
       const tplBody = tplObj?.components?.find((c) => c.type === 'BODY')?.text || tplObj?.body;
       const tplContent = tplBody || `[Template: ${selectedTemplate}]`;
       const tplLang = tplObj?.language || 'en';
+      const headerMediaType = tplHeaderType ? tplHeaderType.toLowerCase() : '';
+      const templatePayload = {
+        name: selectedTemplate,
+        language: { code: tplLang },
+        ...(tplHeaderMediaUrl && ['image', 'video', 'document'].includes(headerMediaType)
+          ? {
+              components: [
+                {
+                  type: 'header',
+                  parameters: [{ type: headerMediaType, [headerMediaType]: { link: tplHeaderMediaUrl } }]
+                }
+              ]
+            }
+          : {})
+      };
 
       const cleanPhone = (p) => {
         const d = String(p || '').replace(/\D/g, '');
@@ -169,10 +210,7 @@ export default function ChatInbox() {
                 messaging_product: 'whatsapp',
                 to: toPhone,
                 type: 'template',
-                template: {
-                  name: selectedTemplate,
-                  language: { code: tplLang },
-                },
+                template: templatePayload,
               }),
             });
             const data = await res.json();
@@ -1245,7 +1283,14 @@ export default function ChatInbox() {
                   <label className="block text-[10px] font-bold uppercase text-stone-600">Select Template</label>
                   <select
                     value={selectedTemplate}
-                    onChange={(e) => setSelectedTemplate(e.target.value)}
+                    onChange={(e) => {
+                      const nextName = e.target.value;
+                      setSelectedTemplate(nextName);
+                      setTplHeaderMediaUrl('');
+                      const nextTpl = waTemplates.find((t) => t.name === nextName);
+                      const fmt = nextTpl?.components?.find((c) => c.type === 'HEADER')?.format;
+                      setTplHeaderType(fmt || 'NONE');
+                    }}
                     className="w-full px-3 py-2 rounded-xl border border-[#DECDB8] bg-[#FAF6F0]/50 focus:outline-none focus:border-[#5B172E] font-medium"
                   >
                     {waTemplates.length === 0 ? (
@@ -1261,18 +1306,92 @@ export default function ChatInbox() {
                   {(() => {
                     const tpl = waTemplates.find((t) => t.name === selectedTemplate);
                     if (!tpl) return null;
-                    const header = tpl.components?.find((c) => c.type === 'HEADER')?.text;
+                    const headerComp = tpl.components?.find((c) => c.type === 'HEADER');
+                    const header = headerComp?.text;
+                    const headerFormat = headerComp?.format;
                     const body = tpl.components?.find((c) => c.type === 'BODY')?.text || tpl.body;
                     const footer = tpl.components?.find((c) => c.type === 'FOOTER')?.text;
                     return (
-                      <div className="mt-2 p-3 rounded-xl bg-[#FAF6F0] border border-[#E8DFD3] space-y-1 max-h-40 overflow-y-auto">
-                        <div className="text-[10px] font-bold uppercase text-[#5B172E]">Template Preview</div>
-                        {header && <div className="text-xs font-bold text-[#431021]">{header}</div>}
-                        <div className="text-xs text-stone-700 whitespace-pre-wrap leading-relaxed">
-                          {body || 'No preview available'}
+                      <>
+                        <div className="mt-2 p-3 rounded-xl bg-[#FAF6F0] border border-[#E8DFD3] space-y-1.5 max-h-48 overflow-y-auto">
+                          <div className="text-[10px] font-bold uppercase text-[#5B172E]">Template Preview</div>
+                          {tplHeaderType === 'IMAGE' && tplHeaderMediaUrl && (
+                            <img src={tplHeaderMediaUrl} alt="Header Preview" className="w-full max-h-36 object-cover rounded-lg border border-[#E8DFD3]" />
+                          )}
+                          {tplHeaderType === 'VIDEO' && tplHeaderMediaUrl && (
+                            <video src={tplHeaderMediaUrl} controls className="w-full max-h-36 rounded-lg border border-[#E8DFD3]" />
+                          )}
+                          {header && <div className="text-xs font-bold text-[#431021]">{header}</div>}
+                          <div className="text-xs text-stone-700 whitespace-pre-wrap leading-relaxed">
+                            {body || 'No preview available'}
+                          </div>
+                          {footer && <div className="text-[10px] text-stone-400 pt-1">{footer}</div>}
                         </div>
-                        {footer && <div className="text-[10px] text-stone-400 pt-1">{footer}</div>}
-                      </div>
+                        <div className="mt-2.5 space-y-2">
+                          <div className="text-[10px] font-bold uppercase text-[#431021]">Header (Optional)</div>
+                          <div className="flex flex-wrap gap-1.5">
+                            {[
+                              { id: 'NONE', label: 'None' },
+                              { id: 'TEXT', label: 'Text Title' },
+                              { id: 'IMAGE', label: 'IMAGE' },
+                              { id: 'VIDEO', label: 'VIDEO' },
+                              { id: 'DOCUMENT', label: 'DOCUMENT' }
+                            ].map((opt) => (
+                              <button
+                                key={opt.id}
+                                type="button"
+                                onClick={() => {
+                                  setTplHeaderType(opt.id);
+                                  setTplHeaderMediaUrl('');
+                                }}
+                                className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border transition-colors cursor-pointer ${
+                                  tplHeaderType === opt.id
+                                    ? 'bg-[#5B172E] text-white border-[#5B172E]'
+                                    : 'bg-[#FAF6F0] text-[#431021] border-[#DECDB8] hover:bg-[#F3ECE2]'
+                                }`}
+                              >
+                                {opt.label}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                        {['IMAGE', 'VIDEO', 'DOCUMENT'].includes(tplHeaderType) && (
+                          <div className="mt-2 p-3 rounded-xl border border-dashed border-[#DECDB8] bg-[#FAF6F0]/50 space-y-2">
+                            <div className="text-[10px] font-bold uppercase text-[#431021]">
+                              Upload {tplHeaderType} Header
+                            </div>
+                            <label className={`flex items-center justify-center gap-2 px-3 py-2 rounded-xl border border-[#DECDB8] bg-white hover:bg-[#FAF6F0] text-xs font-bold text-[#5B172E] cursor-pointer ${uploadingTplHeader ? 'opacity-50 pointer-events-none' : ''}`}>
+                              <Upload className="w-3.5 h-3.5" />
+                              <span>{uploadingTplHeader ? 'Uploading...' : `Choose ${tplHeaderType.toLowerCase()} file`}</span>
+                              <input
+                                type="file"
+                                accept={
+                                  tplHeaderType === 'IMAGE'
+                                    ? 'image/*'
+                                    : tplHeaderType === 'VIDEO'
+                                    ? 'video/*'
+                                    : '.pdf,.doc,.docx,.xls,.xlsx'
+                                }
+                                onChange={(e) => handleTplHeaderUpload(e, tplHeaderType)}
+                                disabled={uploadingTplHeader}
+                                className="hidden"
+                              />
+                            </label>
+                            {tplHeaderMediaUrl && (
+                              <div className="flex items-center justify-between gap-2 px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-[10px] text-emerald-800">
+                                <span className="truncate font-medium">✓ {tplHeaderMediaUrl.split('/').pop()}</span>
+                                <button
+                                  type="button"
+                                  onClick={() => setTplHeaderMediaUrl('')}
+                                  className="text-rose-600 font-bold hover:underline shrink-0 cursor-pointer"
+                                >
+                                  Remove
+                                </button>
+                              </div>
+                            )}
+                          </div>
+                        )}
+                      </>
                     );
                   })()}
                 </div>

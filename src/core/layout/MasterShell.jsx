@@ -400,6 +400,13 @@ export default function MasterShell({ children }) {
     }
 
     const path = location.pathname;
+    if (path.startsWith('/whatsapp/chat-inbox')) return 'Chat Inbox';
+    if (path.startsWith('/whatsapp/broadcast')) return 'Broadcast';
+    if (path.startsWith('/whatsapp/templates')) return 'Templates';
+    if (path.startsWith('/whatsapp/sent')) return 'Sent Messages';
+    if (path.startsWith('/whatsapp/contacts')) return 'Contacts';
+    if (path.startsWith('/whatsapp/webhooks')) return 'Webhooks';
+    if (path.startsWith('/whatsapp')) return 'WhatsApp';
     if (path.startsWith('/pc')) return 'Production Control (PC)';
     if (path.startsWith('/karigar-report')) return 'Karigar Report';
     if (path.includes('bulk-import')) return 'Bulk Import';
@@ -433,7 +440,7 @@ export default function MasterShell({ children }) {
   };
 
   return (
-    <div className="h-screen w-full flex overflow-hidden bg-[#FAF6F0] text-stone-800 antialiased selection:bg-[#5B172E] selection:text-white">
+    <div className="h-[100dvh] w-full flex overflow-hidden bg-[#FAF6F0] text-stone-800 antialiased selection:bg-[#5B172E] selection:text-white">
 
       {/* =========================================================================
           1. PERSISTENT DESKTOP SIDEBAR (3 MAIN PAGES: ORDER FLOW, CHECKLIST, MASTER SETTING)
@@ -1661,13 +1668,13 @@ export default function MasterShell({ children }) {
       {/* =========================================================================
           3. MAIN CONTENT VIEWPORT (WITH PERSISTENT HEADER)
       ========================================================================= */}
-      <div className="flex-1 flex flex-col min-w-0 h-screen overflow-hidden">
+      <div className="flex-1 flex flex-col min-w-0 h-[100dvh] overflow-hidden">
 
         {/* PERSISTENT HEADER (NEVER UNMOUNTS DURING NAVIGATION) */}
-        <header className="h-16 border-b border-[#E8DFD3] bg-[#FAF6F0] px-4 sm:px-6 flex items-center justify-between shrink-0 shadow-xs z-30">
+        <header className="h-14 sm:h-16 border-b border-[#E8DFD3] bg-[#FAF6F0] px-3 sm:px-6 flex items-center justify-between gap-2 shrink-0 shadow-xs z-30">
 
           {/* Left: Mobile Trigger + Desktop Collapse + Breadcrumb */}
-          <div className="flex items-center gap-3 min-w-0">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
             {/* Mobile Menu Hamburger */}
             <button
               onClick={() => setIsMobileOpen(true)}
@@ -1688,7 +1695,7 @@ export default function MasterShell({ children }) {
                 </span>
                 <span className="text-stone-300">/</span>
                 <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#FAF5EE] text-[#5B172E] border border-[#DECDB8] shrink-0">
-                  {isDashboard ? 'Dashboard' : isProfile ? 'Profile' : isPc ? 'PC' : isKarigarReport ? 'Karigar Report' : isPurchaseActive ? 'Purchase' : isMasterSettingActive ? 'Settings' : isOrderFlow ? 'Order to Delivery' : 'Checklist'}
+                  {isDashboard ? 'Dashboard' : isProfile ? 'Profile' : isWhatsAppActive ? 'WhatsApp' : isPc ? 'PC' : isKarigarReport ? 'Karigar Report' : isPurchaseActive ? 'Purchase' : isMasterSettingActive ? 'Settings' : isOrderFlow ? 'Order to Delivery' : 'Checklist'}
                 </span>
                 {!isDashboard && (
                   <>
@@ -1703,7 +1710,7 @@ export default function MasterShell({ children }) {
           </div>
 
           {/* Right: User Profile + Logout */}
-          <div className="flex items-center gap-3 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
             {/* Notifications Bell */}
             <button
               onClick={() => navigate('/checklist/notifications')}
@@ -1758,10 +1765,20 @@ export default function MasterShell({ children }) {
 
         {/* SCROLLABLE MAIN CONTENT (STABLE SCROLLBAR GUTTER TO PREVENT ANY JUMPING) */}
         <main
-          className="flex-1 overflow-y-auto overflow-x-hidden min-h-0 bg-[#FAF6F0]"
-          style={{ scrollbarGutter: 'stable' }}
+          className={`flex-1 min-h-0 bg-[#FAF6F0] ${
+            isWhatsAppActive
+              ? 'overflow-hidden flex flex-col'
+              : 'overflow-y-auto overflow-x-hidden'
+          }`}
+          style={isWhatsAppActive ? undefined : { scrollbarGutter: 'stable' }}
         >
-          <div className="w-full max-w-7xl mx-auto p-4 sm:p-6 lg:p-8 flex-1">
+          <div
+            className={
+              isWhatsAppActive
+                ? 'w-full p-0 flex-1 min-h-0 flex flex-col'
+                : 'w-full max-w-7xl mx-auto p-4 sm:p-6 lg:p-8 flex-1'
+            }
+          >
             {children}
           </div>
         </main>

@@ -161,84 +161,7 @@ export default function Templates() {
     if (statusFilter === 'APPROVED' && t.status !== 'APPROVED') return false;
     if (statusFilter === 'PENDING' && t.status === 'APPROVED') return false;
     const q = search.toLowerCase();
-    const handleEditTemplate = (t) => {
-    setName(t.name || '');
-    setCategory(t.category || 'UTILITY');
-    setBody(t.body || '');
-    setViewMode('create');
-    showToast(`Loaded "${t.name}" into editor`, 'info');
-  };
-
-  const handleDeleteTemplate = async (t) => {
-    const apiUrl = import.meta.env.VITE_WHATSAPP_API_URL || 'https://graph.facebook.com/v21.0';
-    const wabaId = import.meta.env.VITE_WHATSAPP_WABA_ID;
-    const token = import.meta.env.VITE_WHATSAPP_ACCESS_TOKEN;
-
-    if (!wabaId || !token) {
-      showToast('WhatsApp API credentials missing in .env', 'error');
-      return;
-    }
-
-    try {
-      const res = await fetch(`${apiUrl}/${wabaId}/message_templates?name=${encodeURIComponent(t.name)}`, {
-        method: 'DELETE',
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data?.error?.message || `Meta API Error (${res.status})`);
-      showToast(`Template "${t.name}" deleted`, 'success');
-      await loadTemplates();
-    } catch (err) {
-      showToast(`Delete failed: ${err.message}`, 'error');
-    }
-  };
-
-  const handleTestConnection = async () => {
-    const phoneId = import.meta.env.VITE_WHATSAPP_PHONE_NUMBER_ID;
-    const token = import.meta.env.VITE_WHATSAPP_ACCESS_TOKEN;
-    if (!phoneId || !token) {
-      showToast('WhatsApp API credentials missing in .env', 'error');
-      return;
-    }
-    setTestingConn(true);
-    try {
-      const res = await fetch(`${apiUrl}/${phoneId}`, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data?.error?.message || `HTTP ${res.status}`);
-      showToast(`Connected! Number: ${data.display_phone_number || phoneId}`, 'success');
-    } catch (err) {
-      showToast(`Connection failed: ${err.message}`, 'error');
-    } finally {
-      setTestingConn(false);
-    }
-  };
-
-  const handleHeaderFileUpload = async (e) => {
-    const file = e.target.files?.[0];
-    e.target.value = '';
-    if (!file) return;
-    setUploadingHeader(true);
-    try {
-      const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
-      const path = `whatsapp-media/tpl_${Date.now()}_${safeName}`;
-      const { error: upErr } = await supabase.storage
-        .from('order-images')
-        .upload(path, file, { contentType: file.type, upsert: true });
-      if (upErr) throw new Error(upErr.message);
-      const { data: urlData } = supabase.storage.from('order-images').getPublicUrl(path);
-      if (!urlData?.publicUrl) throw new Error('Failed to get public URL');
-      setHeaderMediaUrl(urlData.publicUrl);
-      showToast(`${headerType} uploaded successfully!`, 'success');
-    } catch (err) {
-      showToast(`Upload failed: ${err.message}`, 'error');
-    } finally {
-      setUploadingHeader(false);
-    }
-  };
-
-  return (
+    return (
       t.name.toLowerCase().includes(q) ||
       t.body.toLowerCase().includes(q)
     );
@@ -519,7 +442,7 @@ export default function Templates() {
               </div>
               <div>
                 <label className="block font-bold text-stone-700 mb-1">Category *</label>
-                <div className="grid grid-cols-3 gap-2">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                   {[
                     { id: 'UTILITY', label: 'Utility', desc: 'Order updates & alerts' },
                     { id: 'MARKETING', label: 'Marketing', desc: 'Offers & announcements' },
@@ -660,7 +583,7 @@ export default function Templates() {
                 </div>
               </div>
               {buttons.map((b, i) => (
-                <div key={b.id} className="flex items-center gap-2">
+                <div key={b.id} className="flex flex-wrap sm:flex-nowrap items-center gap-2">
                   <input
                     type="text"
                     placeholder="Button label"

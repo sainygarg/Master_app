@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import { useNavigate } from 'react-router-dom';
 import * as XLSX from 'xlsx';
-import { UserCheck, Plus, Search, Phone, RefreshCw, X, Trash2, Edit3, Upload, Download } from 'lucide-react';
+import { UserCheck, Plus, Search, Phone, RefreshCw, X, Trash2, Edit3, Upload, Download, MessageSquare } from 'lucide-react';
 import supabase from '../../../core/config/supabaseClient';
 import { useToastAlert } from '../../../core/context/ToastAlertContext';
 
@@ -8,6 +9,7 @@ const LOCAL_CONTACTS_KEY = 'sainy_wa_contacts_v1';
 const HIDDEN_CONTACTS_KEY = 'sainy_wa_contacts_hidden_v1';
 
 export default function Contacts() {
+  const navigate = useNavigate();
   const { showToast } = useToastAlert();
   const [contacts, setContacts] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -203,16 +205,16 @@ export default function Contacts() {
             All WhatsApp contacts from team, chats, and manually added entries.
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={downloadSampleCsv}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[#DECDB8] bg-white hover:bg-[#FAF6F0] text-[#5B172E] text-xs font-bold cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-[#DECDB8] bg-white hover:bg-[#FAF6F0] text-[#5B172E] text-xs font-bold cursor-pointer"
           >
             <Download className="w-3.5 h-3.5" />
-            <span>Download Template</span>
+            <span>CSV Sample</span>
           </button>
-          <label className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[#DECDB8] bg-white hover:bg-[#FAF6F0] text-[#5B172E] text-xs font-bold cursor-pointer">
+          <label className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-[#DECDB8] bg-white hover:bg-[#FAF6F0] text-[#5B172E] text-xs font-bold cursor-pointer">
             <Upload className="w-3.5 h-3.5" />
             <span>Bulk Upload</span>
             <input
@@ -229,7 +231,7 @@ export default function Contacts() {
               setForm({ name: '', phone: '', tag: 'Client' });
               setShowAdd(true);
             }}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#5B172E] hover:bg-[#431021] text-white text-xs font-bold cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#5B172E] hover:bg-[#431021] text-white text-xs font-bold cursor-pointer"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>Add Contact</span>
@@ -264,14 +266,82 @@ export default function Contacts() {
           </div>
         </div>
 
-        <div className="overflow-x-auto">
+        {/* Mobile WhatsApp Contact List */}
+        <div className="md:hidden divide-y divide-[#E8DFD3]">
+          {loading ? (
+            <div className="px-4 py-10 text-center text-xs text-stone-400">Loading contacts...</div>
+          ) : filtered.length === 0 ? (
+            <div className="px-4 py-10 text-center text-xs text-stone-400">No contacts found.</div>
+          ) : (
+            filtered.map((c, idx) => {
+              const initials = String(c.name || '?')
+                .split(' ')
+                .map((w) => w[0])
+                .join('')
+                .slice(0, 2)
+                .toUpperCase();
+              return (
+                <div
+                  key={c.id || `m_${c.phone}_${idx}`}
+                  className="px-3.5 py-3 flex items-center justify-between gap-3 hover:bg-[#FAF6F0]/60 transition-colors"
+                >
+                  <div className="flex items-center gap-3 min-w-0 flex-1">
+                    <div className="w-11 h-11 rounded-full bg-[#5B172E] text-white flex items-center justify-center font-bold text-xs shrink-0">
+                      {initials}
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <div className="text-sm font-bold text-[#431021] truncate">{c.name}</div>
+                      <div className="text-xs font-mono text-stone-500 truncate flex items-center gap-1 mt-0.5">
+                        <Phone className="w-3 h-3 text-[#5B172E] shrink-0" />
+                        <span className="truncate">{c.phone}</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-1 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        navigate('/whatsapp/chat-inbox', {
+                          state: { prefillContact: { phone: c.phone, name: c.name } }
+                        })
+                      }
+                      className="p-2 rounded-full bg-[#5B172E]/10 text-[#5B172E] hover:bg-[#5B172E]/20 cursor-pointer"
+                      title="Send WhatsApp Template"
+                    >
+                      <MessageSquare className="w-4 h-4" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => openEditModal(c)}
+                      className="p-2 rounded-full text-[#5B172E] hover:bg-[#FAF6F0] cursor-pointer"
+                      title="Edit"
+                    >
+                      <Edit3 className="w-4 h-4" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleDeleteContact(c)}
+                      className="p-2 rounded-full text-rose-600 hover:bg-rose-50 cursor-pointer"
+                      title="Delete"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </div>
+                </div>
+              );
+            })
+          )}
+        </div>
+
+        {/* Desktop Table */}
+        <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-left text-xs border-collapse min-w-[600px]">
             <thead>
               <tr className="border-b border-[#E8DFD3] text-[10px] uppercase tracking-wider text-stone-500 bg-white">
                 <th className="px-3 py-2 font-bold w-12">#</th>
                 <th className="px-3 py-2 font-bold">Name</th>
                 <th className="px-3 py-2 font-bold">Phone Number</th>
-                <th className="px-3 py-2 font-bold text-right w-24">Action</th>
+                <th className="px-3 py-2 font-bold text-right w-32">Action</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#E8DFD3]">
@@ -294,6 +364,18 @@ export default function Contacts() {
                     </td>
                     <td className="px-3 py-1.5 text-right">
                       <div className="inline-flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            navigate('/whatsapp/chat-inbox', {
+                              state: { prefillContact: { phone: c.phone, name: c.name } }
+                            })
+                          }
+                          className="p-1.5 rounded-lg text-[#5B172E] hover:bg-[#FAF6F0] cursor-pointer"
+                          title="Send Template"
+                        >
+                          <MessageSquare className="w-3.5 h-3.5" />
+                        </button>
                         <button
                           type="button"
                           onClick={() => openEditModal(c)}
@@ -321,8 +403,8 @@ export default function Contacts() {
       </div>
 
       {bulkPreview.length > 0 && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/55 backdrop-blur-xs">
-          <div className="bg-white border border-[#DECDB8] rounded-2xl w-full max-w-2xl max-h-[82vh] flex flex-col shadow-2xl overflow-hidden">
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/55 backdrop-blur-xs">
+          <div className="bg-white border border-[#DECDB8] rounded-t-2xl sm:rounded-2xl w-full sm:max-w-2xl max-h-[88dvh] flex flex-col shadow-2xl overflow-hidden">
             <div className="px-6 py-4 bg-gradient-to-r from-[#5B172E] to-[#431021] text-white flex items-center justify-between">
               <div>
                 <h3 className="font-serif text-base font-bold">Bulk Contacts Preview</h3>
@@ -379,8 +461,8 @@ export default function Contacts() {
       )}
 
       {showAdd && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/55 backdrop-blur-xs">
-          <div className="bg-white border border-[#DECDB8] rounded-2xl w-full max-w-md shadow-2xl overflow-hidden">
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/55 backdrop-blur-xs">
+          <div className="bg-white border border-[#DECDB8] rounded-t-2xl sm:rounded-2xl w-full sm:max-w-md max-h-[90dvh] flex flex-col shadow-2xl overflow-hidden">
             <div className="px-5 py-3.5 bg-[#5B172E] text-white flex items-center justify-between">
               <h3 className="text-sm font-bold">{editingPhone ? 'Edit Contact' : 'Add New Contact'}</h3>
               <button type="button" onClick={() => setShowAdd(false)} className="p-1 rounded-lg hover:bg-white/15 cursor-pointer">

@@ -88,17 +88,17 @@ export default function Webhooks() {
 
         <div>
           <label className="block font-bold text-stone-700 mb-1">Webhook Callback URL</label>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-col sm:flex-row sm:items-center gap-2">
             <input
               type="text"
               readOnly
               value={webhookUrl}
-              className="flex-1 px-3 py-2 rounded-lg border border-[#DECDB8] bg-[#FAF6F0] font-mono text-stone-700"
+              className="w-full sm:flex-1 min-w-0 px-3 py-2 rounded-lg border border-[#DECDB8] bg-[#FAF6F0] font-mono text-sm sm:text-xs text-stone-700"
             />
             <button
               type="button"
               onClick={() => copyText(webhookUrl, 'Callback URL')}
-              className="inline-flex items-center gap-1 px-3 py-2 rounded-lg border border-[#DECDB8] bg-white hover:bg-[#FAF6F0] font-bold text-[#5B172E] cursor-pointer"
+              className="inline-flex items-center justify-center gap-1 px-3 py-2 rounded-lg border border-[#DECDB8] bg-white hover:bg-[#FAF6F0] font-bold text-[#5B172E] cursor-pointer shrink-0"
             >
               <Copy className="w-3.5 h-3.5" />
               <span>Copy</span>

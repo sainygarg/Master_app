@@ -173,7 +173,8 @@ export default function ChatInbox() {
     try {
       const tplObj = waTemplates.find((tpl) => tpl.name === selectedTemplate);
       const tplBody = tplObj?.components?.find((c) => c.type === 'BODY')?.text || tplObj?.body;
-      const tplContent = tplBody || `[Template: ${selectedTemplate}]`;
+      const baseContent = tplBody || `[Template: ${selectedTemplate}]`;
+      const tplContent = tplHeaderMediaUrl ? `${tplHeaderMediaUrl}\n${baseContent}` : baseContent;
       const tplLang = tplObj?.language || 'en';
       const headerMediaType = tplHeaderType ? tplHeaderType.toLowerCase() : '';
       const templatePayload = {
@@ -856,12 +857,15 @@ export default function ChatInbox() {
                       </div>
                       {(() => {
                         const content = String(m.message_content || '').trim();
-                        const isUrl = content.startsWith('http://') || content.startsWith('https://');
+                        const lines = content.split('\n');
+                        const firstLine = lines[0]?.trim() || '';
+                        const restText = lines.slice(1).join('\n').trim();
+                        const isUrl = firstLine.startsWith('http://') || firstLine.startsWith('https://');
                         const isLocation = m.message_type === 'location' || content.includes('maps.google.com');
                         if (isLocation && isUrl) {
                           return (
                             <a
-                              href={content}
+                              href={firstLine}
                               target="_blank"
                               rel="noreferrer"
                               className={`flex items-center gap-3 p-2.5 rounded-xl border transition-colors min-w-[210px] ${
@@ -882,12 +886,24 @@ export default function ChatInbox() {
                             </a>
                           );
                         }
-                        const isImg = m.message_type === 'image' || /\.(jpg|jpeg|png|webp|gif)(\?|$)/i.test(content);
+                        const isImg = m.message_type === 'image' || /\.(jpg|jpeg|png|webp|gif)(\?|$)/i.test(firstLine);
                         if (isUrl && isImg) {
                           return (
-                            <a href={content} target="_blank" rel="noreferrer" className="block">
-                              <img src={content} alt="attachment" className="max-h-56 rounded-lg object-cover border border-black/10" />
-                            </a>
+                            <div className="space-y-1.5">
+                              <a href={firstLine} target="_blank" rel="noreferrer" className="block">
+                                <img src={firstLine} alt="attachment" className="max-h-56 rounded-lg object-cover border border-black/10" />
+                              </a>
+                              {restText && <p className="whitespace-pre-wrap leading-relaxed">{restText}</p>}
+                            </div>
+                          );
+                        }
+                        const isVid = /\.(mp4|webm|mov)(\?|$)/i.test(firstLine);
+                        if (isUrl && isVid) {
+                          return (
+                            <div className="space-y-1.5">
+                              <video src={firstLine} controls className="max-h-56 rounded-lg border border-black/10 w-full" />
+                              {restText && <p className="whitespace-pre-wrap leading-relaxed">{restText}</p>}
+                            </div>
                           );
                         }
                         if (isUrl) {

@@ -10,7 +10,9 @@ import {
   Trash2,
   Sparkles,
   Edit3,
-  Upload
+  Upload,
+  Eye,
+  X
 } from 'lucide-react';
 import supabase from '../../../core/config/supabaseClient';
 import { useToastAlert } from '../../../core/context/ToastAlertContext';
@@ -24,6 +26,7 @@ export default function Templates() {
   const [testingConn, setTestingConn] = useState(false);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('all'); // 'all' | 'APPROVED' | 'PENDING'
+  const [previewTemplate, setPreviewTemplate] = useState(null);
 
   // Create Template Form State
   const [name, setName] = useState('');
@@ -59,7 +62,8 @@ export default function Templates() {
             category: t.category,
             language: t.language || 'en',
             status: t.status,
-            body: t.components?.find((c) => c.type === 'BODY')?.text || ''
+            body: t.components?.find((c) => c.type === 'BODY')?.text || '',
+            components: t.components || []
           }))
         );
       } else {
@@ -400,6 +404,14 @@ export default function Templates() {
                     <div className="flex items-center gap-1.5">
                       <button
                         type="button"
+                        onClick={() => setPreviewTemplate(t)}
+                        title="Preview Template"
+                        className="p-1.5 rounded-lg border border-[#DECDB8] bg-white hover:bg-[#FAF6F0] text-[#5B172E] cursor-pointer transition-colors"
+                      >
+                        <Eye className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        type="button"
                         onClick={() => handleEditTemplate(t)}
                         title="Edit Template"
                         className="p-1.5 rounded-lg border border-[#DECDB8] bg-white hover:bg-[#FAF6F0] text-[#5B172E] cursor-pointer transition-colors"
@@ -683,6 +695,104 @@ export default function Templates() {
             </div>
           </div>
         </form>
+      )}
+
+      {/* Template Preview Modal */}
+      {previewTemplate && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs"
+          onClick={() => setPreviewTemplate(null)}
+        >
+          <div
+            className="bg-white border border-[#DECDB8] rounded-2xl w-full max-w-md shadow-2xl overflow-hidden"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="px-5 py-4 bg-[#FAF6F0] border-b border-[#E8DFD3] flex items-center justify-between gap-3">
+              <div className="min-w-0">
+                <h3 className="font-mono text-sm font-bold text-[#431021] truncate">
+                  {previewTemplate.name}
+                </h3>
+                <div className="text-[11px] uppercase font-bold text-stone-500 mt-0.5">
+                  {previewTemplate.language} • {previewTemplate.category}
+                </div>
+              </div>
+              <div className="flex items-center gap-2 shrink-0">
+                <span
+                  className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
+                    previewTemplate.status === 'APPROVED'
+                      ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                      : 'bg-amber-50 text-amber-700 border border-amber-200'
+                  }`}
+                >
+                  {previewTemplate.status === 'APPROVED' ? (
+                    <CheckCircle2 className="w-3 h-3" />
+                  ) : (
+                    <Clock className="w-3 h-3" />
+                  )}
+                  <span>{previewTemplate.status}</span>
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setPreviewTemplate(null)}
+                  className="p-1.5 rounded-lg text-stone-500 hover:text-[#431021] hover:bg-[#E8DFD3]/60 cursor-pointer transition-colors"
+                  aria-label="Close preview"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+
+            <div className="p-5 bg-[#FAF6F0]" style={{ backgroundImage: 'radial-gradient(#DECDB8 0.75px, transparent 0.75px)', backgroundSize: '18px 18px' }}>
+              <div className="bg-white border border-[#E8DFD3] rounded-2xl rounded-tl-sm p-4 shadow-xs space-y-2.5">
+                {(() => {
+                  const headerComp = previewTemplate.components?.find((c) => c.type === 'HEADER');
+                  const footerComp = previewTemplate.components?.find((c) => c.type === 'FOOTER');
+                  const buttonsComp = previewTemplate.components?.find((c) => c.type === 'BUTTONS');
+                  return (
+                    <>
+                      {headerComp?.format === 'TEXT' && headerComp?.text && (
+                        <div className="font-bold text-sm text-[#431021]">{headerComp.text}</div>
+                      )}
+                      {headerComp && headerComp.format && headerComp.format !== 'TEXT' && (
+                        <div className="px-3 py-2 rounded-xl bg-[#FAF6F0] border border-[#E8DFD3] text-center text-[11px] font-bold text-[#5B172E]">
+                          {headerComp.format} Header
+                        </div>
+                      )}
+                      <p className="text-xs sm:text-[13px] text-stone-800 whitespace-pre-wrap leading-relaxed">
+                        {previewTemplate.body || '—'}
+                      </p>
+                      {footerComp?.text && (
+                        <div className="text-[11px] text-stone-400 pt-1">{footerComp.text}</div>
+                      )}
+                      {Array.isArray(buttonsComp?.buttons) && buttonsComp.buttons.length > 0 && (
+                        <div className="pt-2.5 border-t border-[#E8DFD3] space-y-1.5">
+                          {buttonsComp.buttons.map((b, idx) => (
+                            <div
+                              key={idx}
+                              className="text-center py-1.5 px-3 rounded-xl bg-[#FAF6F0] border border-[#DECDB8]/60 text-xs font-bold text-[#5B172E]"
+                            >
+                              {b.text || b.type}
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </>
+                  );
+                })()}
+              </div>
+            </div>
+
+            <div className="px-5 py-3 bg-white border-t border-[#E8DFD3] flex justify-end">
+              <button
+                type="button"
+                onClick={() => setPreviewTemplate(null)}
+                className="px-4 py-1.5 rounded-xl bg-[#5B172E] hover:bg-[#431021] text-white text-xs font-bold cursor-pointer transition-colors"
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );

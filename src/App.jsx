@@ -22,6 +22,7 @@ const loadPC = () => import('./Systems/pc/ProductionControlView');
 const loadKarigarReport = () => import('./Systems/karigar-report/KarigarReportView');
 const loadPurchase = () => import('./Systems/purchase/PurchaseApp');
 const loadWhatsApp = () => import('./Systems/whatsapp/WhatsAppApp');
+const loadHr = () => import('./Systems/Hr.System/src/App');
 const loadOTD = () => import('./Systems/order-to-delivery/OrderToDeliveryApp');
 const loadChecklist = () => import('./Systems/checklist-delegation/ChecklistDelegationApp');
 
@@ -31,6 +32,7 @@ const ProductionControlView = lazy(loadPC);
 const KarigarReportView = lazy(loadKarigarReport);
 const PurchaseApp = lazy(loadPurchase);
 const WhatsAppApp = lazy(loadWhatsApp);
+const HrApp = lazy(loadHr);
 const OrderToDeliveryApp = lazy(loadOTD);
 const ChecklistDelegationApp = lazy(loadChecklist);
 
@@ -234,6 +236,16 @@ function AppRoutes() {
         }
       />
 
+      {/* System: HR System */}
+      <Route
+        path="/hr/*"
+        element={
+          <ProtectedRoute>
+            <HrApp />
+          </ProtectedRoute>
+        }
+      />
+
       {/* System 2: Order to Delivery & Master Hub Settings */}
       <Route
         path="/settings"
@@ -271,7 +283,7 @@ export function App() {
     <UnifiedAuthProvider>
       <ToastAlertProvider>
         <MasterShell>
-          <Suspense fallback={<PageLoader />}>
+          <Suspense fallback={null}>
             <AppRoutes />
           </Suspense>
         </MasterShell>

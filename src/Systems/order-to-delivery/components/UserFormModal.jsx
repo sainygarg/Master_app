@@ -676,6 +676,34 @@ export const UserFormModal = ({
             ))}
           </PermissionSection>
 
+          {/* 5b. HR SYSTEM PERMISSIONS */}
+          <div className="bg-white border border-[#E8DFD3] rounded-xl px-4 py-3 flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <Layers className="w-4 h-4 text-[#9B783E] shrink-0" />
+              <span className="text-xs font-bold text-[#431021]">HR System</span>
+            </div>
+            {isAdmin ? (
+              <span className="text-[11px] font-semibold text-stone-400">Admin (Full Access)</span>
+            ) : (
+              <div className="inline-flex rounded-lg border border-[#E8DFD3] bg-[#FAF6F0] p-0.5">
+                {['none', 'view', 'modify'].map((opt) => (
+                  <button
+                    key={opt}
+                    type="button"
+                    onClick={() => handlePermissionChange('hr', opt)}
+                    className={`px-3 py-1 rounded-md text-xs font-semibold capitalize cursor-pointer transition-colors ${
+                      getPermVal('hr') === opt
+                        ? 'bg-[#5B172E] text-white shadow-2xs'
+                        : 'text-stone-600 hover:text-[#431021]'
+                    }`}
+                  >
+                    {opt}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+
           {/* 6. Settings Access - Inline Single Row */}
           <div className="bg-white p-3.5 px-4 rounded-2xl border border-[#E8DFD3] shadow-xs">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">

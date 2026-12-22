@@ -11,6 +11,8 @@ import {
   Sparkles,
   PackageCheck,
   UserCheck,
+  Users,
+  Clock,
   CheckSquare,
   ClipboardList,
   ShieldCheck,
@@ -80,6 +82,7 @@ export default function MasterShell({ children }) {
   const isChecklist = location.pathname.startsWith('/checklist') && !isPc && !isKarigarReport;
   const isPurchaseActive = location.pathname.startsWith('/purchase');
   const isWhatsAppActive = location.pathname.startsWith('/whatsapp');
+  const isHrActive = location.pathname.startsWith('/hr');
 
   // 1. Order Flow Main Dropdown state
   const [orderFlowOpen, setOrderFlowOpen] = useState(() => {
@@ -155,7 +158,8 @@ export default function MasterShell({ children }) {
       }
     };
     fetchWaUnread();
-    const timer = setInterval(fetchWaUnread, 5000);
+    if (!isWhatsAppActive) return () => { active = false; };
+    const timer = setInterval(fetchWaUnread, 15000);
     return () => {
       active = false;
       clearInterval(timer);
@@ -166,6 +170,80 @@ export default function MasterShell({ children }) {
     if (typeof window === 'undefined') return false;
     return window.location.pathname.startsWith('/whatsapp');
   });
+
+  const [hrOpen, setHrOpen] = useState(() => {
+    if (typeof window === 'undefined') return false;
+    return window.location.pathname.startsWith('/hr');
+  });
+
+  const [hrBadges, setHrBadges] = useState({});
+
+  useEffect(() => {
+    let active = true;
+    const fetchHrBadges = async () => {
+      try {
+        const [
+          { data: indents },
+          { data: enquiries },
+          { data: calls },
+          { data: joinings },
+          { data: afterJoin },
+          { data: leavings },
+          { data: afterLeave },
+          { data: leaves },
+        ] = await Promise.all([
+          supabase.from('hr_indents').select('indent_number, status, actual_2'),
+          supabase.from('hr_enquiries').select('candidate_enquiry_no'),
+          supabase.from('hr_call_tracker').select('candidate_enquiry_no, status'),
+          supabase.from('hr_joinings').select('joining_id, candidate_enquiry_no, status'),
+          supabase.from('hr_after_joining_work').select('joining_id, status'),
+          supabase.from('hr_leavings').select('joining_id'),
+          supabase.from('hr_after_leaving_work').select('joining_id'),
+          supabase.from('hr_leave_requests').select('id, status').eq('status', 'Pending'),
+        ]);
+
+        if (!active) return;
+
+        const trackedSet = new Set((calls || []).map((c) => c.candidate_enquiry_no).filter(Boolean));
+        const joinedEnqSet = new Set((joinings || []).map((j) => j.candidate_enquiry_no).filter(Boolean));
+        const afterJoinSet = new Set((afterJoin || []).map((a) => a.joining_id).filter(Boolean));
+        const afterLeaveSet = new Set((afterLeave || []).map((a) => a.joining_id).filter(Boolean));
+
+        setHrBadges({
+          '/hr/find-enquiry': (indents || []).filter((i) => i.status === 'NeedMore' && !i.actual_2).length,
+          '/hr/call-tracker': (enquiries || []).filter((e) => !trackedSet.has(e.candidate_enquiry_no)).length,
+          '/hr/joining': (calls || []).filter((c) => c.status === 'Joining' && !joinedEnqSet.has(c.candidate_enquiry_no)).length,
+          '/hr/after-joining-work': (joinings || []).filter((j) => j.status !== 'Left' && !afterJoinSet.has(j.joining_id)).length,
+          '/hr/leaving': (afterJoin || []).filter((a) => a.status !== 'Left').length,
+          '/hr/after-leaving-work': (leavings || []).filter((l) => !afterLeaveSet.has(l.joining_id)).length,
+          '/hr/leave-management': (leaves || []).length,
+        });
+      } catch {
+        // ignore badge fetch errors
+      }
+    };
+
+    fetchHrBadges();
+    return () => {
+      active = false;
+    };
+  }, [location.pathname]);
+
+  const hrSubpages = [
+    { label: 'Dashboard', href: '/hr', icon: LayoutDashboard },
+    { label: 'Indent', href: '/hr/indent', icon: FileText },
+    { label: 'Find Enquiry', href: '/hr/find-enquiry', icon: ClipboardList, badge: hrBadges['/hr/find-enquiry'] },
+    { label: 'Call Tracker', href: '/hr/call-tracker', icon: ClipboardCheck, badge: hrBadges['/hr/call-tracker'] },
+    { label: 'Joining', href: '/hr/joining', icon: UserCheck, badge: hrBadges['/hr/joining'] },
+    { label: 'After Joining Work', href: '/hr/after-joining-work', icon: CheckSquare, badge: hrBadges['/hr/after-joining-work'] },
+    { label: 'Leaving', href: '/hr/leaving', icon: LogOut, badge: hrBadges['/hr/leaving'] },
+    { label: 'After Leaving Work', href: '/hr/after-leaving-work', icon: CheckCircle2, badge: hrBadges['/hr/after-leaving-work'] },
+    { label: 'Employee', href: '/hr/employee', icon: Users },
+    { label: 'Leave Management', href: '/hr/leave-management', icon: CalendarCheck, badge: hrBadges['/hr/leave-management'] },
+    { label: 'Attendance (Monthly)', href: '/hr/attendance', icon: CalendarIcon },
+    { label: 'Payroll', href: '/hr/payroll', icon: BadgeCheck },
+    { label: 'MIS Report', href: '/hr/misreport', icon: Layers },
+  ];
 
   const whatsappSubpages = [
     { label: 'Chat Inbox', href: '/whatsapp/chat-inbox', icon: FileText, badge: waUnreadCount > 0 ? waUnreadCount : null },
@@ -1050,7 +1128,7 @@ export default function MasterShell({ children }) {
                   title={isCollapsed ? 'WhatsApp' : undefined}
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
-                    <div className={`p-1.5 rounded-lg ${isWhatsAppActive ? 'bg-[#5B172E] text-white shadow-2xs' : 'bg-white border border-[#E8DFD3] text-stone-500'}`}>
+                    <div className={`p-1.5 rounded-lg ${isWhatsAppActive ? 'bg-[#5B172E] text-white shadow-2xs' : 'bg-white border border-[#E8DFD3] text-[#C5A059]'}`}>
                       <Zap className="w-4 h-4 shrink-0" />
                     </div>
                     {!isCollapsed && <span className="truncate">WhatsApp</span>}
@@ -1070,6 +1148,75 @@ export default function MasterShell({ children }) {
                 {!isCollapsed && whatsappOpen && (
                   <div className="mt-1.5 ml-3 pl-3 border-l border-[#E8DFD3] space-y-1">
                     {whatsappSubpages.map((sub) => {
+                      const SubIcon = sub.icon;
+                      const isSubActive = location.pathname === sub.href;
+                      return (
+                        <button
+                          key={sub.href}
+                          type="button"
+                          onClick={() => handleNavigate(sub.href)}
+                          className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs transition-all text-left cursor-pointer group ${
+                            isSubActive
+                              ? 'bg-[#5B172E] text-white font-bold shadow-xs'
+                              : 'text-stone-600 hover:bg-[#F3ECE2] hover:text-[#5B172E]'
+                          }`}
+                        >
+                          <div className="flex items-center gap-2.5 min-w-0 pr-1">
+                            <div className={`p-1 rounded-md transition-colors ${isSubActive ? 'bg-white/20 text-white' : 'bg-[#FAF5EE] text-stone-500 group-hover:text-[#5B172E]'}`}>
+                              {SubIcon && <SubIcon className="w-3 h-3 shrink-0" />}
+                            </div>
+                            <span className="truncate text-[11px] font-medium">{sub.label}</span>
+                          </div>
+                          {Boolean(sub.badge) && sub.badge > 0 && (
+                            <span className={`px-1.5 py-0.5 text-[10px] font-bold rounded-full leading-none shrink-0 ${
+                              isSubActive ? 'bg-white text-[#5B172E]' : 'bg-rose-600 text-white'
+                            }`}>
+                              {sub.badge}
+                            </span>
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+
+              {/* ── SYSTEM 6: HR SYSTEM ──────────────────────────────────────── */}
+              <div className="pt-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (isCollapsed) {
+                      setIsCollapsed(false);
+                      setHrOpen(true);
+                      if (!isHrActive) handleNavigate('/hr');
+                    } else {
+                      setHrOpen(!hrOpen);
+                    }
+                  }}
+                  className={`w-full flex items-center ${isCollapsed ? 'justify-center px-2' : 'justify-between px-3'} py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                    isHrActive
+                      ? 'bg-[#F3ECE2] text-[#5B172E] border border-[#DECDB8]'
+                      : 'text-stone-700 hover:bg-[#F3ECE2] hover:text-[#5B172E]'
+                  }`}
+                  title={isCollapsed ? 'HR System' : undefined}
+                >
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <div className={`p-1.5 rounded-lg ${isHrActive ? 'bg-[#5B172E] text-white shadow-2xs' : 'bg-white border border-[#E8DFD3] text-stone-500'}`}>
+                      <Users className="w-4 h-4 shrink-0" />
+                    </div>
+                    {!isCollapsed && <span className="truncate">HR System</span>}
+                  </div>
+                  {!isCollapsed && (
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      {hrOpen ? <ChevronDown className="w-3.5 h-3.5 text-stone-400" /> : <ChevronRight className="w-3.5 h-3.5 text-stone-400" />}
+                    </div>
+                  )}
+                </button>
+
+                {!isCollapsed && hrOpen && (
+                  <div className="mt-1.5 ml-3 pl-3 border-l border-[#E8DFD3] space-y-1">
+                    {hrSubpages.map((sub) => {
                       const SubIcon = sub.icon;
                       const isSubActive = location.pathname === sub.href;
                       return (
@@ -1578,7 +1725,7 @@ export default function MasterShell({ children }) {
                   title={isCollapsed ? 'WhatsApp' : undefined}
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
-                    <div className={`p-1.5 rounded-lg ${isWhatsAppActive ? 'bg-[#5B172E] text-white shadow-2xs' : 'bg-white border border-[#E8DFD3] text-stone-500'}`}>
+                    <div className={`p-1.5 rounded-lg ${isWhatsAppActive ? 'bg-[#5B172E] text-white shadow-2xs' : 'bg-white border border-[#E8DFD3] text-[#C5A059]'}`}>
                       <Zap className="w-4 h-4 shrink-0" />
                     </div>
                     {!isCollapsed && <span className="truncate">WhatsApp</span>}
@@ -1598,6 +1745,62 @@ export default function MasterShell({ children }) {
                 {!isCollapsed && whatsappOpen && (
                   <div className="mt-1.5 ml-3 pl-3 border-l border-[#E8DFD3] space-y-1">
                     {whatsappSubpages.map((sub) => {
+                      const SubIcon = sub.icon;
+                      const isSubActive = location.pathname === sub.href;
+                      return (
+                        <button
+                          key={sub.href}
+                          type="button"
+                          onClick={() => handleNavigate(sub.href)}
+                          className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs transition-all text-left cursor-pointer group ${
+                            isSubActive
+                              ? 'bg-[#5B172E] text-white font-bold shadow-xs'
+                              : 'text-stone-600 hover:bg-[#F3ECE2] hover:text-[#5B172E]'
+                          }`}
+                        >
+                          <div className="flex items-center gap-2.5 min-w-0 pr-1">
+                            <div className={`p-1 rounded-md transition-colors ${isSubActive ? 'bg-white/20 text-white' : 'bg-[#FAF5EE] text-stone-500 group-hover:text-[#5B172E]'}`}>
+                              {SubIcon && <SubIcon className="w-3 h-3 shrink-0" />}
+                            </div>
+                            <span className="truncate text-[11px] font-medium">{sub.label}</span>
+                          </div>
+                          {Boolean(sub.badge) && sub.badge > 0 && (
+                            <span className={`px-1.5 py-0.5 text-[10px] font-bold rounded-full leading-none shrink-0 ${
+                              isSubActive ? 'bg-white text-[#5B172E]' : 'bg-rose-600 text-white'
+                            }`}>
+                              {sub.badge}
+                            </span>
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+
+              {/* ── SYSTEM 6: HR SYSTEM (Mobile) ───────────────────────────── */}
+              <div className="pt-2">
+                <button
+                  type="button"
+                  onClick={() => setHrOpen(!hrOpen)}
+                  className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                    isHrActive
+                      ? 'bg-[#F3ECE2] text-[#5B172E] border border-[#DECDB8]'
+                      : 'text-stone-700 hover:bg-[#F3ECE2] hover:text-[#5B172E]'
+                  }`}
+                >
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <Users className={`w-4 h-4 shrink-0 ${isHrActive ? 'text-[#5B172E]' : 'text-[#C5A059]'}`} />
+                    <span className="truncate">HR System</span>
+                  </div>
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    {hrOpen ? <ChevronDown className="w-3.5 h-3.5 text-stone-400" /> : <ChevronRight className="w-3.5 h-3.5 text-stone-400" />}
+                  </div>
+                </button>
+
+                {hrOpen && (
+                  <div className="mt-1.5 ml-3 pl-3 border-l border-[#E8DFD3] space-y-1">
+                    {hrSubpages.map((sub) => {
                       const SubIcon = sub.icon;
                       const isSubActive = location.pathname === sub.href;
                       return (

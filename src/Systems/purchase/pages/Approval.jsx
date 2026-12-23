@@ -17,9 +17,10 @@ import {
   X,
   FileText,
   Eye,
-  Layers
+  Layers,
+  Trash2
 } from 'lucide-react';
-import { fetchApprovalIndents, groupIndentsByNumber, submitApproval } from '../services/purchaseService';
+import { fetchApprovalIndents, groupIndentsByNumber, submitApproval, deletePurchaseIndent } from '../services/purchaseService';
 import { useUnifiedAuth } from '../../../core/auth/UnifiedAuthContext';
 import { useToastAlert } from '../../../core/context/ToastAlertContext';
 import { canModify, isApexAdmin } from '../../order-to-delivery/utils/userAuthService';
@@ -32,6 +33,7 @@ export default function Approval() {
   const canApprove = isApexAdmin(user) || canModify(user, '/purchase/approval');
 
   const [indents, setIndents] = useState([]);
+  const [rawRows, setRawRows] = useState([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
   const [activeTab, setActiveTab] = useState('pending'); // 'pending' | 'history'
@@ -53,6 +55,7 @@ export default function Approval() {
     setLoading(true);
     try {
       const rows = await fetchApprovalIndents();
+      setRawRows(rows);
       setIndents(groupIndentsByNumber(rows));
     } catch {
       showToast('Could not load purchase indents.', 'error');
@@ -66,18 +69,18 @@ export default function Approval() {
   }, []);
 
   // Filtered indents based on active tab and search query
-  const filteredIndents = useMemo(() => {
-    return indents.filter((item) => {
-      // Tab matching:
-      // 'pending' -> Needs action: 'Pending Approval' or 'Hold'
-      // 'history' -> Completed review: 'Approved' or 'Rejected'
-      if (activeTab === 'pending') {
-        if (item.status !== 'Pending Approval' && item.status !== 'Hold') return false;
-      } else if (activeTab === 'history') {
-        if (item.status !== 'Approved' && item.status !== 'Rejected') return false;
-      }
+  const pendingGrouped = useMemo(
+    () => groupIndentsByNumber(rawRows.filter((r) => r.status === 'Pending Approval' || r.status === 'Hold')),
+    [rawRows]
+  );
+  const historyGrouped = useMemo(
+    () => groupIndentsByNumber(rawRows.filter((r) => r.status === 'Approved' || r.status === 'Rejected')),
+    [rawRows]
+  );
 
-      // Search matching
+  const filteredIndents = useMemo(() => {
+    const source = activeTab === 'pending' ? pendingGrouped : historyGrouped;
+    return source.filter((item) => {
       if (!searchQuery.trim()) return true;
       const q = searchQuery.toLowerCase();
       return (
@@ -89,21 +92,19 @@ export default function Approval() {
         item.vendorType?.toLowerCase().includes(q)
       );
     });
-  }, [indents, activeTab, searchQuery]);
+  }, [pendingGrouped, historyGrouped, activeTab, searchQuery]);
 
   // Counts for metric badges
   const counts = useMemo(() => {
-    const pendingCount = indents.filter((i) => i.status === 'Pending Approval' || i.status === 'Hold').length;
-    const historyCount = indents.filter((i) => i.status === 'Approved' || i.status === 'Rejected').length;
     return {
-      pending: pendingCount,
-      history: historyCount,
-      hold: indents.filter((i) => i.status === 'Hold').length,
-      approved: indents.filter((i) => i.status === 'Approved').length,
-      rejected: indents.filter((i) => i.status === 'Rejected').length,
+      pending: pendingGrouped.length,
+      history: historyGrouped.length,
+      hold: rawRows.filter((i) => i.status === 'Hold').length,
+      approved: historyGrouped.filter((i) => i.status === 'Approved').length,
+      rejected: historyGrouped.filter((i) => i.status === 'Rejected').length,
       total: indents.length
     };
-  }, [indents]);
+  }, [pendingGrouped, historyGrouped, rawRows, indents]);
 
   const openDecisionModal = (indent) => {
     setSelectedIndent(indent);
@@ -121,6 +122,17 @@ export default function Approval() {
     setItemDecisions(dMap);
     setRemarks(indent.approvalRemarks || '');
     setIsModalOpen(true);
+  };
+
+  const handleDeleteIndent = async (indentNumber) => {
+    if (!window.confirm(`Delete indent ${indentNumber}?`)) return;
+    try {
+      await deletePurchaseIndent(indentNumber);
+      showToast(`Indent ${indentNumber} deleted.`, 'success');
+      loadData();
+    } catch (err) {
+      showToast('Failed to delete: ' + err.message, 'error');
+    }
   };
 
   const closeModal = () => {
@@ -145,16 +157,46 @@ export default function Approval() {
     setSubmitting(true);
     try {
       const approverName = user?.name || user?.username || 'Approver';
-      await submitApproval({
-        indentId: selectedIndent.id,
-        indentNumber: selectedIndent.indentNumber,
-        itemQuantities: decisionStatus === 'Approved' ? itemQuantities : undefined,
-        status: decisionStatus,
-        vendorType,
-        approvedQuantity: decisionStatus === 'Approved' ? approvedQuantity : selectedIndent.quantity,
-        remarks,
-        approverName
-      });
+      const itemList = selectedIndent.items || [selectedIndent];
+      const allSameStatus = itemList.every((m) => (itemDecisions[m.id] || decisionStatus) === (itemDecisions[itemList[0].id] || decisionStatus));
+
+      if (allSameStatus) {
+        const singleStatus = itemDecisions[itemList[0].id] || decisionStatus;
+        await submitApproval({
+          indentId: selectedIndent.id,
+          indentNumber: selectedIndent.indentNumber,
+          itemQuantities: singleStatus === 'Approved' ? itemQuantities : undefined,
+          status: singleStatus,
+          vendorType,
+          approvedQuantity: singleStatus === 'Approved' ? approvedQuantity : selectedIndent.quantity,
+          remarks,
+          approverName
+        });
+      } else {
+        await Promise.all(
+          itemList.map((mat) => {
+            const st = itemDecisions[mat.id] || decisionStatus;
+            const qty = itemQuantities[mat.id] ?? mat.quantity;
+            const reqQty = Number(mat.quantity || 0);
+            const finalApprovedQty =
+              st === 'Approved'
+                ? qty
+                : st === 'Rejected'
+                  ? Math.max(0, reqQty - Math.min(reqQty, Math.max(0, Number(qty || 0))))
+                  : mat.quantity;
+            return submitApproval({
+              indentId: mat.id,
+              indentNumber: undefined,
+              itemQuantities: st === 'Approved' ? { [mat.id]: qty } : undefined,
+              status: st,
+              vendorType,
+              approvedQuantity: finalApprovedQty,
+              remarks,
+              approverName
+            });
+          })
+        );
+      }
 
       // Update state locally immediately
       setIndents((prev) =>
@@ -413,6 +455,7 @@ export default function Approval() {
                     >
                       {/* Action Button (First column) */}
                       <td className="px-4 py-3 whitespace-nowrap">
+                        <div className="flex items-center gap-1.5">
                         {isActionable ? (
                           <button
                             onClick={() => openDecisionModal(indent)}
@@ -434,6 +477,15 @@ export default function Approval() {
                             <span>Details</span>
                           </button>
                         )}
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteIndent(indent.indentNumber)}
+                          title="Delete Indent"
+                          className="p-1.5 rounded-lg border border-rose-200 text-rose-600 hover:bg-rose-50 cursor-pointer transition-colors"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                        </div>
                       </td>
 
                       {/* Indent Info */}
@@ -602,50 +654,99 @@ export default function Approval() {
                 <div className="text-xs font-bold text-stone-700 uppercase tracking-wide">
                   Materials ({(selectedIndent.items || [selectedIndent]).length})
                 </div>
-                <div className="border border-[#E8DFD3] rounded-xl overflow-hidden divide-y divide-[#E8DFD3]">
-                  {(selectedIndent.items || [selectedIndent]).map((mat, idx) => (
-                    <div
-                      key={mat.id || idx}
-                      className="p-3 bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs"
-                    >
-                      <div className="min-w-0 flex-1">
-                        <div className="font-semibold text-[#431021] truncate">
-                          {idx + 1}. {mat.materialName}
-                        </div>
-                        <div className="text-[11px] text-stone-500">
-                          Requested: <span className="font-semibold text-[#5B172E]">{Number(mat.quantity).toLocaleString()} {mat.uom}</span>
-                          {mat.specification ? ` • ${mat.specification}` : ''}
-                        </div>
-                      </div>
-                      <div className="flex items-center gap-2 shrink-0">
-                        <input
-                          type="number"
-                          min="0"
-                          step="any"
-                          value={itemQuantities[mat.id] ?? mat.quantity ?? ''}
-                          onChange={(e) =>
-                            setItemQuantities((prev) => ({ ...prev, [mat.id]: e.target.value }))
-                          }
-                          placeholder="Qty"
-                          className="w-20 px-2.5 py-1.5 text-xs rounded-lg border border-[#DECDB8] bg-[#FAF6F0]/50 text-stone-800 focus:outline-hidden focus:border-[#5B172E]"
-                        />
-                        <select
-                          value={itemDecisions[mat.id] || decisionStatus}
-                          onChange={(e) => {
-                            const val = e.target.value;
-                            setItemDecisions((prev) => ({ ...prev, [mat.id]: val }));
-                            setDecisionStatus(val);
-                          }}
-                          className="px-2.5 py-1.5 text-xs rounded-lg border border-[#DECDB8] bg-white text-stone-800 font-semibold focus:outline-hidden focus:border-[#5B172E] cursor-pointer"
-                        >
-                          <option value="Approved">Approved</option>
-                          <option value="Hold">Hold</option>
-                          <option value="Rejected">Rejected</option>
-                        </select>
-                      </div>
-                    </div>
-                  ))}
+                <div className="border border-[#E8DFD3] rounded-xl overflow-hidden bg-white">
+                  <table className="w-full text-xs">
+                    <thead className="bg-[#FAF6F0] border-b border-[#E8DFD3] text-[10px] uppercase text-stone-500 font-bold">
+                      <tr>
+                        <th className="px-3 py-2 text-left w-8">#</th>
+                        <th className="px-3 py-2 text-left">Material</th>
+                        <th className="px-3 py-2 text-left">Requested</th>
+                        <th className="px-3 py-2 text-left w-24">Qty</th>
+                        <th className="px-3 py-2 text-left w-32">Status</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-[#E8DFD3]">
+                      {(selectedIndent.items || [selectedIndent]).map((mat, idx) => (
+                        <tr key={mat.id || idx} className="hover:bg-[#FAF6F0]/40">
+                          <td className="px-3 py-2.5 font-semibold text-stone-500">{idx + 1}</td>
+                          <td className="px-3 py-2.5">
+                            <div className="font-semibold text-[#431021]">{mat.materialName}</div>
+                            {mat.specification && (
+                              <div className="text-[11px] text-stone-500">{mat.specification}</div>
+                            )}
+                          </td>
+                          <td className="px-3 py-2.5 font-semibold text-[#5B172E] whitespace-nowrap">
+                            {Number(mat.quantity).toLocaleString()} {mat.uom}
+                          </td>
+                          <td className="px-3 py-2.5">
+                            <input
+                              type="number"
+                              min="0"
+                              step="any"
+                              value={itemQuantities[mat.id] ?? mat.quantity ?? ''}
+                              onChange={(e) =>
+                                setItemQuantities((prev) => ({ ...prev, [mat.id]: e.target.value }))
+                              }
+                              placeholder="Qty"
+                              className="w-20 px-2.5 py-1.5 text-xs rounded-lg border border-[#DECDB8] bg-[#FAF6F0]/50 text-stone-800 focus:outline-hidden focus:border-[#5B172E]"
+                            />
+                          </td>
+                          <td className="px-3 py-2.5">
+                            <select
+                              value={itemDecisions[mat.id] || decisionStatus}
+                              onChange={(e) => {
+                                const val = e.target.value;
+                                setItemDecisions((prev) => ({ ...prev, [mat.id]: val }));
+                                setDecisionStatus(val);
+                              }}
+                              className="w-full px-2.5 py-1.5 text-xs rounded-lg border border-[#DECDB8] bg-white text-stone-800 font-semibold focus:outline-hidden focus:border-[#5B172E] cursor-pointer"
+                            >
+                              <option value="Approved">Approved</option>
+                              <option value="Hold">Hold</option>
+                              <option value="Rejected">Rejected</option>
+                            </select>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
                 </div>
+                {(() => {
+                  const items = selectedIndent.items || [selectedIndent];
+                  const totalOrder = items.reduce((s, m) => s + Number(m.quantity || 0), 0);
+                  const totalRejected = items.reduce((s, m) => {
+                    const st = itemDecisions[m.id] || decisionStatus;
+                    const req = Number(m.quantity || 0);
+                    if (st === 'Rejected') {
+                      const rej = Number(itemQuantities[m.id] ?? req);
+                      return s + Math.min(req, Math.max(0, rej));
+                    }
+                    if (st === 'Approved') {
+                      const appr = Number(itemQuantities[m.id] ?? req);
+                      return s + Math.max(0, req - appr);
+                    }
+                    return s;
+                  }, 0);
+                  const totalApproved = items.reduce((s, m) => {
+                    const st = itemDecisions[m.id] || decisionStatus;
+                    const req = Number(m.quantity || 0);
+                    if (st === 'Rejected') {
+                      const rej = Number(itemQuantities[m.id] ?? req);
+                      return s + Math.max(0, req - Math.min(req, Math.max(0, rej)));
+                    }
+                    if (st === 'Approved') {
+                      return s + Number(itemQuantities[m.id] ?? req);
+                    }
+                    return s;
+                  }, 0);
+                  return (
+                    <div className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2 rounded-xl bg-[#FAF6F0] border border-[#E8DFD3] text-[11px] font-semibold">
+                      <span className="text-stone-600">Order Qty: <strong className="text-[#431021]">{totalOrder}</strong></span>
+                      <span className="text-emerald-700">Approved Qty: <strong>{totalApproved}</strong></span>
+                      <span className="text-rose-600">Rejected Qty: <strong>{totalRejected}</strong></span>
+                    </div>
+                  );
+                })()}
               </div>
 
               {/* Parameter 2: Vendor Type (Regular vs Three Party) */}

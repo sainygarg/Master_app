@@ -897,3 +897,12 @@ export const uploadIndentAttachment = async (file, indentNumber) => {
     });
   }
 };
+
+export async function deletePurchaseIndent(indentNumber) {
+  if (!indentNumber) return;
+  const { error } = await supabase
+    .from('purchase_indents')
+    .delete()
+    .eq('indent_number', indentNumber);
+  if (error) throw error;
+}

@@ -48,6 +48,7 @@ export default function Vendor() {
   const [address, setAddress] = useState('');
   const [gstNo, setGstNo] = useState('');
   const [rate, setRate] = useState('');
+  const [itemRates, setItemRates] = useState({});
   const [deliveryDate, setDeliveryDate] = useState('');
   const [paymentTerm, setPaymentTerm] = useState('');
   const [paymentTermCustom, setPaymentTermCustom] = useState('');
@@ -329,7 +330,7 @@ export default function Vendor() {
         vendorPhone: phone.trim(),
         vendorAddress: address.trim(),
         vendorGst: gstNo.trim(),
-        rate,
+        rate: Object.keys(itemRates).length > 0 ? undefined : rate,
         deliveryDate,
         paymentTerm: paymentTerm === 'Custom' ? (paymentTermCustom || 'Custom') : paymentTerm,
         paymentTermCustom,
@@ -341,11 +342,11 @@ export default function Vendor() {
       const itemList = selectedIndent.items || [selectedIndent];
       await Promise.all(
         itemList
-          .filter((mat) => mat.id && mat.rateValue !== undefined && mat.rateValue !== '')
+          .filter((mat) => mat.id && (itemRates[mat.id] ?? mat.rateValue) !== undefined && (itemRates[mat.id] ?? mat.rateValue) !== '')
           .map((mat) =>
             supabase
               .from('purchase_indents')
-              .update({ rate: Number(mat.rateValue) })
+              .update({ rate: Number(itemRates[mat.id] ?? mat.rateValue) })
               .eq('id', mat.id)
           )
       );
@@ -934,34 +935,60 @@ export default function Vendor() {
                     <label className="block text-stone-600 font-bold">
                       Items ({(selectedIndent.items || [selectedIndent]).length}) &amp; Rate / Unit (₹) <span className="text-red-500">*</span>
                     </label>
-                    <div className="border border-[#DECDB8] rounded-xl overflow-hidden divide-y divide-[#E8DFD3] bg-white">
-                      {(selectedIndent.items || [selectedIndent]).map((mat, idx) => (
-                        <div key={mat.id || idx} className="p-2.5 flex items-center justify-between gap-3 text-xs">
-                          <div className="min-w-0 flex-1">
-                            <div className="font-semibold text-[#431021] truncate">
-                              {idx + 1}. {mat.materialName}
-                            </div>
-                            <div className="text-[11px] text-stone-500">
-                              Qty: {Number(mat.approvedQuantity ?? mat.quantity ?? 0).toLocaleString()} {mat.uom}
-                              {mat.specification ? ` • ${mat.specification}` : ''}
-                            </div>
-                          </div>
-                          <input
-                            type="number"
-                            step="any"
-                            min="0"
-                            required={idx === 0}
-                            value={mat.rateValue ?? ''}
-                            onChange={(e) => {
-                              const val = e.target.value;
-                              mat.rateValue = val;
-                              setRate(val);
-                            }}
-                            placeholder="Rate (₹)"
-                            className="w-28 px-2.5 py-1.5 rounded-lg border border-[#DECDB8] bg-[#FAF6F0]/50 focus:bg-white focus:outline-hidden text-xs font-bold text-[#5B172E] shrink-0"
-                          />
-                        </div>
-                      ))}
+                    <div className="border border-[#DECDB8] rounded-xl overflow-hidden bg-white">
+                      <table className="w-full text-xs">
+                        <thead className="bg-[#FAF6F0] border-b border-[#E8DFD3] text-[10px] uppercase text-stone-500 font-bold">
+                          <tr>
+                            <th className="px-3 py-2 text-left w-8">#</th>
+                            <th className="px-3 py-2 text-left">Material</th>
+                            <th className="px-3 py-2 text-left">Qty</th>
+                            <th className="px-3 py-2 text-left w-32">Rate / Unit (₹)</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-[#E8DFD3]">
+                          {(() => {
+                            const allItems = (selectedIndent.items || [selectedIndent]).filter(
+                              (m) => m.status !== 'Hold'
+                            );
+                            if (activeTab === 'history') {
+                              const rated = allItems.filter((m) => m.rate && Number(m.rate) > 0);
+                              return rated.length > 0 ? rated : allItems;
+                            }
+                            const unrated = allItems.filter((m) => !m.rate || Number(m.rate) === 0);
+                            return unrated.length > 0 ? unrated : allItems;
+                          })().map((mat, idx) => (
+                            <tr key={mat.id || idx} className="hover:bg-[#FAF6F0]/40">
+                              <td className="px-3 py-2 font-semibold text-stone-500">{idx + 1}</td>
+                              <td className="px-3 py-2">
+                                <div className="font-semibold text-[#431021]">{mat.materialName}</div>
+                                {mat.specification && (
+                                  <div className="text-[11px] text-stone-500">{mat.specification}</div>
+                                )}
+                              </td>
+                              <td className="px-3 py-2 font-semibold text-[#5B172E] whitespace-nowrap">
+                                {Number(mat.approvedQuantity ?? mat.quantity ?? 0).toLocaleString()} {mat.uom}
+                              </td>
+                              <td className="px-3 py-2">
+                                <input
+                                  type="number"
+                                  step="any"
+                                  min="0"
+                                  required={idx === 0}
+                                  value={itemRates[mat.id] ?? mat.rateValue ?? mat.rate ?? ''}
+                                  onChange={(e) => {
+                                    const val = e.target.value;
+                                    setItemRates((prev) => ({ ...prev, [mat.id]: val }));
+                                    mat.rateValue = val;
+                                    if (idx === 0) setRate(val);
+                                  }}
+                                  placeholder="Rate (₹)"
+                                  className="w-28 px-2.5 py-1.5 rounded-lg border border-[#DECDB8] bg-[#FAF6F0]/50 focus:bg-white focus:outline-hidden text-xs font-bold text-[#5B172E]"
+                                />
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
                     </div>
                   </div>
 

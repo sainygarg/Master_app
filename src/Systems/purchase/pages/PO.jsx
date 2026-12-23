@@ -719,7 +719,70 @@ export default function PO() {
             </div>
           </div>
 
-          <div className="p-6 sm:p-8 space-y-6">
+          <style>{`
+            @page {
+              size: A4 portrait;
+              margin: 8mm;
+            }
+            @media print {
+              html, body, #root, #root * {
+                overflow: visible !important;
+                height: auto !important;
+              }
+              body * {
+                visibility: hidden !important;
+              }
+              #po-print-area, #po-print-area * {
+                visibility: visible !important;
+              }
+              #po-print-area {
+                position: absolute !important;
+                left: 0 !important;
+                top: 0 !important;
+                width: 98% !important;
+                padding: 8px !important;
+                margin: 0 !important;
+                background: #ffffff !important;
+                zoom: 0.80;
+              }
+              #po-print-area select {
+                display: none !important;
+              }
+              #po-print-area table {
+                width: 100% !important;
+                min-width: 0 !important;
+                table-layout: auto !important;
+              }
+              #po-print-area th,
+              #po-print-area td {
+                padding: 5px 6px !important;
+              }
+              #po-print-area .md\\:grid-cols-2 {
+                grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+              }
+              #po-print-area .md\\:grid-cols-12 {
+                grid-template-columns: repeat(12, minmax(0, 1fr)) !important;
+              }
+              #po-print-area .md\\:col-span-7 {
+                grid-column: span 7 / span 7 !important;
+              }
+              #po-print-area .md\\:col-span-5 {
+                grid-column: span 5 / span 5 !important;
+              }
+              #po-print-area input,
+              #po-print-area select,
+              #po-print-area textarea {
+                border: none !important;
+                background: transparent !important;
+                box-shadow: none !important;
+                appearance: none !important;
+                -webkit-appearance: none !important;
+                padding-left: 0 !important;
+                padding-right: 0 !important;
+              }
+            }
+          `}</style>
+          <div id="po-print-area" className="p-6 sm:p-8 space-y-6">
             
             {/* Atelier Brand Center Title */}
             <div className="text-center pb-3 border-b border-stone-200">

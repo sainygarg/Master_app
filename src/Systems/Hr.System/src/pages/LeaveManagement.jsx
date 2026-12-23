@@ -21,6 +21,76 @@ const LeaveManagement = () => {
   const [showModal, setShowModal] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [employees, setEmployees] = useState([]);
+  const [leaveTasks, setLeaveTasks] = useState([]);
+  const [tasksLoaded, setTasksLoaded] = useState(false);
+  const [loadingTasks, setLoadingTasks] = useState(false);
+  const [selectedTaskKeys, setSelectedTaskKeys] = useState([]);
+  const [shiftToPerson, setShiftToPerson] = useState('');
+  const [shiftingTasks, setShiftingTasks] = useState(false);
+
+  const handleShowTasks = async () => {
+    if (!formData.employeeName || !formData.fromDate || !formData.toDate) return;
+    setLoadingTasks(true);
+    setTasksLoaded(true);
+    setSelectedTaskKeys([]);
+    try {
+      const startIso = `${formData.fromDate}T00:00:00`;
+      const endIso = `${formData.toDate}T23:59:59`;
+      const [{ data: chk }, { data: del }] = await Promise.all([
+        supabase
+          .from('checklist')
+          .select('task_id, task_description, task_start_date, department, given_by')
+          .ilike('name', formData.employeeName)
+          .gte('task_start_date', startIso)
+          .lte('task_start_date', endIso),
+        supabase
+          .from('delegation')
+          .select('task_id, task_description, task_start_date, department, given_by')
+          .ilike('name', formData.employeeName)
+          .gte('task_start_date', startIso)
+          .lte('task_start_date', endIso),
+      ]);
+
+      const combined = [
+        ...(chk || []).map((t) => ({ ...t, source: 'checklist', key: `chk_${t.task_id}` })),
+        ...(del || []).map((t) => ({ ...t, source: 'delegation', key: `del_${t.task_id}` })),
+      ];
+      setLeaveTasks(combined);
+    } catch (err) {
+      console.error('Error fetching leave tasks:', err);
+      toast.error('Failed to load tasks');
+    } finally {
+      setLoadingTasks(false);
+    }
+  };
+
+  const handleConfirmShift = async () => {
+    if (!shiftToPerson || selectedTaskKeys.length === 0) return;
+    setShiftingTasks(true);
+    try {
+      const selected = leaveTasks.filter((t) => selectedTaskKeys.includes(t.key));
+      const chkIds = selected.filter((t) => t.source === 'checklist').map((t) => t.task_id);
+      const delIds = selected.filter((t) => t.source === 'delegation').map((t) => t.task_id);
+
+      await Promise.all([
+        chkIds.length > 0
+          ? supabase.from('checklist').update({ name: shiftToPerson }).in('task_id', chkIds)
+          : Promise.resolve(),
+        delIds.length > 0
+          ? supabase.from('delegation').update({ name: shiftToPerson }).in('task_id', delIds)
+          : Promise.resolve(),
+      ]);
+
+      toast.success(`Shifted ${selected.length} task(s) to ${shiftToPerson}`);
+      setSelectedTaskKeys([]);
+      await handleShowTasks();
+    } catch (err) {
+      console.error('Error shifting tasks:', err);
+      toast.error('Failed to shift tasks');
+    } finally {
+      setShiftingTasks(false);
+    }
+  };
   const [formData, setFormData] = useState({
     employeeId: '',
     employeeName: '',
@@ -935,7 +1005,7 @@ const _legacyHandleLeaveAction = async (action) => {
       {/* Modal for new leave request */}
 {showModal && (
   <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-    <div className="bg-white rounded-lg shadow-lg w-full max-w-md max-h-[90vh] overflow-y-auto scrollbar-hide">
+    <div className="bg-white rounded-lg shadow-lg w-full max-w-5xl max-h-[90vh] overflow-y-auto scrollbar-hide">
       <div className="flex justify-between items-center p-6 border-b sticky top-0 bg-white z-10">
         <h3 className="text-lg font-medium">New Leave Request</h3>
         <button onClick={() => setShowModal(false)} className="text-gray-500 hover:text-gray-700">
@@ -1057,6 +1127,101 @@ const _legacyHandleLeaveAction = async (action) => {
             placeholder="Please provide reason for leave..."
             required
           />
+        </div>
+
+        <div className="pt-2 space-y-3">
+          <div className="flex items-center justify-end gap-2">
+            <button
+              type="button"
+              onClick={handleShowTasks}
+              disabled={!formData.employeeName || !formData.fromDate || !formData.toDate || loadingTasks}
+              className={`px-4 py-2 rounded-lg text-xs font-bold text-white transition-colors ${
+                formData.employeeName && formData.fromDate && formData.toDate
+                  ? 'bg-[#5B172E] hover:bg-[#431021] cursor-pointer'
+                  : 'bg-stone-300 cursor-not-allowed'
+              }`}
+            >
+              {loadingTasks ? 'Loading Tasks...' : 'Show Tasks'}
+            </button>
+          </div>
+
+          {tasksLoaded && (
+            <div className="border border-[#E8DFD3] rounded-xl overflow-hidden bg-[#FAF6F0]/40">
+              <div className="px-3 py-2.5 bg-[#FAF6F0] border-b border-[#E8DFD3] flex flex-wrap items-center justify-between gap-2">
+                <label className="inline-flex items-center gap-2 text-xs font-bold text-[#431021] cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={leaveTasks.length > 0 && selectedTaskKeys.length === leaveTasks.length}
+                    onChange={(e) =>
+                      setSelectedTaskKeys(e.target.checked ? leaveTasks.map((t) => t.key) : [])
+                    }
+                  />
+                  <span>Tasks During Leave Period ({leaveTasks.length})</span>
+                </label>
+                <div className="flex items-center gap-2">
+                  <select
+                    value={shiftToPerson}
+                    onChange={(e) => setShiftToPerson(e.target.value)}
+                    className="px-2.5 py-1.5 text-xs border border-[#DECDB8] rounded-lg bg-white text-stone-700"
+                  >
+                    <option value="">Shift to person...</option>
+                    {employees
+                      .filter((emp) => emp.name !== formData.employeeName)
+                      .map((emp) => (
+                        <option key={emp.id} value={emp.name}>
+                          {emp.name}
+                        </option>
+                      ))}
+                  </select>
+                  <button
+                    type="button"
+                    onClick={handleConfirmShift}
+                    disabled={!shiftToPerson || selectedTaskKeys.length === 0 || shiftingTasks}
+                    className={`px-3 py-1.5 rounded-lg text-xs font-bold text-white ${
+                      shiftToPerson && selectedTaskKeys.length > 0
+                        ? 'bg-emerald-600 hover:bg-emerald-700 cursor-pointer'
+                        : 'bg-emerald-300 cursor-not-allowed'
+                    }`}
+                  >
+                    {shiftingTasks ? 'Shifting...' : `Confirm Shift (${selectedTaskKeys.length})`}
+                  </button>
+                </div>
+              </div>
+              {leaveTasks.length === 0 ? (
+                <div className="p-4 text-center text-xs text-stone-500">
+                  No tasks found for {formData.employeeName} in this date range.
+                </div>
+              ) : (
+                <div className="max-h-48 overflow-y-auto divide-y divide-[#E8DFD3] bg-white">
+                  {leaveTasks.map((t) => {
+                    const checked = selectedTaskKeys.includes(t.key);
+                    return (
+                      <label
+                        key={t.key}
+                        className="px-3 py-2 flex items-center gap-2.5 text-xs hover:bg-[#FAF6F0] cursor-pointer"
+                      >
+                        <input
+                          type="checkbox"
+                          checked={checked}
+                          onChange={() =>
+                            setSelectedTaskKeys((prev) =>
+                              checked ? prev.filter((k) => k !== t.key) : [...prev, t.key]
+                            )
+                          }
+                        />
+                        <span className="flex-1 truncate font-medium text-stone-800">
+                          {t.task_description}
+                        </span>
+                        <span className="text-[10px] uppercase px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 font-bold">
+                          {t.source === 'checklist' ? 'CHECK' : 'DELEG'}
+                        </span>
+                      </label>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          )}
         </div>
 
         <div className="flex justify-end space-x-2 pt-4">

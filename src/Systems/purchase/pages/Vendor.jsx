@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import supabase from '../../../core/config/supabaseClient';
 import {
   UserCheck,
   CheckCircle2,
@@ -337,6 +338,18 @@ export default function Vendor() {
         nextStage: 'po'
       });
 
+      const itemList = selectedIndent.items || [selectedIndent];
+      await Promise.all(
+        itemList
+          .filter((mat) => mat.id && mat.rateValue !== undefined && mat.rateValue !== '')
+          .map((mat) =>
+            supabase
+              .from('purchase_indents')
+              .update({ rate: Number(mat.rateValue) })
+              .eq('id', mat.id)
+          )
+      );
+
       showToast(`Vendor assigned successfully for ${selectedIndent.indentNumber}!`, 'success');
       closeModal();
       loadData();
@@ -599,7 +612,7 @@ export default function Vendor() {
         <div className="fixed inset-0 z-50 flex items-start justify-center p-3 sm:p-4 pt-4 sm:pt-8 pb-6 overflow-y-auto">
           <div className="fixed inset-0 bg-black/40 backdrop-blur-2xs transition-opacity" onClick={closeModal} />
           <div className={`relative w-full ${
-            (selectedIndent.vendorType || '').toLowerCase().includes('party') ? 'max-w-6xl' : 'max-w-lg'
+            (selectedIndent.vendorType || '').toLowerCase().includes('party') ? 'max-w-6xl' : 'max-w-2xl'
           } bg-white rounded-2xl shadow-2xl border border-[#DECDB8] overflow-hidden z-10 my-0 animate-in fade-in zoom-in-95 duration-150`}>
             
             {/* Modal Header */}
@@ -916,21 +929,40 @@ export default function Vendor() {
                     />
                   </div>
 
-                  {/* Rate / Unit (₹) */}
-                  <div>
-                    <label className="block text-stone-600 font-bold mb-1">
-                      Rate / Unit (₹) <span className="text-red-500">*</span>
+                  {/* Items Row-wise with Rate / Unit (₹) */}
+                  <div className="space-y-1.5">
+                    <label className="block text-stone-600 font-bold">
+                      Items ({(selectedIndent.items || [selectedIndent]).length}) &amp; Rate / Unit (₹) <span className="text-red-500">*</span>
                     </label>
-                    <input
-                      type="number"
-                      step="any"
-                      min="0"
-                      required
-                      value={rate}
-                      onChange={(e) => setRate(e.target.value)}
-                      placeholder="e.g. 450"
-                      className="w-full px-3 py-2 rounded-xl border border-[#DECDB8] bg-white focus:outline-hidden text-xs font-bold text-[#5B172E]"
-                    />
+                    <div className="border border-[#DECDB8] rounded-xl overflow-hidden divide-y divide-[#E8DFD3] bg-white">
+                      {(selectedIndent.items || [selectedIndent]).map((mat, idx) => (
+                        <div key={mat.id || idx} className="p-2.5 flex items-center justify-between gap-3 text-xs">
+                          <div className="min-w-0 flex-1">
+                            <div className="font-semibold text-[#431021] truncate">
+                              {idx + 1}. {mat.materialName}
+                            </div>
+                            <div className="text-[11px] text-stone-500">
+                              Qty: {Number(mat.approvedQuantity ?? mat.quantity ?? 0).toLocaleString()} {mat.uom}
+                              {mat.specification ? ` • ${mat.specification}` : ''}
+                            </div>
+                          </div>
+                          <input
+                            type="number"
+                            step="any"
+                            min="0"
+                            required={idx === 0}
+                            value={mat.rateValue ?? ''}
+                            onChange={(e) => {
+                              const val = e.target.value;
+                              mat.rateValue = val;
+                              setRate(val);
+                            }}
+                            placeholder="Rate (₹)"
+                            className="w-28 px-2.5 py-1.5 rounded-lg border border-[#DECDB8] bg-[#FAF6F0]/50 focus:bg-white focus:outline-hidden text-xs font-bold text-[#5B172E] shrink-0"
+                          />
+                        </div>
+                      ))}
+                    </div>
                   </div>
 
                   {/* Payment Term */}

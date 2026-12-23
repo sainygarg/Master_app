@@ -695,7 +695,8 @@ export default function ProfilePage() {
         )}
       </div>
 
-      {/* 5. Leave form (reassign tasks to a substitute during a leave period) */}
+      {/* 5. Leave form (hidden from frontend as requested) */}
+      {false && (
       <div className={card}>
         <div className="flex items-center gap-2.5 border-b border-[#F0E6D8] pb-3 mb-4">
           <div className="w-9 h-9 rounded-xl bg-[#FAF5EE] text-[#5B172E] border border-[#DECDB8] flex items-center justify-center shrink-0 shadow-2xs">
@@ -708,6 +709,7 @@ export default function ProfilePage() {
         </div>
         <ChecklistSetting embedMode leaveOnly initialTab="leave" />
       </div>
+      )}
     </div>
   );
 }

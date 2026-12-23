@@ -191,6 +191,8 @@ export async function generateAndUploadPoPdf({
   doc.text(doc.splitTextToSize(notes || 'Please supply strictly as per specifications.', leftW - 6), 17, y + 7.5);
 
   const rx = 18 + leftW;
+  doc.setFillColor(250, 246, 240);
+  doc.setDrawColor(232, 223, 211);
   doc.roundedRect(rx, y, rightW, 26, 2.5, 2.5, 'FD');
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(8.5);

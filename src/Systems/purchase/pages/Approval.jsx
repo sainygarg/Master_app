@@ -46,6 +46,7 @@ export default function Approval() {
   const [vendorType, setVendorType] = useState('Regular'); // 'Regular' | 'Three Party'
   const [approvedQuantity, setApprovedQuantity] = useState('');
   const [itemQuantities, setItemQuantities] = useState({});
+  const [itemDecisions, setItemDecisions] = useState({});
   const [remarks, setRemarks] = useState('');
 
   const loadData = async () => {
@@ -111,10 +112,13 @@ export default function Approval() {
     setVendorType(indent.vendorType || 'Regular');
     setApprovedQuantity(indent.quantity);
     const qMap = {};
+    const dMap = {};
     (indent.items || [indent]).forEach((it) => {
       qMap[it.id] = it.approvedQuantity ?? it.quantity ?? '';
+      dMap[it.id] = it.status === 'Hold' ? 'Hold' : it.status === 'Rejected' ? 'Rejected' : 'Approved';
     });
     setItemQuantities(qMap);
+    setItemDecisions(dMap);
     setRemarks(indent.approvalRemarks || '');
     setIsModalOpen(true);
   };
@@ -525,7 +529,7 @@ export default function Approval() {
             onClick={closeModal}
           />
 
-          <div className="relative z-10 bg-white rounded-2xl max-w-xl w-full border border-[#E8DFD3] shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
+          <div className="relative z-10 bg-white rounded-2xl max-w-3xl w-full border border-[#E8DFD3] shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
             {/* Modal Header */}
             <div className="px-6 py-4 bg-[#FAF6F0] border-b border-[#E8DFD3] flex items-center justify-between shrink-0">
               <div>
@@ -593,42 +597,54 @@ export default function Approval() {
                 )}
               </div>
 
-              {/* Parameter 1: Decision Status & Approved Qty */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-xs font-bold text-stone-700 mb-1.5 uppercase tracking-wide">
-                    1. Decision Status <span className="text-red-500">*</span>
-                  </label>
-                  <div className="relative">
-                    <select
-                      value={decisionStatus}
-                      onChange={(e) => setDecisionStatus(e.target.value)}
-                      className="w-full px-3.5 py-2.5 text-xs rounded-xl border border-[#DECDB8] bg-white text-stone-800 focus:outline-hidden focus:border-[#9B783E] focus:ring-1 focus:ring-[#9B783E] shadow-2xs font-semibold cursor-pointer"
-                    >
-                      <option value="Approved">Approved</option>
-                      <option value="Hold">Hold</option>
-                      <option value="Rejected">Rejected</option>
-                    </select>
-                  </div>
+              {/* Materials Row-wise List with per-row Approved Qty & Decision Status */}
+              <div className="space-y-2">
+                <div className="text-xs font-bold text-stone-700 uppercase tracking-wide">
+                  Materials ({(selectedIndent.items || [selectedIndent]).length})
                 </div>
-
-                <div>
-                  <label className="block text-xs font-bold text-stone-700 mb-1.5 uppercase tracking-wide">
-                    Approved Qty {decisionStatus === 'Approved' && <span className="text-red-500">*</span>}
-                  </label>
-                  <input
-                    type="number"
-                    step="any"
-                    min="0"
-                    required={decisionStatus === 'Approved'}
-                    value={approvedQuantity}
-                    onChange={(e) => setApprovedQuantity(e.target.value)}
-                    placeholder={`e.g. ${selectedIndent.quantity}`}
-                    className="w-full px-3.5 py-2.5 text-xs rounded-xl border border-[#DECDB8] bg-white text-stone-900 font-semibold focus:outline-hidden focus:border-[#9B783E] focus:ring-1 focus:ring-[#9B783E] shadow-2xs"
-                  />
-                  <p className="text-[10px] text-stone-400 mt-1">
-                    Requested Qty: {selectedIndent.quantity}
-                  </p>
+                <div className="border border-[#E8DFD3] rounded-xl overflow-hidden divide-y divide-[#E8DFD3]">
+                  {(selectedIndent.items || [selectedIndent]).map((mat, idx) => (
+                    <div
+                      key={mat.id || idx}
+                      className="p-3 bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs"
+                    >
+                      <div className="min-w-0 flex-1">
+                        <div className="font-semibold text-[#431021] truncate">
+                          {idx + 1}. {mat.materialName}
+                        </div>
+                        <div className="text-[11px] text-stone-500">
+                          Requested: <span className="font-semibold text-[#5B172E]">{Number(mat.quantity).toLocaleString()} {mat.uom}</span>
+                          {mat.specification ? ` • ${mat.specification}` : ''}
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-2 shrink-0">
+                        <input
+                          type="number"
+                          min="0"
+                          step="any"
+                          value={itemQuantities[mat.id] ?? mat.quantity ?? ''}
+                          onChange={(e) =>
+                            setItemQuantities((prev) => ({ ...prev, [mat.id]: e.target.value }))
+                          }
+                          placeholder="Qty"
+                          className="w-20 px-2.5 py-1.5 text-xs rounded-lg border border-[#DECDB8] bg-[#FAF6F0]/50 text-stone-800 focus:outline-hidden focus:border-[#5B172E]"
+                        />
+                        <select
+                          value={itemDecisions[mat.id] || decisionStatus}
+                          onChange={(e) => {
+                            const val = e.target.value;
+                            setItemDecisions((prev) => ({ ...prev, [mat.id]: val }));
+                            setDecisionStatus(val);
+                          }}
+                          className="px-2.5 py-1.5 text-xs rounded-lg border border-[#DECDB8] bg-white text-stone-800 font-semibold focus:outline-hidden focus:border-[#5B172E] cursor-pointer"
+                        >
+                          <option value="Approved">Approved</option>
+                          <option value="Hold">Hold</option>
+                          <option value="Rejected">Rejected</option>
+                        </select>
+                      </div>
+                    </div>
+                  ))}
                 </div>
               </div>
 

@@ -513,9 +513,9 @@ useEffect(() => {
   }
 
   return (
-    <div className="space-y-6 page-content p-6">
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold text-gray-800">My Profile</h1>
+    <div className="space-y-3 page-content">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-xl sm:text-2xl font-bold text-gray-800">My Profile</h1>
         <div className="flex space-x-2">
           {!isEditing ? (
             <button
@@ -600,7 +600,7 @@ useEffect(() => {
           </h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {/* First Column */}
-            <div className="space-y-6">
+            <div className="space-y-3.5">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
                   <User size={16} className="inline mr-2" />
@@ -644,7 +644,7 @@ useEffect(() => {
             </div>
 
             {/* Second Column */}
-            <div className="space-y-6">
+            <div className="space-y-3.5">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
                   Father's Name

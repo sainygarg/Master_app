@@ -8,7 +8,7 @@ export const PrintableJobSheet = ({ order, currentUser }) => {
   const currentStage = STAGES.find(s => s.id === order.currentStageId) || STAGES[0];
 
   return (
-    <div className="bg-white p-8 max-w-4xl mx-auto text-stone-900 border border-stone-300 print:border-none print:p-0">
+    <div className="printable-paper bg-white p-4 sm:p-8 max-w-4xl mx-auto text-stone-900 border border-stone-300 print:border-none print:p-0">
       
       {/* Brand Header */}
       <div className="text-center border-b-2 border-[#5B172E] pb-4 mb-6">
@@ -24,7 +24,7 @@ export const PrintableJobSheet = ({ order, currentUser }) => {
       </div>
 
       {/* Order Meta Bar */}
-      <div className="grid grid-cols-4 gap-4 p-4 rounded-xl bg-[#FAF7F2] border border-[#E8DFD3] text-xs mb-6">
+      <div className="grid grid-cols-1 xs:grid-cols-2 md:grid-cols-4 print:grid-cols-4 gap-3 sm:gap-4 p-3 sm:p-4 rounded-xl bg-[#FAF7F2] border border-[#E8DFD3] text-xs mb-6">
         <div>
           <span className="text-stone-500 block text-[10px] uppercase font-bold">Order Number</span>
           <span className="font-bold text-base text-[#5B172E]">{order.id}</span>
@@ -45,7 +45,7 @@ export const PrintableJobSheet = ({ order, currentUser }) => {
       </div>
 
       {/* Design Details & Photos */}
-      <div className="grid grid-cols-3 gap-6 mb-6">
+      <div className="grid grid-cols-1 md:grid-cols-3 print:grid-cols-3 gap-6 mb-6">
         
         {/* Photos Column */}
         <div className="col-span-1 space-y-3">
@@ -91,7 +91,7 @@ export const PrintableJobSheet = ({ order, currentUser }) => {
             {order.measurements?.hasUpper && (
               <div className="mb-3">
                 <span className="text-[11px] font-bold text-[#9B783E] block mb-1">Upper Body</span>
-                <div className="grid grid-cols-4 gap-1 text-[11px] border border-stone-200 p-2 rounded bg-[#FAF8F5]">
+                <div className="grid grid-cols-2 sm:grid-cols-4 print:grid-cols-4 gap-1 text-[11px] border border-stone-200 p-2 rounded bg-[#FAF8F5]">
                   {UPPER_BODY_MEASUREMENTS.map(m => {
                     const val = order.measurements?.upper?.[m.id];
                     const typeVal = order.measurements?.upper?.[`${m.id}Type`];
@@ -110,7 +110,7 @@ export const PrintableJobSheet = ({ order, currentUser }) => {
             {order.measurements?.hasLower && (
               <div>
                 <span className="text-[11px] font-bold text-[#9B783E] block mb-1">Lower Body</span>
-                <div className="grid grid-cols-4 gap-1 text-[11px] border border-stone-200 p-2 rounded bg-[#FAF8F5]">
+                <div className="grid grid-cols-2 sm:grid-cols-4 print:grid-cols-4 gap-1 text-[11px] border border-stone-200 p-2 rounded bg-[#FAF8F5]">
                   {LOWER_BODY_MEASUREMENTS.map(m => (
                     <div key={m.id} className="flex justify-between border-b border-stone-100 py-0.5">
                       <span className="text-stone-600">{m.label}:</span>
@@ -129,7 +129,7 @@ export const PrintableJobSheet = ({ order, currentUser }) => {
         <h3 className="font-serif font-bold text-xs uppercase tracking-wider text-stone-600 mb-2">
           Production Sign-offs
         </h3>
-        <div className="grid grid-cols-4 gap-3 text-center text-xs">
+        <div className="grid grid-cols-2 sm:grid-cols-4 print:grid-cols-4 gap-3 text-center text-xs">
           <div className="border border-stone-300 p-3 rounded">
             <span className="text-stone-400 block text-[10px]">Material & Dye</span>
             <div className="h-8 flex items-end justify-center font-bold text-stone-700">Checked</div>

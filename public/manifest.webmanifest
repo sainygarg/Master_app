@@ -1,0 +1,18 @@
+{
+  "name": "Sainy Garg Couture | Atelier ERP",
+  "short_name": "Sainy Couture",
+  "description": "Order to Delivery, Checklist, PC Control, Purchase, WhatsApp & HR Suite",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "theme_color": "#5B172E",
+  "background_color": "#FAF6F0",
+  "icons": [
+    {
+      "src": "/Logo.jpeg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any maskable"
+    }
+  ]
+}

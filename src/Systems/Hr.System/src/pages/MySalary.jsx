@@ -149,9 +149,9 @@ const totalOvertime = filteredSalary.reduce((sum, record) => {
   };
 
   return (
-    <div className="space-y-6 page-content p-6">
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold text-gray-800">My Salary</h1>
+    <div className="space-y-3 page-content">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-xl sm:text-2xl font-bold text-gray-800">My Salary</h1>
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-1">Year</label>
           <select
@@ -239,7 +239,7 @@ const totalOvertime = filteredSalary.reduce((sum, record) => {
               <tbody className="bg-white divide-y divide-gray-200">
                 {tableLoading ? (
                   <tr>
-                    <td colSpan="7" className="px-6 py-12 text-center">
+                    <td colSpan="7" className="px-6 py-6 text-center">
                       <div className="flex justify-center flex-col items-center">
                         <div className="w-6 h-6 border-4 border-indigo-500 border-dashed rounded-full animate-spin mb-2"></div>
                         <span className="text-gray-600 text-sm">Loading pending calls...</span>
@@ -248,7 +248,7 @@ const totalOvertime = filteredSalary.reduce((sum, record) => {
                   </tr>
                 ) : error ? (
                   <tr>
-                    <td colSpan="7" className="px-6 py-12 text-center">
+                    <td colSpan="7" className="px-6 py-6 text-center">
                       <p className="text-red-500">Error: {error}</p>
                       <button 
                         onClick={fetchLeavingData}
@@ -313,7 +313,7 @@ const totalOvertime = filteredSalary.reduce((sum, record) => {
               </tbody>
             </table>
             {!tableLoading &&filteredSalary.length === 0 && (
-              <div className="px-6 py-12 text-center">
+              <div className="px-6 py-6 text-center">
                 <p className="text-gray-500">No salary records found for the selected year.</p>
               </div>
             )}

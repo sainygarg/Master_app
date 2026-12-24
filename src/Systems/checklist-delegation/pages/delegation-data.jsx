@@ -1,4 +1,4 @@
-﻿import { Trash2 } from 'lucide-react';
+import { Trash2 } from 'lucide-react';
 import { useState, useEffect, useCallback, useMemo } from 'react'
 import { Edit } from 'lucide-react';
 import { useDispatch, useSelector } from 'react-redux'
@@ -569,7 +569,7 @@ function DelegationPage({
                           </span>
                         </div>
 
-                        <div className="mb-4 flex flex-col min-w-[200px] max-w-full">
+                        <div className="mb-4 flex flex-col min-w-0 w-full">
                           <RenderDescription
                             text={task.task_description}
                             audioUrl={task.audio_url}
@@ -613,7 +613,7 @@ function DelegationPage({
                   </div>
                 ))
               ) : (
-                <div className="p-10 text-center text-gray-400 font-bold text-sm">No delegation tasks archived</div>
+                <div className="py-6 px-4 text-center text-gray-400 font-bold text-sm">No delegation tasks archived</div>
               )}
             </div>
           </div>

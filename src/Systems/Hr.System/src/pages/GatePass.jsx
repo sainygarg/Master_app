@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Search, X, Check, Clock, Calendar, Plus, Image } from 'lucide-react';
+import { Search, X, Check, Clock, Calendar, Plus, Image, Loader2 } from 'lucide-react';
 import toast from 'react-hot-toast';
 
 const GatePass = () => {
@@ -475,15 +475,7 @@ const handleSubmit = async (e) => {
                   >
                     {loading && selectedRow?.serialNo === item.serialNo && actionInProgress === 'accept' ? (
                       <div className="flex items-center">
-                        <svg 
-                          className="animate-spin h-4 w-4 text-white mr-2" 
-                          xmlns="http://www.w3.org/2000/svg" 
-                          fill="none" 
-                          viewBox="0 0 24 24"
-                        >
-                          <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                          <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                        </svg>
+                        <Loader2 className="animate-spin h-4 w-4 text-white mr-2" />
                         <span>Approving...</span>
                       </div>
                     ) : 'Approve'}
@@ -497,15 +489,7 @@ const handleSubmit = async (e) => {
                   >
                     {loading && selectedRow?.serialNo === item.serialNo && actionInProgress === 'rejected' ? (
                       <div className="flex items-center">
-                        <svg 
-                          className="animate-spin h-4 w-4 text-white mr-2" 
-                          xmlns="http://www.w3.org/2000/svg" 
-                          fill="none" 
-                          viewBox="0 0 24 24"
-                        >
-                          <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                          <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                        </svg>
+                        <Loader2 className="animate-spin h-4 w-4 text-white mr-2" />
                         <span>Rejecting...</span>
                       </div>
                     ) : 'Reject'}
@@ -516,7 +500,7 @@ const handleSubmit = async (e) => {
           ))
         ) : (
           <tr>
-            <td colSpan="12" className="px-6 py-12 text-center">
+            <td colSpan="12" className="px-6 py-6 text-center">
               <p className="text-gray-500">No pending gate pass requests found.</p>
             </td>
           </tr>
@@ -571,7 +555,7 @@ const handleSubmit = async (e) => {
           ))
         ) : (
           <tr>
-            <td colSpan="10" className="px-6 py-12 text-center">
+            <td colSpan="10" className="px-6 py-6 text-center">
               <p className="text-gray-500">No approved gate pass requests found.</p>
             </td>
           </tr>
@@ -625,7 +609,7 @@ const handleSubmit = async (e) => {
           ))
         ) : (
           <tr>
-            <td colSpan="10" className="px-6 py-12 text-center">
+            <td colSpan="10" className="px-6 py-6 text-center">
               <p className="text-gray-500">No rejected gate pass requests found.</p>
             </td>
           </tr>
@@ -648,73 +632,74 @@ const handleSubmit = async (e) => {
   };
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold">Gate Pass Management</h1>
-        <button 
-          onClick={() => setShowModal(true)}
-          className="inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700"
-        >
-          <Plus size={16} className="mr-2" />
-          New Request
-        </button>
-      </div>
+    <div className="space-y-3">
+      <div className="bg-white rounded-xl border border-[#E8DFD3] shadow-xs overflow-hidden">
+        <div className="p-3 sm:p-3.5 border-b border-[#E8DFD3] bg-[#FAF8F5] flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
+          <div className="flex flex-wrap items-center justify-between sm:justify-start gap-2.5">
+            <h1 className="font-serif text-lg sm:text-xl font-bold text-[#431021]">Gate Pass Management</h1>
+            <div className="inline-flex bg-white p-1 rounded-xl border border-[#E8DFD3] overflow-x-auto no-scrollbar max-w-full">
+              <button
+                type="button"
+                onClick={() => setActiveTab('pending')}
+                className={`px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition-all cursor-pointer ${
+                  activeTab === 'pending'
+                    ? 'bg-[#5B172E] text-white shadow-xs'
+                    : 'text-stone-600 hover:text-[#431021]'
+                }`}
+              >
+                Pending ({pendingPasses.length})
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveTab('approved')}
+                className={`px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition-all cursor-pointer ${
+                  activeTab === 'approved'
+                    ? 'bg-[#5B172E] text-white shadow-xs'
+                    : 'text-stone-600 hover:text-[#431021]'
+                }`}
+              >
+                Approved ({approvedPasses.length})
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveTab('rejected')}
+                className={`px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition-all cursor-pointer ${
+                  activeTab === 'rejected'
+                    ? 'bg-[#5B172E] text-white shadow-xs'
+                    : 'text-stone-600 hover:text-[#431021]'
+                }`}
+              >
+                Rejected ({rejectedPasses.length})
+              </button>
+            </div>
+          </div>
 
-      <div className="bg-white p-4 rounded-lg shadow flex flex-col md:flex-row md:items-center md:justify-between space-y-4 md:space-y-0 md:space-x-4">
-        <div className="flex flex-1 max-w-md">
-          <div className="relative w-full">
-            <input
-              type="text"
-              placeholder="Search by name or employee ID..."
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white text-gray-500"
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-            />
-            <Search size={20} className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500" />
+          <div className="flex flex-col xs:flex-row items-stretch xs:items-center gap-2 w-full lg:w-auto">
+            <div className="relative flex-1 lg:w-60">
+              <Search size={15} className="absolute left-3 top-1/2 transform -translate-y-1/2 text-stone-400" />
+              <input
+                type="text"
+                placeholder="Search name or ID..."
+                className="w-full pl-9 pr-3 py-1.5 text-xs bg-white border border-[#DECDB8] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#5B172E]/20 text-stone-700"
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+              />
+            </div>
+            <button
+              type="button"
+              onClick={() => setShowModal(true)}
+              className="inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-xl shadow-xs text-xs font-bold text-white bg-[#5B172E] hover:bg-[#431021] shrink-0 cursor-pointer transition-colors"
+            >
+              <Plus size={14} />
+              <span>New Request</span>
+            </button>
           </div>
         </div>
-      </div>
 
-      <div className="bg-white rounded-lg shadow">
-        <div className="border-b border-gray-200">
-          <nav className="flex -mb-px">
-            <button
-              onClick={() => setActiveTab('pending')}
-              className={`py-4 px-6 text-center border-b-2 font-medium text-sm ${
-                activeTab === 'pending' 
-                  ? 'border-indigo-500 text-indigo-600' 
-                  : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
-              }`}
-            >
-              Pending ({pendingPasses.length})
-            </button>
-            <button
-              onClick={() => setActiveTab('approved')}
-              className={`py-4 px-6 text-center border-b-2 font-medium text-sm ${
-                activeTab === 'approved' 
-                  ? 'border-indigo-500 text-indigo-600' 
-                  : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
-              }`}
-            >
-              Approved ({approvedPasses.length})
-            </button>
-            <button
-              onClick={() => setActiveTab('rejected')}
-              className={`py-4 px-6 text-center border-b-2 font-medium text-sm ${
-                activeTab === 'rejected' 
-                  ? 'border-indigo-500 text-indigo-600' 
-                  : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
-              }`}
-            >
-              Rejected ({rejectedPasses.length})
-            </button>
-          </nav>
-        </div>
-
-        <div className="p-6">
+        <div className="p-2.5 sm:p-3.5">
           <div className="overflow-x-auto">
             {tableLoading ? (
-              <div className="px-6 py-12 text-center">
+              <div className="px-6 py-6 text-center">
                 <div className="flex justify-center flex-col items-center">
                   <div className="w-6 h-6 border-4 border-indigo-500 border-dashed rounded-full animate-spin mb-2"></div>
                   <span className="text-gray-600 text-sm">
@@ -723,7 +708,7 @@ const handleSubmit = async (e) => {
                 </div>
               </div>
             ) : error ? (
-              <div className="px-6 py-12 text-center">
+              <div className="px-6 py-6 text-center">
                 <p className="text-red-500">Error: {error}</p>
                 <button 
                   onClick={fetchGatePassData}
@@ -741,15 +726,15 @@ const handleSubmit = async (e) => {
 
       {/* Modal for new gate pass request */}
       {showModal && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-lg shadow-lg w-full max-w-md max-h-[90vh] overflow-y-auto scrollbar-hide">
-            <div className="flex justify-between items-center p-6 border-b sticky top-0 bg-white z-10">
-              <h3 className="text-lg font-medium">New Gate Pass Request</h3>
-              <button onClick={() => setShowModal(false)} className="text-gray-500 hover:text-gray-700">
-                <X size={20} />
+        <div className="fixed inset-0 bg-black/50 backdrop-blur-xs flex items-center justify-center z-[70] p-2.5 sm:p-4">
+          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md max-h-[90dvh] flex flex-col overflow-hidden border border-[#E8DFD3]">
+            <div className="flex justify-between items-center px-4 py-3 border-b border-[#E8DFD3] bg-[#FAF6F0] shrink-0">
+              <h3 className="font-serif text-base sm:text-lg font-bold text-[#431021]">New Gate Pass Request</h3>
+              <button type="button" onClick={() => setShowModal(false)} className="p-1.5 rounded-lg text-stone-500 hover:text-[#5B172E] hover:bg-white cursor-pointer">
+                <X size={18} />
               </button>
             </div>
-            <form onSubmit={handleSubmit} className="p-6 space-y-4">
+            <form onSubmit={handleSubmit} className="p-3.5 sm:p-5 space-y-3.5 overflow-y-auto flex-1">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Name of Employee *</label>
                 <select
@@ -814,7 +799,7 @@ const handleSubmit = async (e) => {
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Departure From Plant *</label>
                   <input

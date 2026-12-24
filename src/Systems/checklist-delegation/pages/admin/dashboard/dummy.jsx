@@ -37,7 +37,7 @@ export default function StatisticsCards({
         <div className="flex flex-col lg:flex-row gap-4 sm:gap-6">
             {/* Left side - Statistics Cards */}
             <div className="lg:w-1/2">
-                <div className="grid grid-cols-3 sm:grid-cols-2 gap-3 sm:gap-4 justify-center">
+                <div className="grid grid-cols-1 xs:grid-cols-2 sm:grid-cols-2 gap-3 sm:gap-4 justify-center">
 
                     {/* Total Tasks - Updated description for date range */}
                     <div className="rounded-lg border border-l-4 border-l-blue-500 shadow-md hover:shadow-lg transition-all bg-white">
@@ -174,7 +174,7 @@ export default function StatisticsCards({
                     </div>
                     <div className="p-4 sm:p-6">
                         {/* Single layout for all screen sizes - Circle left, Legend right */}
-                        <div className="flex flex-row items-center justify-between">
+                        <div className="flex flex-col xs:flex-row items-start xs:items-center justify-between gap-3">
                             {/* Circular Progress - Left */}
                             <div className="relative w-32 h-32 xs:w-36 xs:h-36 sm:w-40 sm:h-40 md:w-44 md:h-44 lg:w-48 lg:h-48 xl:w-52 xl:h-52">
                                 <svg className="w-full h-full transform -rotate-90" viewBox="0 0 100 100">

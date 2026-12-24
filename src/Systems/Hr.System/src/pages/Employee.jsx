@@ -252,9 +252,9 @@ const Employee = () => {
   });
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold ">Employee</h1>
+    <div className="space-y-4 sm:space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-xl sm:text-2xl font-bold">Employee</h1>
       </div>
 
       {/* Filter and Search - This section won't scroll */}
@@ -278,10 +278,10 @@ const Employee = () => {
 
       {/* Tabs - This section won't scroll */}
       <div className="bg-white rounded-lg shadow overflow-hidden">
-        <div className="border-b border-gray-300 ">
-          <nav className="flex -mb-px">
+        <div className="border-b border-gray-300">
+          <nav className="flex overflow-x-auto no-scrollbar -mb-px">
             <button
-              className={`py-4 px-6 font-medium text-sm border-b-2 ${
+              className={`py-3 sm:py-4 px-4 sm:px-6 font-medium text-xs sm:text-sm border-b-2 whitespace-nowrap shrink-0 ${
                 activeTab === "joining"
                   ? "border-indigo-500 text-indigo-600"
                   : "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300"
@@ -292,7 +292,7 @@ const Employee = () => {
               Joining ({filteredJoiningData.length})
             </button>
             <button
-              className={`py-4 px-6 font-medium text-sm border-b-2 ${
+              className={`py-3 sm:py-4 px-4 sm:px-6 font-medium text-xs sm:text-sm border-b-2 whitespace-nowrap shrink-0 ${
                 activeTab === "leaving"
                   ? "border-indigo-500 text-indigo-600"
                   : "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300"
@@ -306,7 +306,7 @@ const Employee = () => {
         </div>
 
         {/* Tab Content */}
-        <div className="p-6">
+        <div className="p-2.5 sm:p-4">
           {activeTab === "joining" && (
             <div className="overflow-x-auto">
               <div className="max-h-96 overflow-y-auto">
@@ -385,7 +385,7 @@ const Employee = () => {
                   <tbody className="divide-y divide-white ">
                     {tableLoading ? (
                       <tr>
-                        <td colSpan="21" className="px-6 py-12 text-center">
+                        <td colSpan="21" className="px-6 py-6 text-center">
                           <div className="flex justify-center flex-col items-center">
                             <div className="w-6 h-6 border-4 border-indigo-500 border-dashed rounded-full animate-spin mb-2"></div>
                             <span className="text-gray-600 text-sm">
@@ -396,7 +396,7 @@ const Employee = () => {
                       </tr>
                     ) : error ? (
                       <tr>
-                        <td colSpan="21" className="px-6 py-12 text-center">
+                        <td colSpan="21" className="px-6 py-6 text-center">
                           <p className="text-red-500">Error: {error}</p>
                           <button
                             onClick={fetchJoiningData}
@@ -516,7 +516,7 @@ const Employee = () => {
                   </tbody>
                 </table>
                 {!tableLoading && filteredJoiningData.length === 0 && (
-                  <div className="px-6 py-12 text-center">
+                  <div className="px-6 py-6 text-center">
                     <p className="text-gray-500 ">
                       No joining employees found.
                     </p>
@@ -569,7 +569,7 @@ const Employee = () => {
                   <tbody className="divide-y divide-white ">
                     {tableLoading ? (
                       <tr>
-                        <td colSpan="10" className="px-6 py-12 text-center">
+                        <td colSpan="10" className="px-6 py-6 text-center">
                           <div className="flex justify-center flex-col items-center">
                             <div className="w-6 h-6 border-4 border-indigo-500 border-dashed rounded-full animate-spin mb-2"></div>
                             <span className="text-gray-600 text-sm">
@@ -580,7 +580,7 @@ const Employee = () => {
                       </tr>
                     ) : error ? (
                       <tr>
-                        <td colSpan="10" className="px-6 py-12 text-center">
+                        <td colSpan="10" className="px-6 py-6 text-center">
                           <p className="text-red-500">Error: {error}</p>
                           <button
                             onClick={fetchLeavingData}
@@ -631,7 +631,7 @@ const Employee = () => {
                   </tbody>
                 </table>
                 {!tableLoading && filteredLeavingData.length === 0 && (
-                  <div className="px-6 py-12 text-center">
+                  <div className="px-6 py-6 text-center">
                     <p className="text-gray-500 ">
                       No leaving employees found.
                     </p>

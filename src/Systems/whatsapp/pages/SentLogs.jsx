@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { Send, Search, RefreshCw, CheckCheck, Clock, AlertCircle, Phone, RotateCw, X, Upload } from 'lucide-react';
+import { Send, Search, RefreshCw, CheckCheck, Clock, AlertCircle, Phone, RotateCw, X, Upload, Paperclip } from 'lucide-react';
 import supabase from '../../../core/config/supabaseClient';
 import { useToastAlert } from '../../../core/context/ToastAlertContext';
 import {
@@ -393,7 +393,7 @@ export default function SentLogs() {
 
                   <div className="text-xs text-stone-700 bg-[#FAF6F0]/70 border border-[#E8DFD3] rounded-xl px-3 py-2 line-clamp-3">
                     {String(l.message_content || '').startsWith('http')
-                      ? '📎 Media / Document'
+                      ? <span className="inline-flex items-center gap-1"><Paperclip className="w-3 h-3 shrink-0" /><span>Media / Document</span></span>
                       : l.message_content || '—'}
                   </div>
 
@@ -511,7 +511,7 @@ export default function SentLogs() {
                     <td className="px-3 py-2 max-w-xs">
                       <div className="text-stone-700 truncate" title={l.message_content}>
                         {String(l.message_content || '').startsWith('http')
-                          ? '📎 Media / Document'
+                          ? <span className="inline-flex items-center gap-1"><Paperclip className="w-3 h-3 shrink-0" /><span>Media / Document</span></span>
                           : l.message_content || '—'}
                       </div>
                     </td>

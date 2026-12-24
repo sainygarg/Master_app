@@ -346,14 +346,14 @@ const MyAttendance = () => {
   };
 
   return (
-    <div className="space-y-6 page-content p-6">
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold text-gray-800">My Attendance</h1>
+    <div className="space-y-3 page-content">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-xl sm:text-2xl font-bold text-gray-800">My Attendance</h1>
       </div>
 
       {/* Filter Section */}
-      <div className="bg-white p-4 rounded-lg shadow border flex flex-col md:flex-row md:items-center md:justify-between space-y-4 md:space-y-0 md:space-x-4">
-        <div className="flex items-center space-x-4">
+      <div className="bg-white p-3.5 sm:p-4 rounded-lg shadow border flex flex-col md:flex-row md:items-center md:justify-between gap-3 md:gap-4">
+        <div className="flex flex-wrap items-center gap-3">
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Month</label>
             <select
@@ -451,7 +451,7 @@ const MyAttendance = () => {
             Attendance Records - {months[selectedMonth]} {selectedYear}
           </h2>
           {loading ? (
-            <div className="px-6 py-12 text-center">
+            <div className="px-6 py-6 text-center">
               <p className="text-gray-500">Loading attendance data...</p>
             </div>
           ) : (
@@ -521,7 +521,7 @@ const MyAttendance = () => {
 
               </table>
               {filteredAttendance.length === 0 && !loading && (
-                <div className="px-6 py-12 text-center">
+                <div className="px-6 py-6 text-center">
                   <p className="text-gray-500">No attendance records found for the selected period.</p>
                 </div>
               )}

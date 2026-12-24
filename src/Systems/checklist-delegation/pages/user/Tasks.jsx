@@ -1,6 +1,7 @@
 "use client"
 
 import { useState } from 'react'
+import { Search, Filter, Bell, Paperclip, AlertCircle } from 'lucide-react'
 
 const UserTasks = () => {
   const [filterStatus, setFilterStatus] = useState("all")
@@ -184,7 +185,7 @@ const UserTasks = () => {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-3.5">
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <h1 className="text-2xl font-bold tracking-tight text-green-700 dark:text-green-400">My Tasks</h1>
         <button
@@ -205,7 +206,7 @@ const UserTasks = () => {
           <div className="flex flex-col gap-4 md:flex-row">
             <div className="flex-1 space-y-2">
               <label htmlFor="search" className="flex items-center text-green-700 dark:text-green-300">
-                <i className="fas fa-search h-4 w-4 mr-2"></i>
+                <Search className="h-4 w-4 mr-2" />
                 Search Tasks
               </label>
               <input
@@ -218,7 +219,7 @@ const UserTasks = () => {
             </div>
             <div className="space-y-2 md:w-[180px]">
               <label htmlFor="status-filter" className="flex items-center text-green-700 dark:text-green-300">
-                <i className="fas fa-filter h-4 w-4 mr-2"></i>
+                <Filter className="h-4 w-4 mr-2" />
                 Filter by Status
               </label>
               <select
@@ -235,7 +236,7 @@ const UserTasks = () => {
             </div>
             <div className="space-y-2 md:w-[180px]">
               <label htmlFor="frequency-filter" className="flex items-center text-green-700 dark:text-green-300">
-                <i className="fas fa-filter h-4 w-4 mr-2"></i>
+                <Filter className="h-4 w-4 mr-2" />
                 Filter by Frequency
               </label>
               <select
@@ -299,13 +300,13 @@ const UserTasks = () => {
                       <p className="text-sm text-green-600 dark:text-green-400">Due: {task.dueDate}</p>
                       <div className="flex flex-wrap gap-2 mt-2">
                         {task.enableReminders && (
-                          <span className="badge badge-blue">
-                            <i className="fas fa-bell h-3 w-3 mr-1"></i> Reminders
+                          <span className="badge badge-blue inline-flex items-center gap-1">
+                            <Bell className="h-3 w-3" /> Reminders
                           </span>
                         )}
                         {task.requireAttachment && (
-                          <span className="badge badge-yellow">
-                            <i className="fas fa-paperclip h-3 w-3 mr-1"></i> Attachment Required
+                          <span className="badge badge-yellow inline-flex items-center gap-1">
+                            <Paperclip className="h-3 w-3" /> Attachment Required
                           </span>
                         )}
                       </div>
@@ -378,7 +379,7 @@ const UserTasks = () => {
                             {errors[task.id] && (
                               <div className="bg-red-50 dark:bg-red-950 border border-red-300 dark:border-red-800 text-red-700 dark:text-red-300 p-3 rounded-md">
                                 <div className="flex items-center">
-                                  <i className="fas fa-exclamation-circle h-4 w-4 mr-2"></i>
+                                  <AlertCircle className="h-4 w-4 mr-2" />
                                   <h4 className="font-medium">Error</h4>
                                 </div>
                                 <p className="mt-1 ml-6">{errors[task.id]}</p>

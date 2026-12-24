@@ -101,7 +101,7 @@ export function ToastAlertProvider({ children }) {
       {/* Floating Modern Toast Stack Container */}
       <div
         aria-live="polite"
-        className="fixed top-6 right-6 z-[999999] flex flex-col gap-3 pointer-events-none max-w-sm w-full select-none"
+        className="fixed top-3 right-3 left-3 sm:left-auto sm:top-6 sm:right-6 z-[999999] flex flex-col gap-3 pointer-events-none sm:max-w-sm sm:w-full select-none"
       >
         {toasts.map((toast) => (
           <ToastCard
@@ -264,7 +264,7 @@ function ConfirmModalDialog({ dialog }) {
             onClick={dialog.onConfirm}
             className={`px-5 py-2 rounded-xl text-xs font-bold text-white shadow-xs transition-all ${isDanger
               ? 'bg-rose-600 hover:bg-rose-700'
-              : 'bg-gradient-to-r from-[#5B172E] to-[#781F3E] hover:from-[#431021] hover:to-[#5B172E]'
+              : 'bg-gradient-to-r from-[#5B172E] to-[#802243] hover:from-[#431021] hover:to-[#5B172E]'
               }`}
           >
             {dialog.confirmText}

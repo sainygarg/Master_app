@@ -286,21 +286,21 @@ export const UserFormModal = ({
       <div className="bg-[#FAF8F5] border border-[#E2D5C3] rounded-2xl w-full max-w-3xl max-h-[92vh] flex flex-col shadow-2xl overflow-hidden my-auto animate-in fade-in zoom-in-95 duration-200">
         
         {/* Modal Header */}
-        <div className="px-6 py-4 bg-gradient-to-r from-white via-[#FAF7F2] to-white border-b border-[#E8DFD3] flex items-center justify-between shrink-0">
-          <div className="flex items-center space-x-3.5">
-            <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-[#5B172E] to-[#781F3E] text-white flex items-center justify-center font-serif font-bold text-base shadow-sm ring-2 ring-[#C5A059]/30">
+        <div className="px-4 py-3.5 sm:px-6 sm:py-4 bg-gradient-to-r from-white via-[#FAF7F2] to-white border-b border-[#E8DFD3] flex items-center justify-between gap-2 shrink-0">
+          <div className="flex items-center space-x-3 min-w-0">
+            <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-xl bg-gradient-to-br from-[#5B172E] to-[#802243] text-white flex items-center justify-center font-serif font-bold text-base shadow-sm ring-2 ring-[#C5A059]/30 shrink-0">
               <Shield className="w-5 h-5 text-[#E6C687]" />
             </div>
-            <div>
-              <div className="flex items-center gap-2.5">
-                <h2 className="font-serif text-lg sm:text-xl font-bold text-[#431021] tracking-tight">
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-1.5 sm:gap-2.5">
+                <h2 className="font-serif text-base sm:text-xl font-bold text-[#431021] tracking-tight truncate">
                   {editingUser ? 'Update Staff & Permissions' : 'Add New Staff & Page Access'}
                 </h2>
-                <span className="px-2.5 py-0.5 text-xs font-mono font-bold rounded-full bg-[#FAF5EE] text-[#9B783E] border border-[#DECDB8] shadow-2xs">
+                <span className="px-2 py-0.5 text-[11px] sm:text-xs font-mono font-bold rounded-full bg-[#FAF5EE] text-[#9B783E] border border-[#DECDB8] shadow-2xs shrink-0">
                   {editingUser ? editingUser.id : nextUserId}
                 </span>
               </div>
-              <p className="text-xs text-stone-500 mt-0.5">
+              <p className="text-[11px] sm:text-xs text-stone-500 mt-0.5 truncate">
                 Configure user credentials, system role, and granular section permissions.
               </p>
             </div>
@@ -308,14 +308,14 @@ export const UserFormModal = ({
 
           <button
             onClick={onClose}
-            className="p-2 text-stone-400 hover:text-stone-700 hover:bg-stone-100 rounded-xl transition-colors"
+            className="p-2 text-stone-400 hover:text-stone-700 hover:bg-stone-100 rounded-xl transition-colors shrink-0"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Form Body */}
-        <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-5 sm:p-6 space-y-5 scrollbar-thin">
+        <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-3.5 sm:p-6 space-y-4 sm:space-y-5 scrollbar-thin">
           
           {/* Section 1: Staff Credentials & Role */}
           <div className="bg-white p-5 rounded-2xl border border-[#E8DFD3] shadow-xs space-y-4">
@@ -756,7 +756,7 @@ export const UserFormModal = ({
           </div>
 
           {/* Footer Actions */}
-          <div className="flex items-center justify-end gap-3 pt-3 border-t border-[#E8DFD3]">
+          <div className="flex flex-wrap items-center justify-end gap-2 sm:gap-3 pt-3 border-t border-[#E8DFD3]">
             <button
               type="button"
               onClick={onClose}
@@ -768,7 +768,7 @@ export const UserFormModal = ({
               <button
                 type="submit"
                 disabled={submitting}
-                className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-[#5B172E] to-[#781F3E] hover:from-[#431021] hover:to-[#5B172E] shadow-sm hover:shadow transition-all disabled:opacity-60 disabled:cursor-not-allowed"
+                className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-[#5B172E] to-[#802243] hover:from-[#431021] hover:to-[#5B172E] shadow-sm hover:shadow transition-all disabled:opacity-60 disabled:cursor-not-allowed"
               >
                 <Check className="w-4 h-4" />
                 <span>{submitting ? 'Saving…' : editingUser ? 'Save Changes' : 'Create Staff Member'}</span>

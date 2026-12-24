@@ -23,36 +23,36 @@ export const OrderDetailDrawer = ({
   const [activeTab, setActiveTab] = useState('sheet'); // 'sheet' | 'print'
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/60 backdrop-blur-xs overflow-y-auto">
-      <div className="bg-[#FAF8F5] border border-[#E2D5C3] rounded-2xl w-full max-w-5xl max-h-[94vh] flex flex-col shadow-2xl overflow-hidden my-auto animate-in fade-in zoom-in-95 duration-200">
+    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/60 backdrop-blur-xs overflow-y-auto">
+      <div className="bg-[#FAF8F5] border border-[#E2D5C3] rounded-t-3xl sm:rounded-2xl w-full max-w-5xl max-h-[92dvh] flex flex-col shadow-2xl overflow-hidden sm:my-auto animate-in fade-in slide-in-from-bottom-4 sm:zoom-in-95 duration-200">
         
         {/* Top Header */}
-        <div className="px-6 py-4 bg-white border-b border-[#E8DFD3] flex items-center justify-between no-print gap-3">
-          <div className="flex items-center space-x-3.5 min-w-0">
-            <div className="w-10 h-10 rounded-full bg-[#5B172E] text-[#FAF6F0] flex items-center justify-center shadow-xs shrink-0">
-              <span className="font-serif font-bold text-sm tracking-wider">SG</span>
+        <div className="px-4 py-3.5 sm:px-6 sm:py-4 bg-white border-b border-[#E8DFD3] flex flex-col sm:flex-row sm:items-center justify-between no-print gap-3">
+          <div className="flex items-center space-x-3 min-w-0">
+            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-[#5B172E] text-[#FAF6F0] flex items-center justify-center shadow-xs shrink-0">
+              <span className="font-serif font-bold text-xs sm:text-sm tracking-wider">SG</span>
             </div>
-            <div className="min-w-0">
+            <div className="min-w-0 flex-1">
               <div className="flex items-center gap-2 flex-wrap">
-                <span className="font-bold text-base text-[#5B172E]">{order.id}</span>
+                <span className="font-bold text-sm sm:text-base text-[#5B172E]">{order.id}</span>
                 <span className="text-stone-300">•</span>
-                <h2 className="font-serif text-lg font-bold text-[#431021] truncate">
+                <h2 className="font-serif text-base sm:text-lg font-bold text-[#431021] truncate">
                   {order.clientName}
                 </h2>
               </div>
-              <p className="text-xs text-stone-500 truncate">
+              <p className="text-[11px] sm:text-xs text-stone-500 truncate">
                 Created: {new Date(order.createdAt).toLocaleDateString()} • {order.city} • <span className="font-mono">{maskCustomerMobile(order.mobile, currentUser)}</span>
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-3 shrink-0">
+          <div className="flex items-center justify-between sm:justify-end gap-2 sm:gap-3 shrink-0">
             {/* Tab switchers: Order Sheet & Print Preview */}
             <div className="flex items-center bg-[#FAF6F0] p-1 rounded-xl border border-[#DECDB8] text-xs">
               <button
                 type="button"
                 onClick={() => setActiveTab('sheet')}
-                className={`px-3 py-1 rounded-lg font-semibold transition-all cursor-pointer ${
+                className={`px-2.5 sm:px-3 py-1 rounded-lg font-semibold transition-all cursor-pointer ${
                   activeTab === 'sheet' 
                     ? 'bg-[#5B172E] text-white shadow-2xs' 
                     : 'text-stone-600 hover:text-stone-900'
@@ -63,7 +63,7 @@ export const OrderDetailDrawer = ({
               <button
                 type="button"
                 onClick={() => setActiveTab('print')}
-                className={`px-3 py-1 rounded-lg font-semibold transition-all cursor-pointer ${
+                className={`px-2.5 sm:px-3 py-1 rounded-lg font-semibold transition-all cursor-pointer ${
                   activeTab === 'print' 
                     ? 'bg-[#5B172E] text-white shadow-2xs' 
                     : 'text-stone-600 hover:text-stone-900'
@@ -85,11 +85,11 @@ export const OrderDetailDrawer = ({
         </div>
 
         {/* Content Body */}
-        <div className="flex-1 overflow-y-auto p-5 sm:p-6 space-y-6">
+        <div className="flex-1 overflow-y-auto p-3 sm:p-5 space-y-4">
           
           {/* TAB 1: ORDER SHEET */}
           {activeTab === 'sheet' && (
-            <div className="space-y-6">
+            <div className="space-y-4">
               
               {/* Atelier Design Sheet (Collapsible, Disabled / Read-Only) */}
               <CollapsibleDesignSheetPanel order={order} defaultOpen={false} />
@@ -168,7 +168,7 @@ export const OrderDetailDrawer = ({
                     </span>
                   </h3>
 
-                  <div className="grid grid-cols-2 gap-3 text-xs">
+                  <div className="grid grid-cols-1 xs:grid-cols-2 gap-3 text-xs">
                     <div className="bg-[#FAF8F5] p-2.5 rounded-lg border border-[#EFE7DC]">
                       <span className="text-stone-400 block text-[10px]">Design Name</span>
                       <strong className="text-stone-800">{order.designName}</strong>
@@ -246,7 +246,7 @@ export const OrderDetailDrawer = ({
                       <span className="text-[11px] font-bold text-[#9B783E] uppercase tracking-wider block">
                         Upper Body Highlights
                       </span>
-                      <div className="grid grid-cols-4 gap-2 text-xs">
+                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
                         <div className="bg-[#FAF8F5] p-1.5 rounded border text-center">
                           <span className="text-[10px] text-stone-400 block">Chest</span>
                           <span className="font-bold">{order.measurements?.upper?.chest || '36'}"</span>
@@ -273,7 +273,7 @@ export const OrderDetailDrawer = ({
                       <span className="text-[11px] font-bold text-[#9B783E] uppercase tracking-wider block">
                         Lower Body Highlights
                       </span>
-                      <div className="grid grid-cols-4 gap-2 text-xs">
+                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
                         <div className="bg-[#FAF8F5] p-1.5 rounded border text-center">
                           <span className="text-[10px] text-stone-400 block">Hip</span>
                           <span className="font-bold">{order.measurements?.lower?.hip || '39'}"</span>
@@ -298,7 +298,7 @@ export const OrderDetailDrawer = ({
                     <button
                       type="button"
                       onClick={() => onOpenMeasurements(order)}
-                      className="w-full py-2 bg-[#FAF8F5] hover:bg-[#F2ECE1] border border-[#DECDB8] rounded-xl text-xs font-semibold text-[#5B172E] transition-colors cursor-pointer"
+                      className="w-full py-2 bg-[#FAF8F5] hover:bg-[#F3ECE2] border border-[#DECDB8] rounded-xl text-xs font-semibold text-[#5B172E] transition-colors cursor-pointer"
                     >
                       View Complete Digital Measurement Sheet ({UPPER_BODY_MEASUREMENTS.length + LOWER_BODY_MEASUREMENTS.length} Points)
                     </button>

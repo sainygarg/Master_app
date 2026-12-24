@@ -1,6 +1,6 @@
 import { PieChart } from 'lucide-react';
 import AudioPlayer from '../../../../components/AudioPlayer';
-import { TrendingUp, CheckCircle, Clock, AlertCircle, Phone, Calendar, X } from 'lucide-react';
+import { TrendingUp, CheckCircle, Clock, AlertCircle, Phone, Calendar, X, PartyPopper, AlertTriangle, Zap } from 'lucide-react';
 import { useEffect, useState, useMemo } from 'react';
 import { Save } from 'lucide-react';
 import supabase from "../../../../SupabaseClient";
@@ -364,7 +364,7 @@ export default function EAView() {
 
 
                 {/* Your Task Progress */}
-                <div className="lg:col-span-2 bg-white p-6 rounded-2xl shadow-sm border border-gray-100 flex flex-col">
+                <div className="lg:col-span-2 bg-white p-4 sm:p-6 rounded-2xl shadow-sm border border-gray-100 flex flex-col">
                     <h3 className="text-sm font-bold text-gray-700 uppercase tracking-wider mb-6 flex items-center gap-2">
                         <TrendingUp size={16} className="text-indigo-600" />
                         Your Task Progress
@@ -423,11 +423,11 @@ export default function EAView() {
                         {stats.total > 0 && (
                             <div className="text-center pt-2">
                                 {stats.completed === stats.total ? (
-                                    <p className="text-sm font-bold text-emerald-600">🎉 Amazing! All tasks completed!</p>
+                                    <p className="text-sm font-bold text-emerald-600 inline-flex items-center gap-1.5"><PartyPopper className="w-4 h-4 shrink-0" /><span>Amazing! All tasks completed!</span></p>
                                 ) : stats.overdue > 0 ? (
-                                    <p className="text-sm font-bold text-rose-600">⚠️ You have {stats.overdue} overdue task{stats.overdue > 1 ? 's' : ''}</p>
+                                    <p className="text-sm font-bold text-rose-600 inline-flex items-center gap-1.5"><AlertTriangle className="w-4 h-4 shrink-0" /><span>You have {stats.overdue} overdue task{stats.overdue > 1 ? 's' : ''}</span></p>
                                 ) : (
-                                    <p className="text-sm font-bold text-indigo-600">💪 Keep going! {stats.pending} task{stats.pending > 1 ? 's' : ''} remaining</p>
+                                    <p className="text-sm font-bold text-indigo-600 inline-flex items-center gap-1.5"><Zap className="w-4 h-4 shrink-0" /><span>Keep going! {stats.pending} task{stats.pending > 1 ? 's' : ''} remaining</span></p>
                                 )}
                             </div>
                         )}
@@ -486,7 +486,7 @@ export default function EAView() {
                         <tbody className="divide-y divide-gray-50">
                             {tableTasks.length === 0 ? (
                                 <tr>
-                                    <td colSpan="6" className="px-6 py-12 text-center text-gray-400 font-bold uppercase text-xs">
+                                    <td colSpan="6" className="px-6 py-6 text-center text-gray-400 font-bold uppercase text-xs">
                                         No intelligence data found in this view
                                     </td>
                                 </tr>

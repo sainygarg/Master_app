@@ -463,7 +463,7 @@ export default function ProductionControlView() {
         </div>
       </div>
 
-      <div className="w-full space-y-6">
+      <div className="w-full space-y-3.5">
 
         {/* ========================================================================= */}
         {/* VIEW 1: MAIN PC DASHBOARD (EXACTLY 2 SYSTEM CARDS)                        */}
@@ -471,29 +471,29 @@ export default function ProductionControlView() {
         {!activeSystemView && (
           <>
             {/* Top 4 KPI Metrics Banner */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              <div className="bg-white p-5 rounded-2xl border border-gray-200/80 shadow-xs">
-                <div className="text-3xl font-extrabold text-gray-900">{totalTasksCount}</div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              <div className="bg-white p-3.5 sm:p-4 rounded-2xl border border-gray-200/80 shadow-xs">
+                <div className="text-2xl sm:text-3xl font-extrabold text-gray-900">{totalTasksCount}</div>
                 <div className="text-xs font-bold text-gray-800 mt-1">Total Tasks</div>
                 <div className="text-[11px] text-gray-500 mt-0.5">Across 2 core systems</div>
               </div>
 
-              <div className="bg-white p-5 rounded-2xl border border-gray-200/80 shadow-xs">
-                <div className="text-3xl font-extrabold text-rose-600">
+              <div className="bg-white p-3.5 sm:p-4 rounded-2xl border border-gray-200/80 shadow-xs">
+                <div className="text-2xl sm:text-3xl font-extrabold text-rose-600">
                   {criticalCount > 0 ? totalTasksCount : 0}
                 </div>
                 <div className="text-xs font-bold text-rose-700 mt-1">Critical</div>
                 <div className="text-[11px] text-gray-500 mt-0.5">In {criticalCount} system · need immediate action</div>
               </div>
 
-              <div className="bg-white p-5 rounded-2xl border border-gray-200/80 shadow-xs">
-                <div className="text-3xl font-extrabold text-amber-500">{delayedCount}</div>
+              <div className="bg-white p-3.5 sm:p-4 rounded-2xl border border-gray-200/80 shadow-xs">
+                <div className="text-2xl sm:text-3xl font-extrabold text-amber-500">{delayedCount}</div>
                 <div className="text-xs font-bold text-amber-700 mt-1">Delayed</div>
                 <div className="text-[11px] text-gray-500 mt-0.5">In {delayedCount} systems · running behind</div>
               </div>
 
-              <div className="bg-white p-5 rounded-2xl border border-gray-200/80 shadow-xs">
-                <div className="text-3xl font-extrabold text-emerald-600">{onTrackCount}</div>
+              <div className="bg-white p-3.5 sm:p-4 rounded-2xl border border-gray-200/80 shadow-xs">
+                <div className="text-2xl sm:text-3xl font-extrabold text-emerald-600">{onTrackCount}</div>
                 <div className="text-xs font-bold text-emerald-700 mt-1">On Track</div>
                 <div className="text-[11px] text-gray-500 mt-0.5">In {onTrackCount} system · operating normally</div>
               </div>
@@ -501,7 +501,7 @@ export default function ProductionControlView() {
 
             {/* Filter Pills & Search */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <button
                   onClick={() => setFilterStatus('All')}
                   className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
@@ -617,33 +617,33 @@ export default function ProductionControlView() {
                         </div>
 
                         {/* 3 Metrics Block (TOTAL | TODAY PENDING | AVG DELAY) */}
-                        <div className="grid grid-cols-3 gap-3 mb-6">
-                          <div className="bg-[#FAF8F5] rounded-2xl p-4 text-center border border-[#F0E6D8]">
-                            <div className="text-2xl font-bold font-serif text-[#5B172E]">
+                        <div className="grid grid-cols-1 xs:grid-cols-3 gap-2.5 sm:gap-3 mb-5 sm:mb-6">
+                          <div className="bg-[#FAF8F5] rounded-2xl p-3 sm:p-4 text-center border border-[#F0E6D8] min-w-0">
+                            <div className="text-xl sm:text-2xl font-bold font-serif text-[#5B172E]">
                               {sys.totalTasks}
                             </div>
-                            <div className="text-[10px] font-bold text-stone-400 uppercase tracking-wider mt-1">
+                            <div className="text-[10px] font-bold text-stone-400 uppercase tracking-wider mt-1 truncate">
                               TOTAL
                             </div>
                           </div>
 
-                          <div className="bg-[#FAF8F5] rounded-2xl p-4 text-center border border-[#F0E6D8]">
-                            <div className="text-2xl font-bold font-serif text-[#5B172E]">
+                          <div className="bg-[#FAF8F5] rounded-2xl p-3 sm:p-4 text-center border border-[#F0E6D8] min-w-0">
+                            <div className="text-xl sm:text-2xl font-bold font-serif text-[#5B172E]">
                               {sys.todayPending}
                             </div>
-                            <div className="text-[10px] font-bold text-stone-400 uppercase tracking-wider mt-1">
+                            <div className="text-[10px] font-bold text-stone-400 uppercase tracking-wider mt-1 truncate">
                               TODAY PENDING
                             </div>
                           </div>
 
-                          <div className="bg-[#FAF8F5] rounded-2xl p-4 text-center border border-[#F0E6D8]">
+                          <div className="bg-[#FAF8F5] rounded-2xl p-3 sm:p-4 text-center border border-[#F0E6D8] min-w-0">
                             <div
-                              className="text-2xl font-bold font-serif truncate"
+                              className="text-xl sm:text-2xl font-bold font-serif truncate"
                               style={{ color: isCrit ? '#E11D48' : '#5B172E' }}
                             >
                               {sys.avgDelay}
                             </div>
-                            <div className="text-[10px] font-bold text-stone-400 uppercase tracking-wider mt-1">
+                            <div className="text-[10px] font-bold text-stone-400 uppercase tracking-wider mt-1 truncate">
                               AVG DELAY
                             </div>
                           </div>
@@ -695,9 +695,9 @@ export default function ProductionControlView() {
         {/* VIEW 2: STAGES LIST ONLY (NO ORDER DETAILS HERE - USER CLICKS TO OPEN!)     */}
         {/* ========================================================================= */}
         {activeSystemView && !activeStageView && currentSystem && (
-          <div className="space-y-6">
+          <div className="space-y-3.5">
             {/* System Info Banner */}
-            <div className="bg-white rounded-[24px] p-6 border border-[#E8DFD3] shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div className="bg-white rounded-2xl p-3.5 sm:p-5 border border-[#E8DFD3] shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-3">
               <div>
                 <span className="px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-[#FAF5EE] text-[#5B172E] border border-[#DECDB8]">
                   {currentSystem.department}
@@ -716,7 +716,7 @@ export default function ProductionControlView() {
             </div>
 
             {/* Stage Row-Wise Table / List - CLICK TO OPEN DETAILS */}
-            <div className="bg-white rounded-[24px] border border-[#E8DFD3] shadow-xs overflow-hidden">
+            <div className="bg-white rounded-2xl border border-[#E8DFD3] shadow-xs overflow-hidden">
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse">
                   <thead>
@@ -863,7 +863,7 @@ export default function ProductionControlView() {
 
             {/* List of Orders / Tasks in this Stage */}
             <div className="bg-white rounded-[24px] border border-[#E8DFD3] shadow-xs overflow-hidden">
-              <div className="px-6 py-4 bg-[#FAF8F5] border-b border-[#F0E6D8] flex items-center justify-between">
+              <div className="px-4 sm:px-6 py-4 bg-[#FAF8F5] border-b border-[#F0E6D8] flex flex-wrap items-center justify-between gap-2">
                 <span className="text-xs font-bold text-[#5B172E] uppercase tracking-wider">
                   Active Items in Stage ({currentStage.items.length})
                 </span>
@@ -939,7 +939,7 @@ export default function ProductionControlView() {
                             )}
 
                             {(item.pcRemarks || item.remark) && (
-                              <span className="text-stone-600 truncate max-w-xs" title={item.pcRemarks || item.remark}>
+                              <span className="text-stone-600 truncate max-w-full sm:max-w-xs" title={item.pcRemarks || item.remark}>
                                 · Remark: <em>"{item.pcRemarks || item.remark}"</em>
                               </span>
                             )}
@@ -1027,10 +1027,10 @@ function PCUpdateModal({ editingItem, onClose, onSave, saving, saveSuccess }) {
     >
       <div
         onClick={(e) => e.stopPropagation()} // Prevent close when clicking inside modal
-        className="bg-white rounded-[24px] border border-[#DECDB8] w-full max-w-lg shadow-2xl overflow-hidden animate-in zoom-in-95 duration-150"
+        className="bg-white rounded-[24px] border border-[#DECDB8] w-full max-w-lg max-h-[90dvh] flex flex-col shadow-2xl overflow-hidden animate-in zoom-in-95 duration-150"
       >
         {/* Modal Header */}
-        <div className="p-6 bg-[#FAF8F5] border-b border-[#F0E6D8] flex items-center justify-between">
+        <div className="p-4 sm:p-6 bg-[#FAF8F5] border-b border-[#F0E6D8] flex items-center justify-between gap-2 shrink-0">
           <div className="flex items-center gap-2.5">
             <span className="w-9 h-9 rounded-xl bg-[#5B172E] text-white flex items-center justify-center font-bold text-xs shadow-xs">
               PC
@@ -1060,7 +1060,7 @@ function PCUpdateModal({ editingItem, onClose, onSave, saving, saveSuccess }) {
             e.preventDefault();
             onSave(pcTargetDate, remark);
           }}
-          className="p-6 space-y-4"
+          className="p-4 sm:p-6 space-y-4 overflow-y-auto"
         >
           {/* Target Date Input */}
           <div className="space-y-1">

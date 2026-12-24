@@ -43,9 +43,9 @@ const SocialSite = () => {
   });
 
   return (
-    <div className="space-y-6 page-content p-6">
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold text-gray-800">Social Site</h1>
+    <div className="space-y-3 page-content">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-xl sm:text-2xl font-bold text-gray-800">Social Site</h1>
       </div>
 
       {/* Filter and Search */}
@@ -67,9 +67,9 @@ const SocialSite = () => {
       {/* Tabs */}
       <div className="bg-white rounded-lg shadow border overflow-hidden">
         <div className="border-b border-gray-200">
-          <nav className="flex -mb-px">
+          <nav className="flex -mb-px overflow-x-auto no-scrollbar">
             <button
-              className={`py-4 px-6 font-medium text-sm border-b-2 ${
+              className={`py-3 sm:py-4 px-4 sm:px-6 font-medium text-sm border-b-2 whitespace-nowrap shrink-0 ${
                 activeTab === 'pending'
                   ? 'border-indigo-500 text-indigo-600'
                   : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
@@ -80,7 +80,7 @@ const SocialSite = () => {
               Pending ({filteredPendingData.length})
             </button>
             <button
-              className={`py-4 px-6 font-medium text-sm border-b-2 ${
+              className={`py-3 sm:py-4 px-4 sm:px-6 font-medium text-sm border-b-2 whitespace-nowrap shrink-0 ${
                 activeTab === 'history'
                   ? 'border-indigo-500 text-indigo-600'
                   : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
@@ -94,7 +94,7 @@ const SocialSite = () => {
         </div>
 
         {/* Tab Content */}
-        <div className="p-6">
+        <div className="p-2.5 sm:p-4">
           {activeTab === 'pending' && (
             <div className="overflow-x-auto">
               <table className="min-w-full divide-y divide-gray-200">
@@ -141,7 +141,7 @@ const SocialSite = () => {
                 </tbody>
               </table>
               {filteredPendingData.length === 0 && (
-                <div className="px-6 py-12 text-center">
+                <div className="px-6 py-6 text-center">
                   <p className="text-gray-500">No pending items found.</p>
                 </div>
               )}
@@ -177,7 +177,7 @@ const SocialSite = () => {
                 </tbody>
               </table>
               {filteredHistoryData.length === 0 && (
-                <div className="px-6 py-12 text-center">
+                <div className="px-6 py-6 text-center">
                   <p className="text-gray-500">No history found.</p>
                 </div>
               )}

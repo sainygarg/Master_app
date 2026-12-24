@@ -14,7 +14,8 @@ import {
   Clock,
   ArrowRight,
   Eye,
-  Info
+  Info,
+  Check
 } from 'lucide-react';
 import { CustomerPhoneDisplay } from '../utils/privacy';
 
@@ -36,14 +37,14 @@ export const CollapsibleDesignSheetPanel = ({ order, defaultOpen = false }) => {
       <button
         type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className="w-full px-4 py-3 bg-[#FAF6F0] hover:bg-[#F3ECE2] flex items-center justify-between text-left transition-colors cursor-pointer select-none"
+        className="w-full px-3.5 sm:px-4 py-3 bg-[#FAF6F0] hover:bg-[#F3ECE2] flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 text-left transition-colors cursor-pointer select-none"
       >
-        <div className="flex items-center gap-2.5 min-w-0">
+        <div className="flex items-center gap-2.5 min-w-0 flex-1">
           <div className="w-7 h-7 rounded-lg bg-[#5B172E] text-white flex items-center justify-center shrink-0 shadow-2xs">
             <FileText className="w-4 h-4 text-[#FAF6F0]" />
           </div>
-          <div className="min-w-0">
-            <div className="flex items-center gap-2">
+          <div className="min-w-0 flex-1">
+            <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
               <span className="text-xs font-bold text-[#431021]">Atelier Design Sheet</span>
               <span className="text-[10px] px-2 py-0.2 rounded-full font-bold bg-emerald-100 text-emerald-800 border border-emerald-200 flex items-center gap-1">
                 <CheckCircle2 className="w-2.5 h-2.5" />
@@ -79,7 +80,7 @@ export const CollapsibleDesignSheetPanel = ({ order, defaultOpen = false }) => {
               <Sparkles className="w-3 h-3 text-[#9B783E]" />
               1. Fabric & Embroidery Specifications
             </span>
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+            <div className="grid grid-cols-1 xs:grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
               <div className="p-2.5 rounded-xl bg-[#FAF8F5] border border-[#E8DFD3]">
                 <span className="text-[10px] text-stone-400 font-bold uppercase block">Fabric & Meters</span>
                 <span className="font-semibold text-stone-800 mt-0.5 block">
@@ -111,7 +112,7 @@ export const CollapsibleDesignSheetPanel = ({ order, defaultOpen = false }) => {
               <Layers className="w-3 h-3 text-[#9B783E]" />
               2. Tailoring, Silhouette & Internal Structure
             </span>
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+            <div className="grid grid-cols-1 xs:grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
               <div className="p-2.5 rounded-xl bg-[#FAF8F5] border border-[#E8DFD3]">
                 <span className="text-[10px] text-stone-400 font-bold uppercase block">Lining</span>
                 <span className="font-semibold text-stone-800 mt-0.5 block">{ds.lining || '—'}</span>
@@ -169,7 +170,7 @@ export const CollapsibleDesignSheetPanel = ({ order, defaultOpen = false }) => {
               <Scissors className="w-3 h-3 text-[#9B783E]" />
               3. Fastenings, Trims & Accessories
             </span>
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+            <div className="grid grid-cols-1 xs:grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
               <div className="p-2.5 rounded-xl bg-[#FAF8F5] border border-[#E8DFD3]">
                 <span className="text-[10px] text-stone-400 font-bold uppercase block">Zip & Closure</span>
                 <span className="font-semibold text-stone-800 mt-0.5 block">{ds.zip || 'Side Concealed'}</span>
@@ -186,8 +187,8 @@ export const CollapsibleDesignSheetPanel = ({ order, defaultOpen = false }) => {
               </div>
               <div className="p-2.5 rounded-xl bg-[#FAF8F5] border border-[#E8DFD3]">
                 <span className="text-[10px] text-stone-400 font-bold uppercase block">Hanger Straps</span>
-                <span className="font-semibold text-stone-800 mt-0.5 block">
-                  {ds.hangerStraps ? '✓ Yes (Add Straps)' : 'No'}
+                <span className="font-semibold text-stone-800 mt-0.5 inline-flex items-center gap-1">
+                  {ds.hangerStraps ? <><Check className="w-3.5 h-3.5 text-emerald-700" /><span>Yes (Add Straps)</span></> : 'No'}
                 </span>
               </div>
             </div>
@@ -215,7 +216,7 @@ export const CollapsibleDesignSheetPanel = ({ order, defaultOpen = false }) => {
               <Calendar className="w-3 h-3 text-[#9B783E]" />
               4. Workshop Execution & Handover Dates
             </span>
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+            <div className="grid grid-cols-1 xs:grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
               <div className="p-2.5 rounded-xl bg-[#FAF8F5] border border-[#E8DFD3]">
                 <span className="text-[10px] text-stone-400 font-bold uppercase block">Hem Finish</span>
                 <span className="font-semibold text-stone-800 mt-0.5 block">{ds.hemFinish || 'Bakram Fold'}</span>

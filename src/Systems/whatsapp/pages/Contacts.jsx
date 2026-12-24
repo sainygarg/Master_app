@@ -418,9 +418,9 @@ export default function Contacts() {
                 <X className="w-4 h-4" />
               </button>
             </div>
-            <div className="p-5 overflow-y-auto flex-1">
-              <div className="border border-[#E8DFD3] rounded-xl overflow-hidden">
-                <table className="w-full text-left text-xs border-collapse">
+            <div className="p-4 sm:p-5 overflow-y-auto flex-1">
+              <div className="border border-[#E8DFD3] rounded-xl overflow-x-auto">
+                <table className="w-full text-left text-xs border-collapse min-w-[380px]">
                   <thead>
                     <tr className="bg-[#FAF6F0] border-b border-[#E8DFD3] text-[10px] uppercase text-stone-500">
                       <th className="py-2 px-3 font-bold w-12">#</th>
@@ -469,7 +469,7 @@ export default function Contacts() {
                 <X className="w-4 h-4" />
               </button>
             </div>
-            <form onSubmit={handleAddContact} className="p-5 space-y-3 text-xs">
+            <form onSubmit={handleAddContact} className="p-4 sm:p-5 space-y-3 text-xs overflow-y-auto flex-1 min-h-0">
               <div>
                 <label className="block font-bold text-stone-700 mb-1">Name *</label>
                 <input

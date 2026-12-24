@@ -150,9 +150,9 @@ const CompanyCalendar = () => {
   }).sort((a, b) => new Date(a.date) - new Date(b.date));
 
   return (
-    <div className="space-y-6 page-content p-6">
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold text-gray-800">Company Calendar</h1>
+    <div className="space-y-4 sm:space-y-6 page-content p-3.5 sm:p-6 bg-white rounded-2xl border border-gray-200 shadow-xs">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-xl sm:text-2xl font-bold text-gray-800">Company Calendar</h1>
         {/* <button
           onClick={fetchCalendarData}
           disabled={loading}
@@ -170,10 +170,10 @@ const CompanyCalendar = () => {
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* Calendar */}
-          <div className="lg:col-span-2 bg-white rounded-xl shadow-lg border p-6">
+          <div className="lg:col-span-2 bg-white rounded-xl shadow-lg border p-3 sm:p-6 min-w-0">
             {/* Calendar Header */}
-            <div className="flex items-center justify-between mb-6">
-              <h2 className="text-xl font-bold text-gray-800">
+            <div className="flex items-center justify-between mb-4 sm:mb-6">
+              <h2 className="text-lg sm:text-xl font-bold text-gray-800">
                 {months[currentDate.getMonth()]} {currentDate.getFullYear()}
               </h2>
               <div className="flex space-x-2">
@@ -193,29 +193,29 @@ const CompanyCalendar = () => {
             </div>
 
             {/* Days of Week Header */}
-            <div className="grid grid-cols-7 gap-1 mb-2">
+            <div className="grid grid-cols-7 gap-0.5 sm:gap-1 mb-2">
               {daysOfWeek.map(day => (
-                <div key={day} className="p-2 text-center text-sm font-medium text-gray-500">
+                <div key={day} className="p-1 sm:p-2 text-center text-[10px] sm:text-sm font-medium text-gray-500">
                   {day}
                 </div>
               ))}
             </div>
 
             {/* Calendar Grid */}
-            <div className="grid grid-cols-7 gap-1">
+            <div className="grid grid-cols-7 gap-0.5 sm:gap-1">
               {days.map((day, index) => {
                 const events = getEventsForDate(day);
                 return (
                   <div
                     key={index}
-                    className={`min-h-[80px] p-1 border border-gray-200 cursor-pointer hover:bg-gray-50 ${
+                    className={`min-h-[54px] sm:min-h-[80px] p-0.5 sm:p-1 border border-gray-200 cursor-pointer hover:bg-gray-50 min-w-0 overflow-hidden ${
                       isToday(day) ? 'bg-indigo-50 border-indigo-200' : ''
                     }`}
                     onClick={() => setSelectedDate(day)}
                   >
                     {day && (
                       <>
-                        <div className={`text-sm font-medium ${isToday(day) ? 'text-indigo-600' : 'text-gray-900'}`}>
+                        <div className={`text-[11px] sm:text-sm font-medium ${isToday(day) ? 'text-indigo-600' : 'text-gray-900'}`}>
                           {day}
                         </div>
                         <div className="space-y-1 mt-1">
@@ -242,7 +242,7 @@ const CompanyCalendar = () => {
           </div>
 
           {/* Events Sidebar */}
-          <div className="space-y-6">
+          <div className="space-y-3.5">
             {/* Upcoming Events */}
             <div className="bg-white rounded-xl shadow-lg border p-6">
               <h3 className="text-lg font-bold text-gray-800 mb-4 flex items-center">

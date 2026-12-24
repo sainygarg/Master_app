@@ -2,6 +2,7 @@ import React, { Suspense, lazy, useEffect } from 'react';
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { UnifiedAuthProvider, useUnifiedAuth } from './core/auth/UnifiedAuthContext';
 import { ToastAlertProvider } from './core/context/ToastAlertContext';
+import { ThemeProvider } from './core/context/ThemeContext';
 import { STAGES } from './Systems/order-to-delivery/types/stages';
 import {
   ALL_CHECKLIST_PAGE_IDS,
@@ -280,15 +281,17 @@ function AppRoutes() {
 
 export function App() {
   return (
-    <UnifiedAuthProvider>
-      <ToastAlertProvider>
-        <MasterShell>
-          <Suspense fallback={null}>
-            <AppRoutes />
-          </Suspense>
-        </MasterShell>
-      </ToastAlertProvider>
-    </UnifiedAuthProvider>
+    <ThemeProvider>
+      <UnifiedAuthProvider>
+        <ToastAlertProvider>
+          <MasterShell>
+            <Suspense fallback={null}>
+              <AppRoutes />
+            </Suspense>
+          </MasterShell>
+        </ToastAlertProvider>
+      </UnifiedAuthProvider>
+    </ThemeProvider>
   );
 }
 

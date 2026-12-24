@@ -120,26 +120,26 @@ function TaskCard({ task, index, total, department, doerName, givenBy, frequency
     };
 
     return (
-        <div className="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-visible hover:shadow-md transition-all duration-300">
+        <div className="bg-white rounded-2xl border border-[#E8DFD3] shadow-xs overflow-visible hover:shadow-md transition-all duration-300">
             {/* Card Header */}
-            <div className="flex items-center justify-between px-5 py-3.5 bg-gradient-to-r from-purple-50 to-indigo-50 border-b border-purple-100 rounded-t-2xl">
-                <div className="flex items-center gap-2.5">
-                    <div className="w-7 h-7 rounded-full bg-purple-600 text-white flex items-center justify-center text-xs font-black shadow-sm">
+            <div className="flex items-center justify-between px-3.5 sm:px-5 py-2.5 sm:py-3 bg-[#FAF6F0] border-b border-[#E8DFD3] rounded-t-2xl">
+                <div className="flex items-center gap-2.5 min-w-0">
+                    <div className="w-7 h-7 rounded-full bg-[#5B172E] text-white flex items-center justify-center text-xs font-bold shadow-xs shrink-0">
                         {index + 1}
                     </div>
-                    <span className="text-sm font-bold text-purple-800">Task {index + 1}</span>
-                    {task.doer && <span className="text-xs text-purple-500 font-medium">— {task.doer}</span>}
+                    <span className="text-sm font-bold text-[#431021]">Task {index + 1}</span>
+                    {task.doer && <span className="text-xs text-[#9B783E] font-semibold truncate">— {task.doer}</span>}
                 </div>
                 {total > 1 && (
-                    <button type="button" onClick={() => onRemove(task.id)} className="p-1.5 text-red-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-all">
+                    <button type="button" onClick={() => onRemove(task.id)} className="p-1.5 text-rose-500 hover:text-rose-700 hover:bg-rose-50 rounded-lg transition-all cursor-pointer">
                         <Trash2 className="w-4 h-4" />
                     </button>
                 )}
             </div>
 
-            <div className="p-5 space-y-4">
+            <div className="p-3.5 sm:p-5 space-y-4">
                 {/* Department & Assign From */}
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                         <label className="block text-xs font-bold text-gray-600 mb-1.5 uppercase tracking-wide">
                             Department <span className="text-red-500">*</span>
@@ -332,7 +332,7 @@ function TaskCard({ task, index, total, department, doerName, givenBy, frequency
                 </div>
 
                 {/* Date, Time, Frequency, Duration */}
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div className="relative">
                         <label className="block text-xs font-bold text-gray-600 mb-1.5 uppercase tracking-wide">Planned Date <span className="text-red-500">*</span></label>
                         <button
@@ -401,24 +401,24 @@ function TaskCard({ task, index, total, department, doerName, givenBy, frequency
                 </div>
 
                 {/* Toggles */}
-                <div className="flex gap-3">
+                <div className="grid grid-cols-1 xs:grid-cols-2 gap-2.5">
                     <button
                         type="button"
                         onClick={() => onUpdate(task.id, { enableReminders: !task.enableReminders })}
-                        className={`flex-1 flex items-center justify-between px-3 py-2 rounded-lg border text-xs font-bold transition-all ${task.enableReminders ? 'bg-purple-50 border-purple-200 text-purple-700' : 'bg-gray-50 border-gray-200 text-gray-500'}`}
+                        className={`flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl border text-xs font-bold transition-all cursor-pointer ${task.enableReminders ? 'bg-[#FAF5EE] border-[#DECDB8] text-[#5B172E]' : 'bg-[#FAF8F5] border-[#E8DFD3] text-stone-500'}`}
                     >
-                        <span>Enable Reminders</span>
-                        <div className={`w-8 h-4 flex items-center rounded-full p-0.5 transition-colors ${task.enableReminders ? 'bg-purple-600' : 'bg-gray-300'}`}>
+                        <span className="truncate">Enable Reminders</span>
+                        <div className={`w-8 h-4 flex items-center rounded-full p-0.5 transition-colors shrink-0 ${task.enableReminders ? 'bg-[#5B172E]' : 'bg-stone-300'}`}>
                             <div className={`bg-white w-3 h-3 rounded-full shadow transform transition-transform ${task.enableReminders ? 'translate-x-4' : ''}`} />
                         </div>
                     </button>
                     <button
                         type="button"
                         onClick={() => onUpdate(task.id, { requireAttachment: !task.requireAttachment })}
-                        className={`flex-1 flex items-center justify-between px-3 py-2 rounded-lg border text-xs font-bold transition-all ${task.requireAttachment ? 'bg-purple-50 border-purple-200 text-purple-700' : 'bg-gray-50 border-gray-200 text-gray-500'}`}
+                        className={`flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl border text-xs font-bold transition-all cursor-pointer ${task.requireAttachment ? 'bg-[#FAF5EE] border-[#DECDB8] text-[#5B172E]' : 'bg-[#FAF8F5] border-[#E8DFD3] text-stone-500'}`}
                     >
-                        <span>Require Attachment</span>
-                        <div className={`w-8 h-4 flex items-center rounded-full p-0.5 transition-colors ${task.requireAttachment ? 'bg-purple-600' : 'bg-gray-300'}`}>
+                        <span className="truncate">Require Attachment</span>
+                        <div className={`w-8 h-4 flex items-center rounded-full p-0.5 transition-colors shrink-0 ${task.requireAttachment ? 'bg-[#5B172E]' : 'bg-stone-300'}`}>
                             <div className={`bg-white w-3 h-3 rounded-full shadow transform transition-transform ${task.requireAttachment ? 'translate-x-4' : ''}`} />
                         </div>
                     </button>
@@ -912,27 +912,28 @@ export default function ChecklistTask({ mode = "checklist" }) {
 
     return (
         <AdminLayout>
-            <div className="max-w-3xl mx-auto p-4 sm:p-6">
+            <div className="max-w-3xl mx-auto p-1 sm:p-4">
                 {/* Header */}
-                <div className="flex items-center justify-between mb-6">
-                    <div className="flex items-center gap-3">
-                        <div className="p-2.5 bg-purple-600 rounded-xl text-white shadow-md">
-                            <ClipboardList size={20} />
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 mb-4 pb-3 border-b border-[#E8DFD3]">
+                    <div className="flex items-center gap-2.5 min-w-0">
+                        <div className="p-2 bg-[#5B172E] rounded-xl text-[#C5A059] shadow-xs shrink-0">
+                            <ClipboardList size={18} />
                         </div>
-                        <div>
-                            <h1 className="text-xl font-black text-gray-900">{isDelegation ? "Delegation Task Assignment" : "Checklist Task Assignment"}</h1>
-                            <p className="text-sm text-gray-500 mt-0.5">Assign one or multiple checklist tasks at once</p>
+                        <div className="min-w-0">
+                            <h1 className="font-serif text-lg sm:text-xl font-bold text-[#431021] leading-tight truncate">{isDelegation ? "Delegation Task Assignment" : "Checklist Task Assignment"}</h1>
+                            <p className="text-xs text-stone-500 mt-0.5">Assign one or multiple tasks at once</p>
                         </div>
                     </div>
-                    <div className="flex items-center gap-3">
+                    <div className="flex items-center justify-end gap-2 shrink-0">
                         <button
+                            type="button"
                             onClick={() => navigate('/checklist/bulk-import')}
-                            className="flex items-center gap-2 px-4 py-2 bg-white border border-purple-200 text-purple-700 font-bold rounded-xl shadow-sm hover:bg-purple-50 transition-all text-sm"
+                            className="flex items-center gap-1.5 px-3 py-1.5 bg-white border border-[#DECDB8] text-[#5B172E] font-bold rounded-xl shadow-2xs hover:bg-[#FAF5EE] transition-all text-xs cursor-pointer"
                         >
-                            <Database size={16} />
+                            <Database size={14} className="text-[#9B783E]" />
                             Bulk Import
                         </button>
-                        <button onClick={() => navigate('/checklist/assign-task')} className="p-2 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-xl transition-all">
+                        <button type="button" onClick={() => navigate('/checklist/assign-task')} className="p-1.5 text-stone-400 hover:text-[#5B172E] hover:bg-[#F3ECE2] rounded-xl transition-all cursor-pointer">
                             <X className="w-5 h-5" />
                         </button>
                     </div>
@@ -972,29 +973,29 @@ export default function ChecklistTask({ mode = "checklist" }) {
                 <button
                     type="button"
                     onClick={addTask}
-                    className="mt-4 w-full flex items-center justify-center gap-2 py-3 border-2 border-dashed border-purple-300 text-purple-600 font-bold rounded-2xl hover:border-purple-500 hover:bg-purple-50 transition-all duration-200 group"
+                    className="mt-3.5 w-full flex items-center justify-center gap-2 py-2.5 border-2 border-dashed border-[#DECDB8] text-[#5B172E] font-bold text-xs sm:text-sm rounded-2xl hover:border-[#5B172E] hover:bg-[#FAF5EE]/60 transition-all duration-200 group cursor-pointer"
                 >
-                    <Plus className="w-5 h-5 group-hover:scale-110 transition-transform" />
+                    <Plus className="w-4 h-4 text-[#9B783E] group-hover:scale-110 transition-transform" />
                     Add Another Task
                 </button>
 
                 {/* Summary & Submit */}
-                <div className="mt-5 bg-white rounded-2xl border border-gray-200 shadow-sm p-4">
+                <div className="mt-3.5 bg-white rounded-2xl border border-[#E8DFD3] shadow-xs p-3.5 sm:p-4">
                     <div className="flex items-center justify-between mb-3">
                         <div>
-                            <p className="text-sm font-bold text-gray-700">{tasks.length} task{tasks.length !== 1 ? 's' : ''} ready to assign</p>
-                            <p className="text-xs text-gray-400 mt-0.5">Recurring tasks will generate multiple entries</p>
+                            <p className="text-xs sm:text-sm font-bold text-[#431021]">{tasks.length} task{tasks.length !== 1 ? 's' : ''} ready to assign</p>
+                            <p className="text-[11px] text-stone-400 mt-0.5">Recurring tasks will generate multiple entries</p>
                         </div>
                         <div className="text-right">
-                            <span className="text-2xl font-black text-purple-600">{tasks.length}</span>
-                            <p className="text-xs text-gray-400">Entries</p>
+                            <span className="text-xl sm:text-2xl font-serif font-bold text-[#5B172E]">{tasks.length}</span>
+                            <p className="text-[11px] text-stone-400">Entries</p>
                         </div>
                     </div>
-                    <div className="flex gap-3">
+                    <div className="flex flex-col xs:flex-row gap-2.5">
                         <button
                             type="button"
                             onClick={() => navigate('/checklist/assign-task')}
-                            className="flex-1 py-3 bg-gray-100 text-gray-700 font-bold rounded-xl hover:bg-gray-200 transition-all flex items-center justify-center gap-2"
+                            className="xs:flex-1 py-2.5 bg-[#FAF6F0] border border-[#E8DFD3] text-stone-700 font-bold text-xs sm:text-sm rounded-xl hover:bg-[#F3ECE2] transition-all flex items-center justify-center gap-2 cursor-pointer"
                         >
                             <X className="w-4 h-4" /> Cancel
                         </button>
@@ -1002,12 +1003,12 @@ export default function ChecklistTask({ mode = "checklist" }) {
                             type="button"
                             onClick={handlePreview}
                             disabled={isSubmitting}
-                            className="flex-grow py-3 bg-purple-600 hover:bg-purple-700 text-white font-bold rounded-xl shadow-md transform transition-all active:scale-95 disabled:opacity-70 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                            className="xs:flex-[2] py-2.5 bg-[#5B172E] hover:bg-[#431021] text-white font-bold text-xs sm:text-sm rounded-xl shadow-sm transform transition-all active:scale-95 disabled:opacity-70 disabled:cursor-not-allowed flex items-center justify-center gap-2 cursor-pointer"
                         >
                             {isSubmitting ? (
-                                <><Loader2 size={18} className="animate-spin" /> Generating...</>
+                                <><Loader2 size={16} className="animate-spin" /> Generating...</>
                             ) : (
-                                <><Calendar size={18} /> Preview Tasks</>
+                                <><Calendar size={16} className="text-[#C5A059]" /> Preview Tasks</>
                             )}
                         </button>
                     </div>
@@ -1016,16 +1017,16 @@ export default function ChecklistTask({ mode = "checklist" }) {
 
             {/* Preview Modal */}
             {showPreviewModal && (
-                <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4 backdrop-blur-sm">
-                    <div className="bg-white rounded-2xl shadow-2xl max-w-2xl w-full max-h-[80vh] flex flex-col">
-                        <div className="p-5 border-b border-gray-100 flex justify-between items-center bg-gray-50 rounded-t-2xl">
-                            <h3 className="text-lg font-bold text-gray-800">Confirm Task Assignment</h3>
+                <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-[70] p-2.5 sm:p-4 backdrop-blur-xs">
+                    <div className="bg-white rounded-2xl shadow-2xl max-w-2xl w-full max-h-[90dvh] flex flex-col overflow-hidden">
+                        <div className="p-4 sm:p-5 border-b border-gray-100 flex justify-between items-center bg-gray-50 rounded-t-2xl shrink-0">
+                            <h3 className="text-base sm:text-lg font-bold text-gray-800">Confirm Task Assignment</h3>
                             <button onClick={() => setShowPreviewModal(false)} className="p-2 hover:bg-gray-200 rounded-full transition-all">
                                 <X className="h-5 w-5 text-gray-500" />
                             </button>
                         </div>
-                        <div className="p-5 overflow-y-auto flex-1">
-                            <div className="mb-4 bg-purple-50 text-purple-800 p-4 rounded-xl flex items-start gap-3">
+                        <div className="p-4 sm:p-5 overflow-y-auto flex-1">
+                            <div className="mb-4 bg-purple-50 text-purple-800 p-3 sm:p-4 rounded-xl flex items-start gap-3">
                                 <FileCheck className="h-5 w-5 mt-0.5 flex-shrink-0" />
                                 <div>
                                     <p className="font-bold">Summary</p>
@@ -1035,7 +1036,7 @@ export default function ChecklistTask({ mode = "checklist" }) {
                             </div>
                             <div className="space-y-2">
                                 {allGeneratedTasks.slice(0, 20).map((task, index) => (
-                                    <div key={index} className="flex items-center gap-3 p-3 border border-gray-100 rounded-xl hover:bg-gray-50 text-sm">
+                                    <div key={index} className="flex flex-wrap items-center gap-2 sm:gap-3 p-3 border border-gray-100 rounded-xl hover:bg-gray-50 text-sm">
                                         <Calendar className="h-4 w-4 text-gray-400 flex-shrink-0" />
                                         <span className="font-medium text-gray-700">
                                             {new Date(task.dueDate).toLocaleDateString('en-US', { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' })}

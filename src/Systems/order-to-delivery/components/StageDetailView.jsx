@@ -24,7 +24,8 @@ import {
   Hourglass,
   Tag,
   Edit3,
-  Layers
+  Layers,
+  Zap
 } from 'lucide-react';
 import { STAGES, isStageSkipped } from '../types/stages';
 import { StageUpdateModal } from './StageUpdateModal';
@@ -127,54 +128,52 @@ export const StageDetailView = ({
   };
 
   return (
-    <div className="space-y-4">
-      {/* CLEAN STAGE HEADER */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2 border-b border-[#E8DFD3]">
-        <div className="flex items-center gap-3">
+    <div className="space-y-3">
+      {/* COMBINED STAGE HEADER & PENDING / HISTORY TABS */}
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 pb-2.5 border-b border-[#E8DFD3]">
+        <div className="flex items-center gap-2.5 min-w-0">
           <span className="w-8 h-8 rounded-xl bg-[#5B172E] text-white flex items-center justify-center font-serif font-bold text-sm shadow-xs shrink-0">
             {currentStageIndex + 1}
           </span>
-          <div>
-            <h2 className="font-serif text-xl sm:text-2xl font-bold text-[#431021] leading-tight">
-              {isCuttingPage ? 'Cutting' : isMarkingPage ? 'Marking' : currentStage.name}
-            </h2>
-            <p className="text-xs text-stone-500 mt-0.5">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+              <h2 className="font-serif text-lg sm:text-xl font-bold text-[#431021] leading-tight">
+                {isCuttingPage ? 'Cutting' : isMarkingPage ? 'Marking' : currentStage.name}
+              </h2>
+              <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-white border border-[#DECDB8] text-stone-700 shadow-2xs shrink-0">
+                Active: <strong className="text-[#5B172E] font-bold">{pendingOrders.length}</strong>
+              </span>
+            </div>
+            <p className="text-xs text-stone-500 mt-0.5 truncate">
               {currentStage.description}
             </p>
           </div>
         </div>
 
-        {/* Live Pending Counter Badge */}
-        <div className="flex items-center gap-2 self-start sm:self-auto">
-          <span className="text-xs font-semibold px-3 py-1 rounded-xl bg-white border border-[#DECDB8] text-stone-700 shadow-2xs">
-            Active in Stage: <strong className="text-[#5B172E] font-bold">{pendingOrders.length}</strong>
-          </span>
+        {/* Inline Pending & History Switcher */}
+        <div className="inline-flex items-center bg-white p-1 rounded-xl border border-[#E8DFD3] shadow-2xs self-start lg:self-auto shrink-0">
+          <button
+            onClick={() => setStageTab('pending')}
+            className={`flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${stageTab === 'pending'
+                ? 'bg-[#5B172E] text-white shadow-xs'
+                : 'text-stone-600 hover:text-stone-900'
+              }`}
+          >
+            <Hourglass className="w-3.5 h-3.5" />
+            <span>Pending ({pendingOrders.length})</span>
+          </button>
+
+          <button
+            onClick={() => setStageTab('history')}
+            className={`flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${stageTab === 'history'
+                ? 'bg-[#5B172E] text-white shadow-xs'
+                : 'text-stone-600 hover:text-stone-900'
+              }`}
+          >
+            <HistoryIcon className="w-3.5 h-3.5" />
+            <span>History ({historyOrders.length})</span>
+          </button>
         </div>
-      </div>
-
-      {/* PENDING & HISTORY TABS */}
-      <div className="flex items-center space-x-2 border-b border-[#E8DFD3] pb-1">
-        <button
-          onClick={() => setStageTab('pending')}
-          className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all ${stageTab === 'pending'
-              ? 'bg-[#5B172E] text-white shadow-xs'
-              : 'bg-white text-stone-600 hover:text-stone-900 border border-[#DECDB8]'
-            }`}
-        >
-          <Hourglass className="w-4 h-4" />
-          <span>Pending Orders ({pendingOrders.length})</span>
-        </button>
-
-        <button
-          onClick={() => setStageTab('history')}
-          className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all ${stageTab === 'history'
-              ? 'bg-[#5B172E] text-white shadow-xs'
-              : 'bg-white text-stone-600 hover:text-stone-900 border border-[#DECDB8]'
-            }`}
-        >
-          <HistoryIcon className="w-4 h-4" />
-          <span>History ({historyOrders.length})</span>
-        </button>
       </div>
 
       {/* ========================================================= */}
@@ -194,7 +193,7 @@ export const StageDetailView = ({
 
                       {/* 1ST COLUMN: ALL ACTION BUTTONS IN ONE ROW */}
                       <th className="py-3.5 px-3 bg-[#FAF7F2] border-r border-[#DECDB8] text-[#431021] font-extrabold min-w-[135px]">
-                        ⚡ Actions
+                        <span className="inline-flex items-center gap-1"><Zap className="w-3.5 h-3.5 text-[#9B783E]" />Actions</span>
                       </th>
 
                       <th className="py-3.5 px-4 min-w-[170px]">Order ID & Client</th>
@@ -242,7 +241,7 @@ export const StageDetailView = ({
                               {canEditStage ? (
                                 <button
                                   onClick={() => handleOpenUpdateModal(order)}
-                                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-bold text-white bg-gradient-to-r from-[#5B172E] to-[#7A1E3C] hover:from-[#431021] hover:to-[#5B172E] shadow-2xs transition-all active:scale-98 shrink-0"
+                                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-bold text-white bg-gradient-to-r from-[#5B172E] to-[#802243] hover:from-[#431021] hover:to-[#5B172E] shadow-2xs transition-all active:scale-98 shrink-0"
                                   title="Update Stage Parameters"
                                 >
                                   <Edit3 className="w-3.5 h-3.5" />
@@ -520,7 +519,7 @@ export const StageDetailView = ({
                     <div className="flex items-center gap-2 pt-1">
                       <button
                         onClick={() => handleOpenUpdateModal(order)}
-                        className="flex-1 inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-[#5B172E] to-[#7A1E3C] hover:from-[#431021] hover:to-[#5B172E] shadow-2xs active:scale-98 transition-all"
+                        className="flex-1 inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-[#5B172E] to-[#802243] hover:from-[#431021] hover:to-[#5B172E] shadow-2xs active:scale-98 transition-all"
                       >
                         <Edit3 className="w-3.5 h-3.5" />
                         <span>Update</span>
@@ -559,7 +558,7 @@ export const StageDetailView = ({
 
                       {/* 1ST COLUMN: STRICTLY ACTIONS */}
                       <th className="py-3.5 px-3 bg-[#FAF7F2] border-r border-[#DECDB8] text-[#431021] font-extrabold min-w-[75px]">
-                        ⚡ Actions
+                        <span className="inline-flex items-center gap-1"><Zap className="w-3.5 h-3.5 text-[#9B783E]" />Actions</span>
                       </th>
 
                       {/* BASE COLUMNS */}
@@ -764,9 +763,9 @@ export const StageDetailView = ({
                       </span>
                     </div>
 
-                    <div className="flex items-center justify-between text-xs">
-                      <span className="text-stone-700 font-medium truncate max-w-[200px]">{order.designName}</span>
-                      <span className="text-stone-500 font-bold">Size: {order.size || '—'}</span>
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                      <span className="text-stone-700 font-medium break-words min-w-0 flex-1">{order.designName}</span>
+                      <span className="text-stone-500 font-bold shrink-0">Size: {order.size || '—'}</span>
                     </div>
 
                     {/* Planned / Actual / Time Delay */}
@@ -790,9 +789,9 @@ export const StageDetailView = ({
                         const rawVal = stageVals[field.key] ?? order[field.key] ?? order.stageData?.[field.key];
                         const valStr = rawVal !== undefined && rawVal !== null ? String(rawVal).trim() : '—';
                         return (
-                          <div key={field.key} className="flex justify-between text-[11px] gap-2">
+                          <div key={field.key} className="flex justify-between text-[11px] gap-2 min-w-0">
                             <span className="text-stone-500 shrink-0">{field.label}:</span>
-                            <span className="font-medium text-stone-800 text-right truncate max-w-[180px]">{valStr}</span>
+                            <span className="font-medium text-stone-800 text-right break-words min-w-0">{valStr}</span>
                           </div>
                         );
                       })}

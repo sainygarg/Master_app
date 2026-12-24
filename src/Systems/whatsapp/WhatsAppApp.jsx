@@ -43,7 +43,7 @@ export default function WhatsAppApp() {
         className={`flex-1 min-h-0 flex flex-col ${
           isChatInbox
             ? 'overflow-hidden p-0'
-            : 'overflow-y-auto p-3 sm:p-5 md:p-6'
+            : 'overflow-y-auto p-2 sm:p-4'
         }`}
       >
         <Routes>

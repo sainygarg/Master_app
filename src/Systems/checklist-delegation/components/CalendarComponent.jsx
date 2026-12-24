@@ -18,7 +18,7 @@ const CalendarComponent = ({ date, onChange, onClose }) => {
         const firstDayOfMonth = getFirstDayOfMonth(currentMonth.getFullYear(), currentMonth.getMonth());
 
         for (let i = 0; i < firstDayOfMonth; i++) {
-            days.push(<div key={`empty-${i}`} className="h-8 w-8"></div>);
+            days.push(<div key={`empty-${i}`} className="h-8 w-full"></div>);
         }
 
         for (let day = 1; day <= daysInMonth; day++) {
@@ -35,7 +35,7 @@ const CalendarComponent = ({ date, onChange, onClose }) => {
                     key={day}
                     type="button"
                     onClick={() => handleDateClick(day)}
-                    className={`h-8 w-8 rounded-full flex items-center justify-center text-sm transition-colors ${isSelected
+                    className={`h-8 w-full max-w-[2.25rem] mx-auto rounded-full flex items-center justify-center text-sm transition-colors ${isSelected
                             ? "bg-purple-600 text-white font-bold shadow-md"
                             : isToday
                                 ? "bg-purple-50 text-purple-600 border border-purple-200 font-bold"
@@ -50,7 +50,7 @@ const CalendarComponent = ({ date, onChange, onClose }) => {
     };
 
     return (
-        <div className="p-4 bg-white border border-gray-200 rounded-xl shadow-2xl w-72 animate-in fade-in zoom-in duration-200">
+        <div className="p-3 sm:p-4 bg-white border border-gray-200 rounded-xl shadow-2xl w-[min(18rem,calc(100vw-2rem))] animate-in fade-in zoom-in duration-200">
             <div className="flex justify-between items-center mb-4">
                 <button
                     type="button"
@@ -72,7 +72,7 @@ const CalendarComponent = ({ date, onChange, onClose }) => {
             </div>
             <div className="grid grid-cols-7 gap-1 mb-2">
                 {["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"].map((day) => (
-                    <div key={day} className="h-8 w-8 flex items-center justify-center text-xs font-bold text-gray-400 uppercase">
+                    <div key={day} className="h-8 w-full flex items-center justify-center text-xs font-bold text-gray-400 uppercase">
                         {day}
                     </div>
                 ))}

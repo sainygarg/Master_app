@@ -201,9 +201,9 @@ const WorkingDayCalendarPage = () => {
 
     return (
         <AdminLayout>
-            <div className="max-w-7xl mx-auto space-y-4 px-4 pb-10">
+            <div className="max-w-7xl mx-auto space-y-3 px-0 sm:px-2 pb-4">
                 {/* Header Section - Professional & Clean */}
-                <div className="flex flex-col md:flex-row justify-between items-center gap-4 py-6 border-b border-gray-200">
+                <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 py-4 sm:py-6 border-b border-gray-200">
                     <div className="flex items-center gap-3">
                         <div className="p-2 bg-[#5B172E] rounded text-white font-semibold shadow-sm">
                             <List size={22} />
@@ -216,20 +216,20 @@ const WorkingDayCalendarPage = () => {
                         </div>
                     </div>
 
-                    <div className="flex flex-col sm:flex-row items-center gap-4 w-full md:w-auto">
-                        <div className="flex items-center bg-white border border-gray-300 rounded shadow-sm overflow-hidden text-sm w-full sm:w-auto">
-                            <button onClick={prevMonth} className="p-2.5 hover:bg-gray-50 transition-colors border-r border-gray-300 text-gray-600">
+                    <div className="flex flex-col sm:flex-row items-center gap-3 sm:gap-4 w-full md:w-auto">
+                        <div className="flex items-center justify-between bg-white border border-gray-300 rounded shadow-sm overflow-hidden text-sm w-full sm:w-auto">
+                            <button onClick={prevMonth} className="p-2.5 hover:bg-gray-50 transition-colors border-r border-gray-300 text-gray-600 shrink-0">
                                 <ChevronLeft size={18} strokeWidth={2.5} />
                             </button>
-                            <div className="px-6 py-2.5 font-bold text-gray-800 min-w-[160px] text-center tracking-wide">
+                            <div className="px-3 sm:px-6 py-2.5 font-bold text-gray-800 min-w-[130px] sm:min-w-[160px] text-center tracking-wide">
                                 {monthName} {year}
                             </div>
-                            <button onClick={nextMonth} className="p-2.5 hover:bg-gray-50 transition-colors border-l border-gray-300 text-gray-600">
+                            <button onClick={nextMonth} className="p-2.5 hover:bg-gray-50 transition-colors border-l border-gray-300 text-gray-600 shrink-0">
                                 <ChevronRight size={18} strokeWidth={2.5} />
                             </button>
                         </div>
 
-                        <div className="flex gap-3 bg-gray-50 p-2 rounded-lg border border-gray-200 w-full sm:w-auto justify-center">
+                        <div className="flex flex-wrap gap-2 sm:gap-3 bg-gray-50 p-2 rounded-lg border border-gray-200 w-full sm:w-auto justify-center">
                             <LegendItem label="Working" color="bg-emerald-500" />
                             <LegendItem label="Holiday" color="bg-red-500" />
                             <LegendItem label="Off Day" color="bg-gray-300" />
@@ -262,7 +262,7 @@ const WorkingDayCalendarPage = () => {
                             <tbody className="divide-y divide-gray-200">
                                 {loading ? (
                                     <tr>
-                                        <td colSpan="5" className="px-6 py-12 text-center text-gray-400">
+                                        <td colSpan="5" className="px-6 py-6 text-center text-gray-400">
                                             <div className="flex flex-col items-center gap-2">
                                                 <Loader2 className="animate-spin text-blue-500" size={24} />
                                                 <span className="text-xs font-medium uppercase tracking-widest">Fetching Data...</span>
@@ -271,7 +271,7 @@ const WorkingDayCalendarPage = () => {
                                     </tr>
                                 ) : allDaysInMonth.length === 0 ? (
                                     <tr>
-                                        <td colSpan="5" className="px-6 py-12 text-center text-gray-400">
+                                        <td colSpan="5" className="px-6 py-6 text-center text-gray-400">
                                             <span className="text-xs font-bold uppercase tracking-widest">No records available for this period</span>
                                         </td>
                                     </tr>

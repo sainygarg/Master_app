@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Plus, X, Calendar, Clock, CheckCircle, AlertCircle, Filter, Search } from 'lucide-react';
+import { Plus, X, Calendar, Clock, CheckCircle, AlertCircle, Filter, Search, Loader2 } from 'lucide-react';
 import useAuthStore from '../store/authStore';
 import useDataStore from '../store/dataStore';
 import toast from 'react-hot-toast';
@@ -531,9 +531,9 @@ const calculateLeaveCounts = () => {
   const remainingLeaves = calculateRemainingLeaves();
 
   return (
-    <div className="space-y-6 page-content p-6">
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold text-gray-800">Leave Request</h1>
+    <div className="space-y-3 page-content">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-xl sm:text-2xl font-bold text-gray-800">Leave Request</h1>
         <button 
           onClick={() => setShowModal(true)}
           className="inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700"
@@ -643,7 +643,7 @@ const calculateLeaveCounts = () => {
 
       {/* Leave Requests Table */}
       <div className="bg-white rounded-lg shadow border overflow-hidden">
-        <div className="p-6">
+        <div className="p-2.5 sm:p-4">
           <h2 className="text-lg font-bold text-gray-800 mb-4">My Leave Requests</h2>
           {tableLoading ? (
             <div className="flex justify-center py-8">
@@ -698,7 +698,7 @@ const calculateLeaveCounts = () => {
                 </tbody>
               </table>
               {leavesData.length === 0 && (
-                <div className="px-6 py-12 text-center">
+                <div className="px-6 py-6 text-center">
                   <p className="text-gray-500">No leave requests found.</p>
                 </div>
               )}
@@ -709,15 +709,15 @@ const calculateLeaveCounts = () => {
 
       {/* Modal for new leave request - Updated to match LeaveManagement */}
       {showModal && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-lg shadow-lg w-full max-w-md max-h-[90vh] overflow-y-auto scrollbar-hide">
-            <div className="flex justify-between items-center p-6 border-b sticky top-0 bg-white z-10">
-              <h3 className="text-lg font-medium">New Leave Request</h3>
-              <button onClick={() => setShowModal(false)} className="text-gray-500 hover:text-gray-700">
-                <X size={20} />
+        <div className="fixed inset-0 bg-black/50 backdrop-blur-xs flex items-center justify-center z-[70] p-2.5 sm:p-4">
+          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md max-h-[90dvh] flex flex-col overflow-hidden border border-[#E8DFD3]">
+            <div className="flex justify-between items-center px-4 py-3 border-b border-[#E8DFD3] bg-[#FAF6F0] shrink-0">
+              <h3 className="font-serif text-base sm:text-lg font-bold text-[#431021]">New Leave Request</h3>
+              <button type="button" onClick={() => setShowModal(false)} className="p-1.5 rounded-lg text-stone-500 hover:text-[#5B172E] hover:bg-white cursor-pointer">
+                <X size={18} />
               </button>
             </div>
-            <form onSubmit={handleSubmit} className="p-6 space-y-4">
+            <form onSubmit={handleSubmit} className="p-3.5 sm:p-5 space-y-3.5 overflow-y-auto flex-1">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Employee Name *</label>
                 <input
@@ -783,7 +783,7 @@ const calculateLeaveCounts = () => {
                 </select>
               </div>
 
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">From Date *</label>
                   <input
@@ -846,15 +846,7 @@ const calculateLeaveCounts = () => {
                 >
                   {submitting ? (
                     <div className="flex items-center">
-                      <svg 
-                        className="animate-spin h-4 w-4 text-white mr-2" 
-                        xmlns="http://www.w3.org/2000/svg" 
-                        fill="none" 
-                        viewBox="0 0 24 24"
-                      >
-                        <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                        <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                      </svg>
+                      <Loader2 className="animate-spin h-4 w-4 text-white mr-2" />
                       <span>Submitting...</span>
                     </div>
                   ) : 'Submit Request'}

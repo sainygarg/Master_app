@@ -125,9 +125,9 @@ export default function StatisticsCards({
               LIVE
             </div>
           </div>
-          <div className="p-6 flex-1 flex flex-col justify-center">
+          <div className="p-4 sm:p-6 flex-1 flex flex-col justify-center">
             {/* Single layout for all screen sizes - Circle left, Legend right */}
-            <div className="flex flex-col xs:flex-row items-center gap-8 justify-center lg:justify-between">
+            <div className="flex flex-col xs:flex-row items-center gap-4 sm:gap-8 justify-center lg:justify-between">
               {/* Circular Progress - Left */}
               <div className="relative w-32 h-32 sm:w-40 sm:h-40 shrink-0">
                 <svg className="w-full h-full transform -rotate-90" viewBox="0 0 100 100">

@@ -51,10 +51,10 @@ export const ClientBookView = ({
     : clients[0];
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-3.5">
       
       {/* Top Banner */}
-      <div className="bg-white rounded-2xl p-5 border border-[#E8DFD3] shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+      <div className="bg-white rounded-2xl p-3.5 sm:p-4 border border-[#E8DFD3] shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
         <div>
           <div className="flex items-center gap-2">
             <h2 className="font-serif text-xl sm:text-2xl font-bold text-[#431021]">
@@ -79,10 +79,10 @@ export const ClientBookView = ({
       </div>
 
       {/* Main Grid: Left Client List, Right Client Profile */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-3.5 sm:gap-4">
         
         {/* Left Column: Client List (4 Cols) */}
-        <div className="lg:col-span-4 bg-white rounded-2xl p-4 border border-[#E8DFD3] shadow-xs flex flex-col h-[700px]">
+        <div className="lg:col-span-4 bg-white rounded-2xl p-3.5 border border-[#E8DFD3] shadow-xs flex flex-col max-h-[340px] lg:max-h-none lg:h-[580px]">
           <div className="relative mb-3">
             <Search className="w-4 h-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
@@ -111,7 +111,7 @@ export const ClientBookView = ({
                   <div className="flex items-center justify-between">
                     <div className="flex items-center space-x-3">
                       <div className={`w-9 h-9 rounded-full flex items-center justify-center font-serif font-bold text-xs ${
-                        isSelected ? 'bg-[#5B172E] text-white' : 'bg-[#F2ECE1] text-[#5B172E]'
+                        isSelected ? 'bg-[#5B172E] text-white' : 'bg-[#F3ECE2] text-[#5B172E]'
                       }`}>
                         {client.name.substring(0, 2).toUpperCase()}
                       </div>
@@ -136,7 +136,7 @@ export const ClientBookView = ({
         </div>
 
         {/* Right Column: Client Profile & Orders (8 Cols) */}
-        <div className="lg:col-span-8 bg-white rounded-2xl p-6 border border-[#E8DFD3] shadow-xs space-y-6">
+        <div className="lg:col-span-8 bg-white rounded-2xl p-3.5 sm:p-4 border border-[#E8DFD3] shadow-xs space-y-4 min-w-0">
           {activeClient ? (
             <>
               {/* Profile Header */}
@@ -206,7 +206,7 @@ export const ClientBookView = ({
                         </div>
                       </div>
 
-                      <div className="flex items-center gap-2 self-end md:self-center">
+                      <div className="flex flex-wrap items-center gap-2 self-stretch md:self-center justify-end">
                         <button
                           onClick={() => onOpenMeasurements(order)}
                           className="px-3 py-1.5 rounded-lg text-xs font-semibold text-stone-700 bg-white border border-[#DECDB8] hover:bg-stone-50 flex items-center gap-1 transition-colors"

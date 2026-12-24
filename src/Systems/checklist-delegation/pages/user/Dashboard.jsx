@@ -1,4 +1,4 @@
-import { Link } from 'lucide-react';
+import { Link, ClipboardList, CheckCircle2, Clock, AlertTriangle } from 'lucide-react';
 "use client"
 
 import { useState } from 'react'
@@ -9,7 +9,7 @@ const UserDashboard = () => {
   const [activeTab, setActiveTab] = useState("tasks")
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-3.5">
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <h1 className="text-2xl font-bold tracking-tight text-green-700 dark:text-green-400">My Dashboard</h1>
         <Link
@@ -24,7 +24,7 @@ const UserDashboard = () => {
         <div className="card border-l-4 border-l-blue-500 shadow-md hover:shadow-lg transition-all">
           <div className="flex flex-row items-center justify-between space-y-0 pb-2 bg-gradient-to-r from-blue-50 to-blue-100 dark:from-blue-950 dark:to-blue-900 rounded-tr-lg p-4 border-b border-blue-200 dark:border-blue-800">
             <h3 className="text-sm font-medium text-blue-700 dark:text-blue-300">Total Tasks</h3>
-            <i className="fas fa-clipboard-list h-4 w-4 text-blue-500"></i>
+            <ClipboardList className="h-4 w-4 text-blue-500" />
           </div>
           <div className="p-4">
             <div className="text-3xl font-bold text-blue-700 dark:text-blue-300">24</div>
@@ -35,7 +35,7 @@ const UserDashboard = () => {
         <div className="card border-l-4 border-l-green-500 shadow-md hover:shadow-lg transition-all">
           <div className="flex flex-row items-center justify-between space-y-0 pb-2 bg-gradient-to-r from-green-50 to-green-100 dark:from-green-950 dark:to-green-900 rounded-tr-lg p-4 border-b border-green-200 dark:border-green-800">
             <h3 className="text-sm font-medium text-green-700 dark:text-green-300">Completed</h3>
-            <i className="fas fa-check-circle h-4 w-4 text-green-500"></i>
+            <CheckCircle2 className="h-4 w-4 text-green-500" />
           </div>
           <div className="p-4">
             <div className="text-3xl font-bold text-green-700 dark:text-green-300">18</div>
@@ -46,7 +46,7 @@ const UserDashboard = () => {
         <div className="card border-l-4 border-l-amber-500 shadow-md hover:shadow-lg transition-all">
           <div className="flex flex-row items-center justify-between space-y-0 pb-2 bg-gradient-to-r from-amber-50 to-amber-100 dark:from-amber-950 dark:to-amber-900 rounded-tr-lg p-4 border-b border-amber-200 dark:border-amber-800">
             <h3 className="text-sm font-medium text-amber-700 dark:text-amber-300">Pending</h3>
-            <i className="fas fa-clock h-4 w-4 text-amber-500"></i>
+            <Clock className="h-4 w-4 text-amber-500" />
           </div>
           <div className="p-4">
             <div className="text-3xl font-bold text-amber-700 dark:text-amber-300">5</div>
@@ -57,7 +57,7 @@ const UserDashboard = () => {
         <div className="card border-l-4 border-l-red-500 shadow-md hover:shadow-lg transition-all">
           <div className="flex flex-row items-center justify-between space-y-0 pb-2 bg-gradient-to-r from-red-50 to-red-100 dark:from-red-950 dark:to-red-900 rounded-tr-lg p-4 border-b border-red-200 dark:border-red-800">
             <h3 className="text-sm font-medium text-red-700 dark:text-red-300">Overdue</h3>
-            <i className="fas fa-exclamation-triangle h-4 w-4 text-red-500"></i>
+            <AlertTriangle className="h-4 w-4 text-red-500" />
           </div>
           <div className="p-4">
             <div className="text-3xl font-bold text-red-700 dark:text-red-300">1</div>
@@ -68,9 +68,9 @@ const UserDashboard = () => {
 
       {/* Task Navigation Tabs */}
       <div className="w-full overflow-hidden rounded-lg border border-gray-200 dark:border-gray-800">
-        <div className="grid grid-cols-3">
+        <div className="flex overflow-x-auto no-scrollbar sm:grid sm:grid-cols-3">
           <button
-            className={`py-3 text-center font-medium transition-colors ${taskView === "recent"
+            className={`flex-1 py-2.5 sm:py-3 px-3 text-xs sm:text-sm text-center font-medium whitespace-nowrap shrink-0 transition-colors ${taskView === "recent"
               ? "bg-blue-600 text-white"
               : "bg-gray-100 text-gray-600 hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700"
               }`}
@@ -79,7 +79,7 @@ const UserDashboard = () => {
             Recent Tasks
           </button>
           <button
-            className={`py-3 text-center font-medium transition-colors ${taskView === "upcoming"
+            className={`flex-1 py-2.5 sm:py-3 px-3 text-xs sm:text-sm text-center font-medium whitespace-nowrap shrink-0 transition-colors ${taskView === "upcoming"
               ? "bg-blue-600 text-white"
               : "bg-gray-100 text-gray-600 hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700"
               }`}
@@ -88,7 +88,7 @@ const UserDashboard = () => {
             Upcoming Tasks
           </button>
           <button
-            className={`py-3 text-center font-medium transition-colors ${taskView === "overdue"
+            className={`flex-1 py-2.5 sm:py-3 px-3 text-xs sm:text-sm text-center font-medium whitespace-nowrap shrink-0 transition-colors ${taskView === "overdue"
               ? "bg-blue-600 text-white"
               : "bg-gray-100 text-gray-600 hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700"
               }`}

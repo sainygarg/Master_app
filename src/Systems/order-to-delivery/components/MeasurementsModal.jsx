@@ -51,17 +51,17 @@ export const MeasurementsModal = ({ order, isOpen, onClose, onSaveMeasurements, 
       <div className="bg-[#FAF8F5] border border-[#E2D5C3] rounded-2xl w-full max-w-4xl max-h-[92vh] flex flex-col shadow-2xl overflow-hidden my-auto animate-in fade-in zoom-in-95 duration-200">
         
         {/* Header */}
-        <div className="px-6 py-4 bg-white border-b border-[#E8DFD3] flex items-center justify-between">
-          <div className="flex items-center space-x-3">
-            <div className="w-10 h-10 rounded-full bg-[#5B172E] text-[#FAF6F0] flex items-center justify-center shadow-xs">
-              <Ruler className="w-5 h-5 text-[#C5A059]" />
+        <div className="px-4 py-3.5 sm:px-6 sm:py-4 bg-white border-b border-[#E8DFD3] flex items-center justify-between gap-2">
+          <div className="flex items-center space-x-3 min-w-0">
+            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-[#5B172E] text-[#FAF6F0] flex items-center justify-center shadow-xs shrink-0">
+              <Ruler className="w-4 h-4 sm:w-5 sm:h-5 text-[#C5A059]" />
             </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h2 className="font-serif text-lg sm:text-xl font-bold text-[#431021]">
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                <h2 className="font-serif text-base sm:text-xl font-bold text-[#431021]">
                   Digital Measurement Book
                 </h2>
-                <span className="px-2 py-0.5 text-xs font-bold rounded-md bg-[#F2ECE1] text-[#9B783E]">
+                <span className="px-2 py-0.5 text-xs font-bold rounded-md bg-[#F3ECE2] text-[#9B783E]">
                   {order.id}
                 </span>
                 {isReadOnly && (
@@ -70,13 +70,13 @@ export const MeasurementsModal = ({ order, isOpen, onClose, onSaveMeasurements, 
                   </span>
                 )}
               </div>
-              <p className="text-xs text-stone-500">
+              <p className="text-[11px] sm:text-xs text-stone-500 truncate">
                 Client: {order.clientName} • Measured for: {order.designName}
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 shrink-0">
             <button
               onClick={onClose}
               className="p-1.5 text-stone-400 hover:text-stone-700 hover:bg-stone-200/50 rounded-lg transition-colors"
@@ -87,28 +87,28 @@ export const MeasurementsModal = ({ order, isOpen, onClose, onSaveMeasurements, 
         </div>
 
         {/* Category Switcher Tabs */}
-        <div className="bg-[#FAF6F0] px-6 py-3 border-b border-[#E8DFD3] flex items-center justify-between">
-          <div className="flex items-center gap-2">
+        <div className="bg-[#FAF6F0] px-4 sm:px-6 py-3 border-b border-[#E8DFD3] flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <button
               onClick={() => setActiveCategory('upper')}
-              className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all ${
+              className={`px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all ${
                 activeCategory === 'upper'
                   ? 'bg-[#5B172E] text-white shadow-xs'
                   : 'bg-white text-stone-700 border border-[#DECDB8] hover:bg-stone-50'
               }`}
             >
-              1. Upper Body ({UPPER_BODY_MEASUREMENTS.length} Parameters)
+              1. Upper Body ({UPPER_BODY_MEASUREMENTS.length} Points)
             </button>
 
             <button
               onClick={() => setActiveCategory('lower')}
-              className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all ${
+              className={`px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all ${
                 activeCategory === 'lower'
                   ? 'bg-[#5B172E] text-white shadow-xs'
                   : 'bg-white text-stone-700 border border-[#DECDB8] hover:bg-stone-50'
               }`}
             >
-              2. Lower Body ({LOWER_BODY_MEASUREMENTS.length} Parameters)
+              2. Lower Body ({LOWER_BODY_MEASUREMENTS.length} Points)
             </button>
           </div>
 
@@ -118,7 +118,7 @@ export const MeasurementsModal = ({ order, isOpen, onClose, onSaveMeasurements, 
         </div>
 
         {/* Body Form */}
-        <div className="flex-1 overflow-y-auto p-5 sm:p-6 space-y-6">
+        <div className="flex-1 overflow-y-auto p-3.5 sm:p-6 space-y-5 sm:space-y-6">
           
           {/* Photos / Fitting preview (like Image 1 in user mockup) */}
           <div className="bg-white rounded-2xl p-4 border border-[#E8DFD3] shadow-xs flex flex-col sm:flex-row items-center gap-4">
@@ -153,7 +153,7 @@ export const MeasurementsModal = ({ order, isOpen, onClose, onSaveMeasurements, 
                 <span className="text-xs text-stone-400">Tape measure snug fit</span>
               </div>
 
-              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3">
+              <div className="grid grid-cols-1 xs:grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3">
                 {UPPER_BODY_MEASUREMENTS.map((m, idx) => (
                   m.isDropdownWithSize ? (
                     <div key={m.id} className="bg-[#FAF8F5] p-2.5 rounded-xl border border-[#DECDB8] hover:border-[#9B783E] transition-colors">
@@ -223,7 +223,7 @@ export const MeasurementsModal = ({ order, isOpen, onClose, onSaveMeasurements, 
                 <span className="text-xs text-stone-400">Tape measure snug fit</span>
               </div>
 
-              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+              <div className="grid grid-cols-1 xs:grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
                 {LOWER_BODY_MEASUREMENTS.map((m, idx) => (
                   <div key={m.id} className="bg-[#FAF8F5] p-2.5 rounded-xl border border-[#DECDB8] hover:border-[#9B783E] transition-colors">
                     <label className="block text-xs font-semibold text-stone-700 mb-1 truncate">
@@ -250,7 +250,7 @@ export const MeasurementsModal = ({ order, isOpen, onClose, onSaveMeasurements, 
         </div>
 
         {/* Footer Actions */}
-        <div className="px-6 py-4 bg-white border-t border-[#E8DFD3] flex items-center justify-between">
+        <div className="px-4 py-3.5 sm:px-6 sm:py-4 bg-white border-t border-[#E8DFD3] flex flex-wrap items-center justify-between gap-2">
           <div>
             {isSavedNotice && (
               <span className="text-xs font-bold text-emerald-600 flex items-center gap-1 animate-in fade-in">

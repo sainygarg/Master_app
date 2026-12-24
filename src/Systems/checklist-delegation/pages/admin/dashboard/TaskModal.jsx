@@ -138,10 +138,10 @@ const TaskModal = ({ isOpen, onClose, type, title, dashboardType, staffFilter, d
           initial={{ opacity: 0, scale: 0.95, y: 20 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.95, y: 20 }}
-          className="relative w-full max-w-4xl max-h-[85vh] bg-white rounded-3xl shadow-2xl overflow-hidden flex flex-col border border-gray-100"
+          className="relative w-full max-w-4xl max-h-[90dvh] bg-white rounded-2xl sm:rounded-3xl shadow-2xl overflow-hidden flex flex-col border border-gray-100"
         >
           {/* Header */}
-          <div className={`p-6 border-b bg-gradient-to-r ${getHeaderGradient()} flex items-center justify-between`}>
+          <div className={`p-4 sm:p-6 border-b bg-gradient-to-r ${getHeaderGradient()} flex items-center justify-between gap-2`}>
             <div className="flex items-center gap-4">
               <div className="p-3 bg-white rounded-2xl shadow-sm">
                 {getHeaderIcon()}
@@ -205,9 +205,9 @@ const TaskModal = ({ isOpen, onClose, type, title, dashboardType, staffFilter, d
                     initial={{ opacity: 0, y: 10 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: (idx % limit) * 0.02 }}
-                    className="p-4 bg-white border border-gray-100 rounded-2xl hover:border-purple-200 hover:shadow-md transition-all group/item"
+                    className="p-3 sm:p-4 bg-white border border-gray-100 rounded-2xl hover:border-purple-200 hover:shadow-md transition-all group/item"
                   >
-                    <div className="grid grid-cols-12 items-center gap-4">
+                    <div className="grid grid-cols-12 items-center gap-3 sm:gap-4">
                       <div className="col-span-12 md:col-span-6">
                         <div className="flex items-start gap-3">
                           <div className={`p-2 rounded-xl border ${getStatusColor(task.status)} shrink-0`}>
@@ -238,16 +238,16 @@ const TaskModal = ({ isOpen, onClose, type, title, dashboardType, staffFilter, d
                         </div>
                       </div>
 
-                      <div className="col-span-6 md:col-span-3 flex md:justify-center">
-                        <div className="flex items-center gap-2">
-                          <div className="w-7 h-7 rounded-full bg-gradient-to-tr from-gray-100 to-gray-200 flex items-center justify-center border border-white shadow-sm overflow-hidden">
+                      <div className="col-span-6 md:col-span-3 flex md:justify-center min-w-0">
+                        <div className="flex items-center gap-2 min-w-0">
+                          <div className="w-7 h-7 shrink-0 rounded-full bg-gradient-to-tr from-gray-100 to-gray-200 flex items-center justify-center border border-white shadow-sm overflow-hidden">
                             {task.profile_image ? (
                               <img src={task.profile_image} className="w-full h-full object-cover" />
                             ) : (
                               <User className="w-3.5 h-3.5 text-gray-400" />
                             )}
                           </div>
-                          <span className="text-xs font-bold text-gray-600">{task.assignedTo}</span>
+                          <span className="text-xs font-bold text-gray-600 truncate">{task.assignedTo}</span>
                         </div>
                       </div>
 

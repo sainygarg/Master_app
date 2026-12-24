@@ -16,9 +16,11 @@ import {
   RefreshCw,
   ShoppingBag,
   ChevronRight,
-  Building2,
   UserCheck,
-  FileSpreadsheet
+  FileSpreadsheet,
+  Users,
+  Zap,
+  Settings
 } from 'lucide-react';
 import supabase from '../config/supabaseClient';
 import { useUnifiedAuth } from '../auth/UnifiedAuthContext';
@@ -247,51 +249,45 @@ export default function MasterExecutiveDashboard() {
   const visibleModulesCount = [canSeePC, (canSeeChecklist || canSeeDelegation), canSeeOTD].filter(Boolean).length;
 
   return (
-    <div className="min-h-screen bg-[#FAF6F0] text-stone-800 p-3 sm:p-5 md:p-6 lg:p-8 font-sans selection:bg-[#C5A059]/20">
-      <div className="max-w-[1600px] mx-auto space-y-4 sm:space-y-6">
+    <div className="w-full min-w-0 text-stone-800 font-sans selection:bg-[#C5A059]/20">
+      <div className="w-full space-y-3 sm:space-y-4">
 
         {/* =========================================================================
-            HEADER BAR: Luxury Title + Company & Live Sync Controls
+            HEADER BAR: Luxury Title + Live Sync Control
         ========================================================================= */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#E8DFD3]">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#5B172E] to-[#431021] border border-[#C5A059]/40 flex items-center justify-center shadow-sm">
-              <LayoutDashboard className="w-5 h-5 text-[#C5A059]" />
+        <div className="flex items-center justify-between gap-2.5 pb-2.5 border-b border-[#E8DFD3]">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-br from-[#5B172E] to-[#431021] border border-[#C5A059]/50 flex items-center justify-center shadow-sm shrink-0">
+              <LayoutDashboard className="w-4 h-4 text-[#C5A059]" />
             </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h1 className="text-xl sm:text-2xl font-black tracking-tight text-[#431021]">Dashboard</h1>
-                <span className="text-[10px] uppercase font-bold tracking-widest px-2.5 py-0.5 rounded-full bg-[#5B172E]/10 text-[#5B172E] border border-[#5B172E]/20">
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <h1 className="text-base sm:text-xl font-black tracking-tight text-[#431021]">Dashboard</h1>
+                <span className="text-[10px] uppercase font-bold tracking-widest px-2 py-0.5 rounded-full bg-[#5B172E]/10 text-[#5B172E] border border-[#5B172E]/20">
                   Live Executive
                 </span>
               </div>
-              <p className="text-xs text-stone-500 font-medium">
-                Sainy Couture Master Operations & Performance Hub
+              <p className="text-[11px] text-stone-500 font-medium truncate hidden sm:block">
+                Master Operations & Performance Hub
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2 self-start sm:self-auto">
-            <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white border border-[#E8DFD3] text-xs shadow-2xs">
-              <Building2 className="w-3.5 h-3.5 text-[#9B783E]" />
-              <span className="font-bold text-[#431021]">Sainy Couture</span>
-            </div>
-            <button
-              onClick={loadDashboardData}
-              disabled={refreshing}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-[#F3ECE2] border border-[#E8DFD3] text-xs font-bold text-[#5B172E] transition-colors shadow-2xs disabled:opacity-50 cursor-pointer"
-              title="Refresh Live Metrics"
-            >
-              <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin text-[#9B783E]' : ''}`} />
-              <span className="hidden sm:inline">Refresh</span>
-            </button>
-          </div>
+          <button
+            onClick={loadDashboardData}
+            disabled={refreshing}
+            className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white hover:bg-[#F3ECE2] border border-[#E8DFD3] text-xs font-bold text-[#5B172E] transition-colors shadow-2xs disabled:opacity-50 cursor-pointer shrink-0"
+            title="Refresh Live Metrics"
+          >
+            <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin text-[#9B783E]' : ''}`} />
+            <span className="hidden xs:inline">Refresh</span>
+          </button>
         </div>
 
         {/* =========================================================================
             ROW 1: TRI-CARD EXECUTIVE HERO (MIS Score | User Identity | Task Status)
         ========================================================================= */}
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-3 sm:gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-3">
 
           {/* CARD 1: OVERALL MIS SCORE GAUGE (Hidden for now) */}
           {false && (
@@ -343,18 +339,18 @@ export default function MasterExecutiveDashboard() {
             </div>
 
             {/* Bottom Meta */}
-            <div className="pt-3 border-t border-[#E8DFD3] grid grid-cols-3 text-center text-xs">
-              <div>
+            <div className="pt-3 border-t border-[#E8DFD3] grid grid-cols-3 gap-2 text-center text-xs">
+              <div className="min-w-0">
                 <span className="block text-stone-400 text-[10px] font-bold uppercase">Rank</span>
                 <span className="font-black text-[#431021]">#1</span>
               </div>
-              <div>
+              <div className="min-w-0">
                 <span className="block text-stone-400 text-[10px] font-bold uppercase">Dept</span>
-                <span className="font-bold text-[#431021] truncate px-1">
+                <span className="block font-bold text-[#431021] truncate px-1">
                   {user?.designation || user?.department || 'Couture'}
                 </span>
               </div>
-              <div>
+              <div className="min-w-0">
                 <span className="block text-stone-400 text-[10px] font-bold uppercase">Cycle</span>
                 <span className="font-bold text-emerald-700">Active</span>
               </div>
@@ -364,7 +360,7 @@ export default function MasterExecutiveDashboard() {
           )}
 
           {/* CARD 2: PERSONAL & EMPLOYMENT DETAILS */}
-          <div className="md:col-span-6 lg:col-span-6 bg-white border border-[#E8DFD3] rounded-2xl p-4 sm:p-5 flex flex-col justify-between shadow-xs">
+          <div className="md:col-span-6 lg:col-span-6 bg-white border border-[#E8DFD3] rounded-2xl p-3.5 sm:p-4 flex flex-col justify-between shadow-xs">
             <div>
               <div className="flex items-center justify-between pb-3 border-b border-[#E8DFD3]">
                 <div>
@@ -378,7 +374,7 @@ export default function MasterExecutiveDashboard() {
 
               {/* User Identity Header */}
               <div className="flex items-center gap-3.5 mt-3.5">
-                <div className="w-13 h-13 rounded-2xl bg-gradient-to-br from-[#5B172E] to-[#431021] text-white flex items-center justify-center font-serif font-black text-xl border-2 border-[#C5A059]/40 shadow-sm">
+                <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#5B172E] to-[#431021] text-white flex items-center justify-center font-serif font-black text-lg border-2 border-[#C5A059]/40 shadow-sm shrink-0">
                   {(user?.name || user?.username || 'SG').slice(0, 2).toUpperCase()}
                 </div>
                 <div className="min-w-0">
@@ -414,41 +410,10 @@ export default function MasterExecutiveDashboard() {
                 </div>
               </div>
             </div>
-
-            {/* Direct Task Tally Sub-divs */}
-            <div className="grid grid-cols-2 gap-2.5 mt-3 pt-3 border-t border-[#E8DFD3]">
-              <div
-                onClick={() => navigate('/checklist/task')}
-                className="p-3 rounded-xl bg-blue-50 hover:bg-blue-100/70 border border-blue-200 cursor-pointer transition-all group shadow-2xs"
-              >
-                <div className="flex items-center justify-between text-blue-900 font-bold">
-                  <span className="text-[11px]">Checklist Tasks</span>
-                  <ArrowUpRight className="w-3.5 h-3.5 text-blue-700 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
-                </div>
-                <div className="mt-1 flex items-baseline gap-1.5">
-                  <span className="text-lg font-black text-blue-950">{checklistDoneCount}/{checklistTotalCount}</span>
-                  <span className="text-[10px] text-blue-700 font-semibold">Done</span>
-                </div>
-              </div>
-
-              <div
-                onClick={() => navigate('/checklist/delegation')}
-                className="p-3 rounded-xl bg-amber-50 hover:bg-amber-100/70 border border-amber-200 cursor-pointer transition-all group shadow-2xs"
-              >
-                <div className="flex items-center justify-between text-amber-900 font-bold">
-                  <span className="text-[11px]">Delegation Tasks</span>
-                  <ArrowUpRight className="w-3.5 h-3.5 text-amber-700 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
-                </div>
-                <div className="mt-1 flex items-baseline gap-1.5">
-                  <span className="text-lg font-black text-amber-950">{delegationDoneCount}/{delegationTotalCount}</span>
-                  <span className="text-[10px] text-amber-700 font-semibold">Closed</span>
-                </div>
-              </div>
-            </div>
           </div>
 
           {/* CARD 3: TASK COMPLETION & ACHIEVEMENTS */}
-          <div className="md:col-span-6 lg:col-span-6 bg-white border border-[#E8DFD3] rounded-2xl p-4 sm:p-5 flex flex-col justify-between shadow-xs">
+          <div className="md:col-span-6 lg:col-span-6 bg-white border border-[#E8DFD3] rounded-2xl p-3.5 sm:p-4 flex flex-col justify-between shadow-xs">
             <div>
               <div className="flex items-center justify-between pb-3 border-b border-[#E8DFD3]">
                 <div>
@@ -461,21 +426,21 @@ export default function MasterExecutiveDashboard() {
               </div>
 
               {/* 3 Metric Pills */}
-              <div className="grid grid-cols-3 gap-2 mt-4">
-                <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-center">
+              <div className="grid grid-cols-1 xs:grid-cols-3 gap-2 mt-4">
+                <div className="p-2.5 sm:p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-center min-w-0">
                   <CheckCircle2 className="w-4 h-4 text-emerald-700 mx-auto mb-1" />
                   <span className="text-base font-black text-emerald-950 block">{totalTasksCompleted}</span>
-                  <span className="text-[9px] uppercase font-bold text-emerald-700">Completed</span>
+                  <span className="text-[9px] uppercase font-bold text-emerald-700 block truncate">Completed</span>
                 </div>
-                <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-center">
+                <div className="p-2.5 sm:p-3 rounded-xl bg-amber-50 border border-amber-200 text-center min-w-0">
                   <Clock className="w-4 h-4 text-amber-700 mx-auto mb-1" />
                   <span className="text-base font-black text-amber-950 block">{totalTasksPending}</span>
-                  <span className="text-[9px] uppercase font-bold text-amber-700">Pending</span>
+                  <span className="text-[9px] uppercase font-bold text-amber-700 block truncate">Pending</span>
                 </div>
-                <div className="p-3 rounded-xl bg-[#FAF6F0] border border-[#DECDB8] text-center">
+                <div className="p-2.5 sm:p-3 rounded-xl bg-[#FAF6F0] border border-[#DECDB8] text-center min-w-0">
                   <Trophy className="w-4 h-4 text-[#9B783E] mx-auto mb-1" />
                   <span className="text-base font-black text-[#5B172E] block">{misScore}</span>
-                  <span className="text-[9px] uppercase font-bold text-[#9B783E]">Score</span>
+                  <span className="text-[9px] uppercase font-bold text-[#9B783E] block truncate">Score</span>
                 </div>
               </div>
 
@@ -517,7 +482,7 @@ export default function MasterExecutiveDashboard() {
             ROW 2: OPERATIONAL MODULE CARDS (PC, Checklist & Delegation, OTD, Purchase, Karigar Report)
         ========================================================================= */}
         {(canSeePC || canSeeChecklist || canSeeDelegation || canSeeOTD || canSeePurchase || canSeeKarigarReport) && (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-3 sm:gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-3">
 
             {/* SECTION A: PRODUCTION CONTROL (PC) */}
             {canSeePC && (
@@ -542,7 +507,7 @@ export default function MasterExecutiveDashboard() {
                   </div>
 
                   {/* PC Metrics */}
-                  <div className="grid grid-cols-2 gap-2.5 mt-4">
+                  <div className="grid grid-cols-1 xs:grid-cols-2 gap-2.5 mt-4">
                     <div className="p-3 rounded-xl bg-[#FAF6F0] border border-[#E8DFD3]">
                       <span className="text-[10px] text-stone-500 font-bold uppercase block">Active In Stages</span>
                       <span className="text-xl font-black text-[#431021] mt-1 block">{activeOrders.length}</span>
@@ -609,7 +574,7 @@ export default function MasterExecutiveDashboard() {
                   </div>
 
                   {/* Checklist & Delegation Grid */}
-                  <div className="grid grid-cols-2 gap-2.5 mt-4">
+                  <div className="grid grid-cols-1 xs:grid-cols-2 gap-2.5 mt-4">
                     <div className="p-3 rounded-xl bg-blue-50 border border-blue-200">
                       <span className="text-[10px] text-blue-800 font-bold uppercase block">Checklist Pending</span>
                       <span className="text-xl font-black text-blue-950 mt-1 block">{checklistPendingCount}</span>
@@ -657,7 +622,7 @@ export default function MasterExecutiveDashboard() {
                   {canSeeDelegation && (
                     <button
                       onClick={() => navigate('/checklist/delegation')}
-                      className={`py-2 px-3 rounded-xl bg-[#5B172E] hover:bg-[#731D3A] text-xs font-bold text-white transition-colors text-center cursor-pointer shadow-xs ${!canSeeChecklist ? 'col-span-2' : ''}`}
+                      className={`py-2 px-3 rounded-xl bg-[#5B172E] hover:bg-[#802243] text-xs font-bold text-white transition-colors text-center cursor-pointer shadow-xs ${!canSeeChecklist ? 'col-span-2' : ''}`}
                     >
                       Delegations
                     </button>
@@ -689,17 +654,17 @@ export default function MasterExecutiveDashboard() {
                   </div>
 
                   {/* OTD Metrics */}
-                  <div className="grid grid-cols-3 gap-2 mt-4 text-center">
-                    <div className="p-2.5 rounded-xl bg-[#FAF6F0] border border-[#E8DFD3]">
-                      <span className="text-[10px] text-stone-500 font-bold uppercase block">In Production</span>
+                  <div className="grid grid-cols-1 xs:grid-cols-3 gap-2 mt-4 text-center">
+                    <div className="p-2.5 rounded-xl bg-[#FAF6F0] border border-[#E8DFD3] min-w-0">
+                      <span className="text-[10px] text-stone-500 font-bold uppercase block truncate">In Production</span>
                       <span className="text-lg font-black text-[#431021] mt-0.5 block">{activeOrders.length}</span>
                     </div>
-                    <div className="p-2.5 rounded-xl bg-amber-50 border border-amber-200">
-                      <span className="text-[10px] text-amber-800 font-bold uppercase block">Near Due</span>
+                    <div className="p-2.5 rounded-xl bg-amber-50 border border-amber-200 min-w-0">
+                      <span className="text-[10px] text-amber-800 font-bold uppercase block truncate">Near Due</span>
                       <span className="text-lg font-black text-amber-700 mt-0.5 block">{urgentOrders.length}</span>
                     </div>
-                    <div className="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200">
-                      <span className="text-[10px] text-emerald-800 font-bold uppercase block">Delivered</span>
+                    <div className="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 min-w-0">
+                      <span className="text-[10px] text-emerald-800 font-bold uppercase block truncate">Delivered</span>
                       <span className="text-lg font-black text-emerald-700 mt-0.5 block">{deliveredOrders.length}</span>
                     </div>
                   </div>
@@ -709,13 +674,13 @@ export default function MasterExecutiveDashboard() {
                     <span className="text-[10px] uppercase font-bold tracking-wider text-stone-500 block mb-2">
                       Active Stage Breakdown
                     </span>
-                    <div className="grid grid-cols-2 gap-1.5 text-xs">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs">
                       {STAGES.slice(0, 4).map((s) => {
                         const cnt = orders.filter((o) => o.currentStageId === s.id).length;
                         return (
-                          <div key={s.id} className="flex items-center justify-between p-1.5 rounded-lg bg-white border border-[#E8DFD3] text-stone-700">
+                          <div key={s.id} className="flex items-center justify-between gap-2 p-1.5 rounded-lg bg-white border border-[#E8DFD3] text-stone-700 min-w-0">
                             <span className="truncate text-[11px] font-medium">{s.name}</span>
-                            <span className="font-bold text-[#5B172E] px-1.5 py-0.2 rounded bg-[#5B172E]/10 text-[10px]">{cnt}</span>
+                            <span className="font-bold text-[#5B172E] px-1.5 py-0.2 rounded bg-[#5B172E]/10 text-[10px] shrink-0">{cnt}</span>
                           </div>
                         );
                       })}
@@ -725,7 +690,7 @@ export default function MasterExecutiveDashboard() {
 
                 <button
                   onClick={() => navigate('/order-to-delivery/orders')}
-                  className="mt-4 w-full py-2 px-3 rounded-xl bg-[#5B172E] hover:bg-[#731D3A] text-xs font-bold text-white transition-colors flex items-center justify-center gap-1.5 shadow-xs cursor-pointer"
+                  className="mt-4 w-full py-2 px-3 rounded-xl bg-[#5B172E] hover:bg-[#802243] text-xs font-bold text-white transition-colors flex items-center justify-center gap-1.5 shadow-xs cursor-pointer"
                 >
                   <span>View All Orders</span>
                   <ChevronRight className="w-3.5 h-3.5" />
@@ -755,17 +720,17 @@ export default function MasterExecutiveDashboard() {
                     </button>
                   </div>
 
-                  <div className="grid grid-cols-3 gap-2 mt-4 text-center">
-                    <div className="p-2.5 rounded-xl bg-[#FAF6F0] border border-[#E8DFD3]">
-                      <span className="text-[10px] text-stone-500 font-bold uppercase block">Total</span>
+                  <div className="grid grid-cols-1 xs:grid-cols-3 gap-2 mt-4 text-center">
+                    <div className="p-2.5 rounded-xl bg-[#FAF6F0] border border-[#E8DFD3] min-w-0">
+                      <span className="text-[10px] text-stone-500 font-bold uppercase block truncate">Total</span>
                       <span className="text-lg font-black text-[#431021] mt-0.5 block">{purchaseIndents.length}</span>
                     </div>
-                    <div className="p-2.5 rounded-xl bg-amber-50 border border-amber-200">
-                      <span className="text-[10px] text-amber-800 font-bold uppercase block">In Progress</span>
+                    <div className="p-2.5 rounded-xl bg-amber-50 border border-amber-200 min-w-0">
+                      <span className="text-[10px] text-amber-800 font-bold uppercase block truncate">In Progress</span>
                       <span className="text-lg font-black text-amber-700 mt-0.5 block">{purchasePendingCount}</span>
                     </div>
-                    <div className="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200">
-                      <span className="text-[10px] text-emerald-800 font-bold uppercase block">Completed</span>
+                    <div className="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 min-w-0">
+                      <span className="text-[10px] text-emerald-800 font-bold uppercase block truncate">Completed</span>
                       <span className="text-lg font-black text-emerald-700 mt-0.5 block">{purchaseCompletedCount}</span>
                     </div>
                   </div>
@@ -803,7 +768,7 @@ export default function MasterExecutiveDashboard() {
                     </button>
                   </div>
 
-                  <div className="grid grid-cols-2 gap-2.5 mt-4">
+                  <div className="grid grid-cols-1 xs:grid-cols-2 gap-2.5 mt-4">
                     <div className="p-3 rounded-xl bg-[#FAF6F0] border border-[#E8DFD3]">
                       <span className="text-[10px] text-stone-500 font-bold uppercase block">Today's Logs</span>
                       <span className="text-xl font-black text-[#431021] mt-1 block">{todayKarigarCount}</span>
@@ -831,12 +796,12 @@ export default function MasterExecutiveDashboard() {
         )}
 
         {/* =========================================================================
-            ROW 3: STUDIO CALENDAR & QUICK ACTION SHORTCUTS
+            ROW 3: STUDIO HOLIDAYS & SCHEDULE
         ========================================================================= */}
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-3 sm:gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-3">
 
           {/* STUDIO HOLIDAYS & WORKING DAYS (Real Data) */}
-          <div className={`${(canSeeOTD || canSeePC || canSeeChecklist || canSeeDelegation) ? 'md:col-span-6' : 'md:col-span-12'} bg-white border border-[#E8DFD3] rounded-2xl p-4 sm:p-5 shadow-xs`}>
+          <div className="md:col-span-12 bg-white border border-[#E8DFD3] rounded-2xl p-3.5 sm:p-4 shadow-xs">
             <div className="flex items-center justify-between pb-3 border-b border-[#E8DFD3]">
               <div className="flex items-center gap-2">
                 <Calendar className="w-4 h-4 text-[#9B783E]" />
@@ -872,65 +837,6 @@ export default function MasterExecutiveDashboard() {
               )}
             </div>
           </div>
-
-          {/* QUICK ACTIONS & SHORTCUTS */}
-          {(canSeeOTD || canSeePC || canSeeChecklist || canSeeDelegation) && (
-            <div className="md:col-span-6 bg-white border border-[#E8DFD3] rounded-2xl p-4 sm:p-5 shadow-xs">
-              <div className="flex items-center justify-between pb-3 border-b border-[#E8DFD3]">
-                <div className="flex items-center gap-2">
-                  <Sparkles className="w-4 h-4 text-[#9B783E]" />
-                  <h3 className="text-sm font-bold text-[#431021]">Quick Action Hub</h3>
-                </div>
-                <span className="text-xs text-stone-400 font-medium">1-Click Jump</span>
-              </div>
-
-              <div className="grid grid-cols-2 gap-2.5 mt-4">
-                {canSeeOTD && (
-                  <button
-                    onClick={() => navigate('/order-to-delivery/orders')}
-                    className="p-3 rounded-xl bg-[#FAF6F0] hover:bg-[#F3ECE2] border border-[#E8DFD3] text-left transition-all group shadow-2xs cursor-pointer"
-                  >
-                    <ShoppingBag className="w-4 h-4 text-[#5B172E] mb-1.5 group-hover:scale-110 transition-transform" />
-                    <span className="text-xs font-bold text-[#431021] block">Orders Hub</span>
-                    <span className="text-[10px] text-stone-500">All active client garments</span>
-                  </button>
-                )}
-
-                {canSeePC && (
-                  <button
-                    onClick={() => navigate('/pc')}
-                    className="p-3 rounded-xl bg-[#FAF6F0] hover:bg-[#F3ECE2] border border-[#E8DFD3] text-left transition-all group shadow-2xs cursor-pointer"
-                  >
-                    <Layers className="w-4 h-4 text-indigo-700 mb-1.5 group-hover:scale-110 transition-transform" />
-                    <span className="text-xs font-bold text-[#431021] block">PC Schedule</span>
-                    <span className="text-[10px] text-stone-500">Stage target tracker</span>
-                  </button>
-                )}
-
-                {canSeeChecklist && (
-                  <button
-                    onClick={() => navigate('/checklist/task')}
-                    className="p-3 rounded-xl bg-[#FAF6F0] hover:bg-[#F3ECE2] border border-[#E8DFD3] text-left transition-all group shadow-2xs cursor-pointer"
-                  >
-                    <ClipboardCheck className="w-4 h-4 text-emerald-700 mb-1.5 group-hover:scale-110 transition-transform" />
-                    <span className="text-xs font-bold text-[#431021] block">Submit Tasks</span>
-                    <span className="text-[10px] text-stone-500">Execute checklist items</span>
-                  </button>
-                )}
-
-                {canSeeDelegation && (
-                  <button
-                    onClick={() => navigate('/checklist/delegation')}
-                    className="p-3 rounded-xl bg-[#FAF6F0] hover:bg-[#F3ECE2] border border-[#E8DFD3] text-left transition-all group shadow-2xs cursor-pointer"
-                  >
-                    <UserCheck className="w-4 h-4 text-amber-700 mb-1.5 group-hover:scale-110 transition-transform" />
-                    <span className="text-xs font-bold text-[#431021] block">Delegations</span>
-                    <span className="text-[10px] text-stone-500">Assigned responsibility</span>
-                  </button>
-                )}
-              </div>
-            </div>
-          )}
 
         </div>
 

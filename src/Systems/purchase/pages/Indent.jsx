@@ -189,7 +189,7 @@ export default function Indent() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-3.5">
       <div className="bg-white rounded-2xl p-5 border border-[#E8DFD3] shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="font-serif text-xl sm:text-2xl font-bold text-[#431021] flex items-center gap-2">
@@ -205,7 +205,7 @@ export default function Indent() {
           <button
             type="button"
             onClick={openModal}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-white bg-gradient-to-r from-[#5B172E] to-[#781F3E] hover:from-[#431021] hover:to-[#5B172E] shadow-xs transition-all cursor-pointer shrink-0"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-white bg-gradient-to-r from-[#5B172E] to-[#802243] hover:from-[#431021] hover:to-[#5B172E] shadow-xs transition-all cursor-pointer shrink-0"
           >
             <PlusCircle className="w-4 h-4" />
             <span>+ Create Indent</span>

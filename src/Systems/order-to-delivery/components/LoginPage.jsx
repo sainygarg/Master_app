@@ -8,6 +8,7 @@ import {
   ShieldCheck
 } from 'lucide-react';
 import { loginUser } from '../utils/userAuthService';
+import ThemeSwitcher from '../../../core/components/ThemeSwitcher';
 
 export const LoginPage = ({ onLogin }) => {
   const [username, setUsername] = useState('');
@@ -45,15 +46,20 @@ export const LoginPage = ({ onLogin }) => {
   };
 
   return (
-    <div className="min-h-screen bg-[#FAF6F0] flex flex-col justify-center items-center p-4 sm:p-6 text-stone-800">
+    <div className="relative min-h-[100dvh] bg-[#FAF6F0] flex flex-col justify-center items-center p-4 sm:p-6 text-stone-800 overflow-hidden">
 
-      {/* Background Decorative Blur */}
-      <div className="absolute top-0 left-0 w-full h-full pointer-events-none opacity-40 overflow-hidden">
-        <div className="absolute -top-24 -left-24 w-96 h-96 rounded-full bg-[#EADCCB] blur-3xl"></div>
-        <div className="absolute -bottom-24 -right-24 w-96 h-96 rounded-full bg-[#EADCCB] blur-3xl"></div>
+      {/* Top-Right Theme Switcher */}
+      <div className="absolute top-3 right-3 sm:top-5 sm:right-6 z-20">
+        <ThemeSwitcher variant="segmented" />
       </div>
 
-      <div className="relative w-full max-w-md bg-white rounded-3xl border border-[#E8DFD3] shadow-2xl p-6 sm:p-8 space-y-6 animate-in fade-in zoom-in-95 duration-200">
+      {/* Background Decorative Blur */}
+      <div className="absolute inset-0 pointer-events-none opacity-40 dark:opacity-15 overflow-hidden">
+        <div className="absolute -top-24 -left-24 w-96 h-96 rounded-full bg-[#EADCCB] dark:bg-[#5B172E] blur-3xl"></div>
+        <div className="absolute -bottom-24 -right-24 w-96 h-96 rounded-full bg-[#EADCCB] dark:bg-[#9B783E] blur-3xl"></div>
+      </div>
+
+      <div className="relative w-full max-w-md bg-white rounded-3xl border border-[#E8DFD3] shadow-2xl p-5 sm:p-8 space-y-6 mt-10 sm:mt-0 animate-in fade-in zoom-in-95 duration-200">
 
         {/* Brand Emblem & Logo */}
         <div className="text-center space-y-2">

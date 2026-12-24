@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Search, Clock, CheckCircle, X, Upload } from 'lucide-react';
+import { Search, Clock, CheckCircle, X, Upload, Loader2 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import supabase from '../../../../core/config/supabaseClient';
 
@@ -589,61 +589,56 @@ const _legacyHandleSubmit = async (e) => {
 });
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold text-gray-800">Call Tracker</h1>
-      </div>
+    <div className="space-y-3">
+      <div className="bg-white rounded-xl border border-[#E8DFD3] shadow-xs overflow-hidden">
+        <div className="p-3 sm:p-3.5 border-b border-[#E8DFD3] bg-[#FAF8F5] flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
+          <div className="flex flex-wrap items-center justify-between sm:justify-start gap-2.5">
+            <h1 className="font-serif text-lg sm:text-xl font-bold text-[#431021]">Call Tracker</h1>
+            <div className="inline-flex bg-white p-1 rounded-xl border border-[#E8DFD3]">
+              <button
+                type="button"
+                className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
+                  activeTab === "pending"
+                    ? "bg-[#5B172E] text-white shadow-xs"
+                    : "text-stone-600 hover:text-[#431021]"
+                }`}
+                onClick={() => setActiveTab("pending")}
+              >
+                <Clock size={13} />
+                <span>Pending ({filteredPendingData.length})</span>
+              </button>
+              <button
+                type="button"
+                className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
+                  activeTab === "history"
+                    ? "bg-[#5B172E] text-white shadow-xs"
+                    : "text-stone-600 hover:text-[#431021]"
+                }`}
+                onClick={() => setActiveTab("history")}
+              >
+                <CheckCircle size={13} />
+                <span>History ({filteredHistoryData.length})</span>
+              </button>
+            </div>
+          </div>
 
-      {/* Filter and Search */}
-      <div className="bg-white p-4 rounded-lg shadow flex flex-col md:flex-row md:items-center md:justify-between space-y-4 md:space-y-0 md:space-x-4">
-        <div className="flex flex-1 max-w-md">
-          <div className="relative w-full">
+          <div className="relative w-full lg:w-72">
+            <Search
+              size={15}
+              className="absolute left-3 top-1/2 transform -translate-y-1/2 text-stone-400"
+            />
             <input
               type="text"
-              placeholder="Search by candidate name or enquiry number..."
-              className="w-full pl-10 pr-4 py-2 border border-gray-400 border-opacity-30 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white text-gray-600"
+              placeholder="Search candidate or enquiry no..."
+              className="w-full pl-9 pr-3 py-1.5 text-xs bg-white border border-[#DECDB8] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#5B172E]/20 text-stone-700"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
             />
-            <Search
-              size={20}
-              className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-600 opacity-60"
-            />
           </div>
-        </div>
-      </div>
-
-      {/* Tabs */}
-      <div className="bg-white rounded-lg shadow overflow-hidden">
-        <div className="border-b border-gray-300 border-opacity-20">
-          <nav className="flex -mb-px">
-            <button
-              className={`py-4 px-6 font-medium text-sm border-b-2 ${
-                activeTab === "pending"
-                  ? "border-indigo-500 text-indigo-600"
-                  : "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300"
-              }`}
-              onClick={() => setActiveTab("pending")}
-            >
-              <Clock size={16} className="inline mr-2" />
-              Pending ({filteredPendingData.length})
-            </button>
-            <button
-              className={`py-4 px-6 font-medium text-sm border-b-2 ${
-                activeTab === "history"
-                  ? "border-indigo-500 text-indigo-600"
-                  : "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300"
-              }`}
-              onClick={() => setActiveTab("history")}
-            >
-              <CheckCircle size={16} className="inline mr-2" />
-              History ({filteredHistoryData.length})
-            </button>
-          </nav>
         </div>
 
         {/* Tab Content */}
-        <div className="p-6">
+        <div className="p-2.5 sm:p-3.5">
           {activeTab === "pending" && (
             <div className="overflow-x-auto">
               <table className="min-w-full divide-y divide-gray-200">
@@ -684,7 +679,7 @@ const _legacyHandleSubmit = async (e) => {
                 <tbody className="bg-white divide-y divide-gray-200">
                   {tableLoading ? (
                     <tr>
-                      <td colSpan="9" className="px-6 py-12 text-center">
+                      <td colSpan="9" className="px-6 py-6 text-center">
                         <div className="flex justify-center flex-col items-center">
                           <div className="w-6 h-6 border-4 border-indigo-500 border-dashed rounded-full animate-spin mb-2"></div>
                           <span className="text-gray-600 text-sm">
@@ -695,7 +690,7 @@ const _legacyHandleSubmit = async (e) => {
                     </tr>
                   ) : error ? (
                     <tr>
-                      <td colSpan="9" className="px-6 py-12 text-center">
+                      <td colSpan="9" className="px-6 py-6 text-center">
                         <p className="text-red-500">Error: {error}</p>
                         <button
                           onClick={fetchEnquiryData}
@@ -707,7 +702,7 @@ const _legacyHandleSubmit = async (e) => {
                     </tr>
                   ) : filteredPendingData.length === 0 ? (
                     <tr>
-                      <td colSpan="9" className="px-6 py-12 text-center">
+                      <td colSpan="9" className="px-6 py-6 text-center">
                         <p className="text-gray-500">No pending calls found.</p>
                       </td>
                     </tr>
@@ -804,7 +799,7 @@ const _legacyHandleSubmit = async (e) => {
                 <tbody className="bg-white divide-y divide-gray-200">
                   {tableLoading ? (
                     <tr>
-                      <td colSpan="5" className="px-6 py-12 text-center">
+                      <td colSpan="5" className="px-6 py-6 text-center">
                         <div className="flex justify-center flex-col items-center">
                           <div className="w-6 h-6 border-4 border-indigo-500 border-dashed rounded-full animate-spin mb-2"></div>
                           <span className="text-gray-600 text-sm">
@@ -815,7 +810,7 @@ const _legacyHandleSubmit = async (e) => {
                     </tr>
                   ) : filteredHistoryData.length === 0 ? (
                     <tr>
-                      <td colSpan="5" className="px-6 py-12 text-center">
+                      <td colSpan="5" className="px-6 py-6 text-center">
                         <p className="text-gray-500">No call history found.</p>
                       </td>
                     </tr>
@@ -859,20 +854,21 @@ const _legacyHandleSubmit = async (e) => {
 
       {/* Call Modal */}
       {showModal && selectedItem && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-lg shadow-lg w-full max-w-md">
-            <div className="flex justify-between items-center p-6 border-b border-gray-300">
-              <h3 className="text-lg font-medium text-gray-900">
+        <div className="fixed inset-0 bg-black/50 backdrop-blur-xs flex items-center justify-center z-[70] p-2.5 sm:p-4">
+          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md max-h-[90dvh] flex flex-col overflow-hidden border border-[#E8DFD3]">
+            <div className="flex justify-between items-center px-4 py-3 border-b border-[#E8DFD3] bg-[#FAF6F0] shrink-0">
+              <h3 className="font-serif text-base sm:text-lg font-bold text-[#431021]">
                 Call Tracker
               </h3>
               <button
+                type="button"
                 onClick={() => setShowModal(false)}
-                className="text-gray-500 hover:text-gray-700"
+                className="p-1.5 rounded-lg text-stone-500 hover:text-[#5B172E] hover:bg-white cursor-pointer"
               >
-                <X size={20} />
+                <X size={18} />
               </button>
             </div>
-            <form onSubmit={handleSubmit} className="p-6 space-y-4">
+            <form onSubmit={handleSubmit} className="p-3.5 sm:p-5 space-y-3.5 overflow-y-auto flex-1">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
                   Candidate Enquiry No.
@@ -967,26 +963,7 @@ const _legacyHandleSubmit = async (e) => {
                 >
                   {submitting ? (
                     <div className="flex items-center">
-                      <svg
-                        className="animate-spin h-4 w-4 text-white mr-2"
-                        xmlns="http://www.w3.org/2000/svg"
-                        fill="none"
-                        viewBox="0 0 24 24"
-                      >
-                        <circle
-                          className="opacity-25"
-                          cx="12"
-                          cy="12"
-                          r="10"
-                          stroke="currentColor"
-                          strokeWidth="4"
-                        ></circle>
-                        <path
-                          className="opacity-75"
-                          fill="currentColor"
-                          d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-                        ></path>
-                      </svg>
+                      <Loader2 className="animate-spin h-4 w-4 text-white mr-2" />
                       <span>Submitting...</span>
                     </div>
                   ) : (

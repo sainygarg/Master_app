@@ -93,21 +93,21 @@ export const StageUpdateModal = ({
       <div className="bg-[#FAF8F5] border border-[#E2D5C3] rounded-2xl w-full max-w-2xl max-h-[92vh] flex flex-col shadow-2xl overflow-hidden my-auto animate-in fade-in zoom-in-95 duration-200">
 
         {/* Modal Header */}
-        <div className="px-6 py-4 bg-white border-b border-[#E8DFD3] flex items-center justify-between shrink-0">
-          <div className="flex items-center space-x-3">
-            <div className="w-10 h-10 rounded-full bg-[#5B172E] text-white flex items-center justify-center font-serif font-bold text-base shadow-xs shrink-0">
+        <div className="px-4 py-3.5 sm:px-6 sm:py-4 bg-white border-b border-[#E8DFD3] flex items-center justify-between gap-2 shrink-0">
+          <div className="flex items-center space-x-3 min-w-0">
+            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-[#5B172E] text-white flex items-center justify-center font-serif font-bold text-sm sm:text-base shadow-xs shrink-0">
               {currentStageIndex + 1}
             </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h2 className="font-serif text-lg font-bold text-[#431021]">
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                <h2 className="font-serif text-base sm:text-lg font-bold text-[#431021] truncate">
                   Update: {currentStage.name}
                 </h2>
-                <span className="px-2 py-0.5 text-xs font-bold rounded-md bg-[#F2ECE1] text-[#9B783E]">
+                <span className="px-2 py-0.5 text-xs font-bold rounded-md bg-[#F3ECE2] text-[#9B783E] shrink-0">
                   {order.id}
                 </span>
               </div>
-              <p className="text-xs text-stone-500">
+              <p className="text-[11px] sm:text-xs text-stone-500 truncate">
                 Client: <strong>{order.clientName}</strong> • {order.designName}
               </p>
             </div>
@@ -115,14 +115,14 @@ export const StageUpdateModal = ({
 
           <button
             onClick={onClose}
-            className="p-1.5 text-stone-400 hover:text-stone-700 hover:bg-stone-100 rounded-lg transition-colors"
+            className="p-1.5 text-stone-400 hover:text-stone-700 hover:bg-stone-100 rounded-lg transition-colors shrink-0"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Modal Body / Stage Fields Form */}
-        <form className="flex-1 overflow-y-auto p-5 sm:p-6 space-y-4 text-xs scrollbar-thin">
+        <form className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4 text-xs scrollbar-thin">
 
           {/* Customer & Order Details (read-only) */}
           <div className="p-3 rounded-xl bg-white border border-[#E8DFD3] shadow-xs">

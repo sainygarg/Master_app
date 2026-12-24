@@ -2,7 +2,7 @@ import { useEffect, useState, useRef, useCallback, Image } from 'react';
 import React from 'react';
 import { motion } from 'framer-motion';
 import { Save } from 'lucide-react';
-import { User, Building, Settings, Calendar, RefreshCw, Plus, Trash2, Search, ChevronDown, X } from 'lucide-react';
+import { User, Building, Settings, Calendar, RefreshCw, Plus, Trash2, Search, ChevronDown, X, RotateCcw, Check, AlertTriangle } from 'lucide-react';
 import { useDispatch, useSelector } from 'react-redux';
 import AdminLayout from '../components/layout/AdminLayout';
 import { createDepartment, createUser, deleteUser, departmentOnlyDetails, givenByDetails, departmentDetails, updateDepartment, updateUser, userDetails, customDropdownDetails, deleteCustomDropdown, createAssignFrom, deleteDepartment, deleteAssignFrom, updateCustomDropdown, updateAssignFrom, createMachineEntries, uploadProfileImage } from '../redux/slice/settingSlice';
@@ -1057,13 +1057,13 @@ const Setting = ({ embedMode = false, initialTab = "leave", leaveOnly = false })
   };
 
   const settingBody = (
-    <div className="space-y-8">
+    <div className="space-y-4">
         {!leaveOnly && (
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 py-6">
-          <h1 className="text-2xl font-bold text-purple-600">User Management System</h1>
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 py-2 sm:py-3">
+          <h1 className="text-xl sm:text-2xl font-bold text-purple-600">User Management System</h1>
 
-          <div className="flex flex-wrap items-center gap-3">
-            <div className="flex bg-gray-100/80 p-1 rounded-xl border border-gray-200/30 relative overflow-x-auto no-scrollbar max-w-max xscrol">
+          <div className="flex flex-wrap items-center gap-3 w-full lg:w-auto">
+            <div className="flex bg-gray-100/80 p-1 rounded-xl border border-gray-200/30 relative overflow-x-auto no-scrollbar max-w-full xscrol">
               {[
                 { id: 'users', label: 'Users', icon: User },
                 { id: 'departments', label: 'Departments', icon: Building, action: () => { dispatch(departmentDetails()); dispatch(givenByDetails()); } },
@@ -1072,7 +1072,7 @@ const Setting = ({ embedMode = false, initialTab = "leave", leaveOnly = false })
               ].map((tab) => (
                 <button
                   key={tab.id}
-                  className={`relative flex items-center justify-center gap-2 py-2 px-6 rounded-lg text-xs font-bold transition-all duration-500 whitespace-nowrap min-w-[110px] z-10 ${activeTab === tab.id ? 'text-white' : 'text-gray-500 hover:text-purple-600'}`}
+                  className={`relative flex items-center justify-center gap-1.5 sm:gap-2 py-2 px-4 sm:px-6 rounded-lg text-xs font-bold transition-all duration-500 whitespace-nowrap shrink-0 min-w-[92px] sm:min-w-[110px] z-10 ${activeTab === tab.id ? 'text-white' : 'text-gray-500 hover:text-purple-600'}`}
                   onClick={() => {
                     handleTabChange(tab.id);
                     if (tab.id === 'users') dispatch(userDetails());
@@ -1146,19 +1146,19 @@ const Setting = ({ embedMode = false, initialTab = "leave", leaveOnly = false })
           <div className="space-y-5">
             {/* Step 1: Leave Form */}
             <div className="bg-white shadow rounded-xl border border-purple-200 overflow-hidden">
-              <div className="bg-gradient-to-r from-purple-50 to-pink-50 border-b border-purple-100 px-6 py-4 flex items-center justify-between">
+              <div className="bg-gradient-to-r from-purple-50 to-pink-50 border-b border-purple-100 px-4 sm:px-6 py-3 sm:py-4 flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <h2 className="text-lg font-bold text-purple-700">Leave Management</h2>
+                  <h2 className="text-base sm:text-lg font-bold text-purple-700">Leave Management</h2>
                   <p className="text-xs text-purple-500 mt-0.5">Reassign tasks to a substitute during leave period</p>
                 </div>
                 {(leaveTasks.length > 0 || leaveSuccess) && (
-                  <button onClick={handleResetLeave} className="text-xs text-purple-600 border border-purple-200 rounded-lg px-3 py-1.5 hover:bg-purple-50 font-semibold transition-all">
-                    ↺ Start Over
+                  <button onClick={handleResetLeave} className="inline-flex items-center gap-1 text-xs text-purple-600 border border-purple-200 rounded-lg px-3 py-1.5 hover:bg-purple-50 font-semibold transition-all">
+                    <RotateCcw className="w-3.5 h-3.5" /><span>Start Over</span>
                   </button>
                 )}
               </div>
 
-              <div className="p-6">
+              <div className="p-3 sm:p-4">
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                   {/* Person on Leave */}
                   <div>
@@ -1182,7 +1182,7 @@ const Setting = ({ embedMode = false, initialTab = "leave", leaveOnly = false })
                   </div>
 
                   {/* Remark Field */}
-                  <div className="md:col-span-2 relative">
+                  <div className="sm:col-span-2 relative">
                     <label className="block text-xs font-bold text-gray-600 mb-1.5 uppercase tracking-wide">Leave Remark / Reason</label>
                     <input
                       type="text"
@@ -1305,7 +1305,7 @@ const Setting = ({ embedMode = false, initialTab = "leave", leaveOnly = false })
             {/* Success Banner */}
             {leaveSuccess && (
               <div className="bg-green-50 border border-green-200 rounded-xl px-6 py-4 flex items-center gap-3">
-                <div className="w-8 h-8 bg-green-100 rounded-full flex items-center justify-center text-green-600 font-bold text-lg">✓</div>
+                <div className="w-8 h-8 bg-green-100 rounded-full flex items-center justify-center text-green-600 font-bold text-lg"><Check className="w-5 h-5" /></div>
                 <div>
                   <p className="text-green-800 font-bold text-sm">Tasks shifted successfully!</p>
                   <p className="text-green-600 text-xs mt-0.5">All tasks have been reassigned to <strong>{shiftToPerson || 'the substitute'}</strong> and will appear in their task panel.</p>
@@ -1345,7 +1345,7 @@ const Setting = ({ embedMode = false, initialTab = "leave", leaveOnly = false })
                     >
                       {leaveSubmitting ? (
                         <><div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" /> Shifting...</>
-                      ) : `✓ Confirm Shift (${selectedLeaveTaskIds.length})`}
+                      ) : <span className="inline-flex items-center gap-1.5"><Check className="w-4 h-4" /><span>Confirm Shift ({selectedLeaveTaskIds.length})</span></span>}
                     </button>
                   </div>
                 </div>
@@ -1494,7 +1494,7 @@ const Setting = ({ embedMode = false, initialTab = "leave", leaveOnly = false })
             <div className="max-h-[calc(100vh-250px)] overflow-auto scrollbar-thin">
               <div className="inline-block min-w-full align-middle">
                 {/* Desktop View */}
-                <div className="hidden md:block">
+                <div className="hidden md:block overflow-x-auto">
                   <table className="min-w-full divide-y divide-gray-200">
                     <thead className="bg-gray-50 sticky top-0 z-10 shadow-sm">
                       <tr>
@@ -1918,7 +1918,7 @@ const Setting = ({ embedMode = false, initialTab = "leave", leaveOnly = false })
 
                   if (machineNames.length === 0) {
                     return (
-                      <div className="flex flex-col items-center justify-center py-20 text-center">
+                      <div className="flex flex-col items-center justify-center py-8 text-center">
                         <Settings size={48} className="text-gray-200 mb-4" />
                         <p className="text-gray-500 font-medium">No machines found</p>
                         <p className="text-gray-400 text-sm mt-1">Add a new machine to get started</p>
@@ -1929,7 +1929,7 @@ const Setting = ({ embedMode = false, initialTab = "leave", leaveOnly = false })
                   return (
                     <>
                       {/* Desktop View */}
-                      <div className="hidden md:block">
+                      <div className="hidden md:block overflow-x-auto">
                         <table className="min-w-full divide-y divide-gray-200">
                           <thead className="bg-gray-50">
                             <tr>
@@ -2137,36 +2137,36 @@ const Setting = ({ embedMode = false, initialTab = "leave", leaveOnly = false })
 
         {/* User Modal */}
         {showUserModal && (
-          <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
+          <div className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-4">
             <div
               className="absolute inset-0 bg-gray-900/40 backdrop-blur-md animate-in fade-in duration-300"
               onClick={() => setShowUserModal(false)}
             ></div>
 
-            <div className="relative bg-white rounded-[2.5rem] shadow-2xl max-w-2xl w-full overflow-hidden animate-in zoom-in-95 duration-300 border border-white/50 flex flex-col max-h-[95vh]">
+            <div className="relative bg-white rounded-3xl sm:rounded-[2.5rem] shadow-2xl max-w-2xl w-full overflow-hidden animate-in zoom-in-95 duration-300 border border-white/50 flex flex-col max-h-[90dvh]">
               {/* Premium Header */}
-              <div className="bg-gradient-to-br from-indigo-600 via-purple-600 to-pink-500 px-10 py-8 relative">
+              <div className="bg-gradient-to-br from-indigo-600 via-purple-600 to-pink-500 px-5 sm:px-10 py-5 sm:py-8 relative shrink-0">
                 <div className="absolute inset-0 bg-white/5 backdrop-blur-[2px]"></div>
-                <div className="relative z-10 flex justify-between items-center">
-                  <div>
-                    <h3 className="text-2xl font-black text-white tracking-tight">
+                <div className="relative z-10 flex justify-between items-center gap-3">
+                  <div className="min-w-0">
+                    <h3 className="text-xl sm:text-2xl font-black text-white tracking-tight">
                       {isEditing ? 'Update Profile' : 'Nurture Talent'}
                     </h3>
-                    <p className="text-white/70 text-xs font-bold uppercase tracking-[0.2em] mt-1">
+                    <p className="text-white/70 text-[10px] sm:text-xs font-bold uppercase tracking-[0.15em] sm:tracking-[0.2em] mt-1">
                       {isEditing ? 'Refine user information' : 'Create a new team member'}
                     </p>
                   </div>
                   <button
                     onClick={() => setShowUserModal(false)}
-                    className="p-2.5 bg-white/20 hover:bg-white/30 rounded-full text-white transition-all hover:rotate-90"
+                    className="p-2 sm:p-2.5 bg-white/20 hover:bg-white/30 rounded-full text-white transition-all hover:rotate-90 shrink-0"
                   >
-                    <X size={22} />
+                    <X size={20} />
                   </button>
                 </div>
               </div>
 
-              <div className="p-10 overflow-y-auto no-scrollbar">
-                <form onSubmit={isEditing ? handleUpdateUser : handleAddUser} className="space-y-8">
+              <div className="p-4 sm:p-10 overflow-y-auto no-scrollbar">
+                <form onSubmit={isEditing ? handleUpdateUser : handleAddUser} className="space-y-4">
                   {/* Profile Image Section */}
                   <div className="flex flex-col items-center mb-8">
                     <div className="relative group">
@@ -2449,19 +2449,19 @@ const Setting = ({ embedMode = false, initialTab = "leave", leaveOnly = false })
 
         {/* Department / Category Modal */}
         {showDeptModal && (
-          <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
+          <div className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-4">
             <div
               className="absolute inset-0 bg-gray-900/40 backdrop-blur-md animate-in fade-in duration-300"
               onClick={() => setShowDeptModal(false)}
             ></div>
 
-            <div className="relative bg-white rounded-[2.5rem] shadow-[0_20px_50px_rgba(0,0,0,0.15)] max-w-lg w-full overflow-hidden animate-in zoom-in-95 duration-200 border border-white/50 max-h-[90vh] flex flex-col">
+            <div className="relative bg-white rounded-3xl sm:rounded-[2.5rem] shadow-[0_20px_50px_rgba(0,0,0,0.15)] max-w-lg w-full overflow-hidden animate-in zoom-in-95 duration-200 border border-white/50 max-h-[90dvh] flex flex-col">
               {/* Premium Header */}
-              <div className="bg-gradient-to-br from-purple-600 via-pink-600 to-rose-500 px-10 py-8 relative">
+              <div className="bg-gradient-to-br from-purple-600 via-pink-600 to-rose-500 px-5 sm:px-10 py-5 sm:py-8 relative shrink-0">
                 <div className="absolute inset-0 bg-white/5 backdrop-blur-[2px]"></div>
-                <div className="relative z-10 flex justify-between items-center">
-                  <div>
-                    <h3 className="text-2xl font-black text-white tracking-tight">
+                <div className="relative z-10 flex justify-between items-center gap-3">
+                  <div className="min-w-0">
+                    <h3 className="text-xl sm:text-2xl font-black text-white tracking-tight">
                       {activeTab === 'categories'
                         ? (isEditing ? 'Refine Asset' : 'New Infrastructure')
                         : (activeDeptSubTab === 'givenBy'
@@ -2482,7 +2482,7 @@ const Setting = ({ embedMode = false, initialTab = "leave", leaveOnly = false })
               </div>
 
               <div className="p-4 md:p-8 overflow-y-auto flex-1">
-                <form onSubmit={isEditing ? handleUpdateDepartment : handleAddDepartment} className="space-y-6">
+                <form onSubmit={isEditing ? handleUpdateDepartment : handleAddDepartment} className="space-y-3.5">
                   <div className="space-y-2">
                     <label htmlFor="givenBy" className="block text-sm font-bold text-gray-700 ml-1">
                       {activeTab === 'categories' ? 'Machine Name' :
@@ -2513,8 +2513,8 @@ const Setting = ({ embedMode = false, initialTab = "leave", leaveOnly = false })
 
 
                   {deptForm.name === "Temperature" && (
-                    <p className="text-xs text-amber-600 ml-1 mt-1 font-bold">
-                      ⚠️ Temperature strictly uses: 'Low', 'Medium', 'High'
+                    <p className="text-xs text-amber-600 ml-1 mt-1 font-bold inline-flex items-center gap-1">
+                      <AlertTriangle className="w-3.5 h-3.5 shrink-0" /><span>Temperature strictly uses: 'Low', 'Medium', 'High'</span>
                     </p>
                   )}
 
@@ -2579,7 +2579,7 @@ const Setting = ({ embedMode = false, initialTab = "leave", leaveOnly = false })
                                   </div>
                                 )}
                                 {part.preview && (
-                                  <span className="text-[10px] text-green-600 font-bold">✓ Image ready</span>
+                                  <span className="text-[10px] text-green-600 font-bold inline-flex items-center gap-1"><Check className="w-3 h-3" /><span>Image ready</span></span>
                                 )}
                               </div>
                             </div>
@@ -2640,27 +2640,27 @@ const Setting = ({ embedMode = false, initialTab = "leave", leaveOnly = false })
 
         {/* Custom Delete Confirmation Modal */}
         {showDeleteConfirm && (
-          <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
+          <div className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-4">
             <div
               className="absolute inset-0 bg-gray-900/40 backdrop-blur-md animate-in fade-in duration-300"
               onClick={() => !isDeleting && setShowDeleteConfirm(false)}
             ></div>
-            <div className="relative bg-white rounded-[2.5rem] shadow-[0_20px_50px_rgba(0,0,0,0.15)] w-full max-w-sm overflow-hidden animate-in zoom-in-95 duration-200 border border-white/50">
+            <div className="relative bg-white rounded-3xl sm:rounded-[2.5rem] shadow-[0_20px_50px_rgba(0,0,0,0.15)] w-full max-w-sm max-h-[90dvh] overflow-y-auto animate-in zoom-in-95 duration-200 border border-white/50">
               {/* Header with Icon */}
-              <div className="bg-gradient-to-br from-red-500 to-rose-600 px-6 pt-10 pb-8 text-center relative">
+              <div className="bg-gradient-to-br from-red-500 to-rose-600 px-5 sm:px-6 pt-8 sm:pt-10 pb-6 sm:pb-8 text-center relative">
                 <div className="absolute inset-0 bg-white/10 backdrop-blur-[1px]"></div>
                 <div className="relative z-10">
-                  <div className="mx-auto w-20 h-20 bg-white/20 backdrop-blur-md rounded-full flex items-center justify-center mb-6 shadow-xl ring-4 ring-white/30">
-                    <Trash2 size={40} className="text-white" strokeWidth={2.5} />
+                  <div className="mx-auto w-16 h-16 sm:w-20 sm:h-20 bg-white/20 backdrop-blur-md rounded-full flex items-center justify-center mb-4 sm:mb-6 shadow-xl ring-4 ring-white/30">
+                    <Trash2 size={36} className="text-white" strokeWidth={2.5} />
                   </div>
-                  <h3 className="text-2xl font-black text-white tracking-tight mb-2">Terminate Profile?</h3>
+                  <h3 className="text-xl sm:text-2xl font-black text-white tracking-tight mb-2">Terminate Profile?</h3>
                   <p className="text-white/80 text-xs font-bold uppercase tracking-widest px-4">
                     Irreversible Deletion
                   </p>
                 </div>
               </div>
 
-              <div className="px-8 py-8 text-center">
+              <div className="px-5 sm:px-8 py-6 sm:py-8 text-center">
                 <p className="text-sm text-gray-500 leading-relaxed mb-6">
                   Are you absolutely certain about deleting <span className="text-red-600 font-extrabold">"{userToDeleteData.name}"</span>?
                 </p>
@@ -2708,10 +2708,10 @@ const Setting = ({ embedMode = false, initialTab = "leave", leaveOnly = false })
 
         {/* Cleanup Selection Modal */}
         {showCleanupModal && (
-          <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
+          <div className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-4">
             <div className="absolute inset-0 bg-slate-900/40 backdrop-blur-sm" onClick={() => setShowCleanupModal(false)} />
-            <div className="relative bg-white rounded-xl shadow-xl w-full max-w-lg overflow-hidden border border-slate-200 animate-in fade-in zoom-in-95 duration-200">
-              <div className="px-6 py-4 border-b border-slate-100 flex justify-between items-center bg-slate-50/50">
+            <div className="relative bg-white rounded-xl shadow-xl w-full max-w-lg max-h-[90dvh] flex flex-col overflow-hidden border border-slate-200 animate-in fade-in zoom-in-95 duration-200">
+              <div className="px-4 sm:px-6 py-3.5 sm:py-4 border-b border-slate-100 flex justify-between items-center bg-slate-50/50 shrink-0">
                 <div>
                   <h3 className="text-base font-bold text-slate-800">Checklist Cleanup</h3>
                   <p className="text-[10px] text-slate-500 font-medium uppercase tracking-wider">Manage history & optimize storage</p>
@@ -2724,7 +2724,7 @@ const Setting = ({ embedMode = false, initialTab = "leave", leaveOnly = false })
                 </button>
               </div>
 
-              <div className="p-6 space-y-6">
+              <div className="p-4 sm:p-6 space-y-5 sm:space-y-6 overflow-y-auto flex-1">
                 <div>
                   <label className="block text-xs font-semibold text-slate-600 mb-3">Retention Period</label>
                   <div className="flex bg-slate-100 p-1 rounded-lg gap-1">
@@ -2801,9 +2801,9 @@ const Setting = ({ embedMode = false, initialTab = "leave", leaveOnly = false })
 
         {/* Danger Cleanup Popup */}
         {showDangerPopup && (
-          <div className="fixed inset-0 z-[120] flex items-center justify-center p-4">
+          <div className="fixed inset-0 z-[120] flex items-center justify-center p-3 sm:p-4">
             <div className="absolute inset-0 bg-slate-900/40 backdrop-blur-sm" />
-            <div className="relative bg-white rounded-xl shadow-2xl w-full max-w-md overflow-hidden border border-slate-200 animate-in zoom-in-95 duration-200">
+            <div className="relative bg-white rounded-xl shadow-2xl w-full max-w-md max-h-[90dvh] overflow-y-auto border border-slate-200 animate-in zoom-in-95 duration-200">
               <div className="px-6 py-6 border-b border-red-50 bg-red-50/30 flex items-center gap-4">
                 <div className="w-12 h-12 bg-red-100 rounded-lg flex items-center justify-center text-red-600 shrink-0">
                   <Trash2 size={24} strokeWidth={2.5} />

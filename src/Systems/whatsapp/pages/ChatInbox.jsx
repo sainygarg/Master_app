@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import * as XLSX from 'xlsx';
-import { MessageSquare, Search, Send, Phone, CheckCheck, Plus, X, User, Hash, Upload, Download, Edit3, Trash2, Paperclip, FileText, FileSpreadsheet, Reply, Copy, Forward, ArrowLeft, Clock, MapPin, AlertCircle, Camera } from 'lucide-react';
+import { MessageSquare, Search, Send, Phone, CheckCheck, Check, Plus, X, User, Hash, Upload, Download, Edit3, Trash2, Paperclip, FileText, FileSpreadsheet, Reply, Copy, Forward, ArrowLeft, Clock, MapPin, AlertCircle, Camera } from 'lucide-react';
 import supabase from '../../../core/config/supabaseClient';
 import { useToastAlert } from '../../../core/context/ToastAlertContext';
 import BusinessProfileModal from '../components/BusinessProfileModal';
@@ -850,7 +850,9 @@ export default function ChatInbox() {
                             const lm = String(c.lastMessage || '').trim();
                             if (!lm) return '—';
                             if (lm.startsWith('http://') || lm.startsWith('https://')) {
-                              return /\.(jpg|jpeg|png|webp|gif)(\?|$)/i.test(lm) ? '📷 Photo' : '📄 Document';
+                              return /\.(jpg|jpeg|png|webp|gif)(\?|$)/i.test(lm)
+                                ? <span className="inline-flex items-center gap-1"><Camera className="w-3 h-3 shrink-0" /><span>Photo</span></span>
+                                : <span className="inline-flex items-center gap-1"><FileText className="w-3 h-3 shrink-0" /><span>Document</span></span>;
                             }
                             return lm;
                           })()}
@@ -1029,7 +1031,7 @@ export default function ChatInbox() {
                                   target="_blank"
                                   rel="noreferrer"
                                   onClick={(e) => e.stopPropagation()}
-                                  className={`flex items-center gap-3 p-2.5 rounded-xl border transition-colors min-w-[200px] ${
+                                  className={`flex items-center gap-3 p-2.5 rounded-xl border transition-colors min-w-0 max-w-full sm:min-w-[200px] ${
                                     isInbound
                                       ? 'bg-[#FAF6F0] border-[#E8DFD3] hover:bg-[#F3ECE2] text-[#431021]'
                                       : 'bg-white/10 border-white/20 hover:bg-white/15 text-white'
@@ -1080,7 +1082,7 @@ export default function ChatInbox() {
                                   target="_blank"
                                   rel="noreferrer"
                                   onClick={(e) => e.stopPropagation()}
-                                  className={`flex items-center gap-3 p-2.5 rounded-xl border transition-colors min-w-[200px] max-w-[260px] ${
+                                  className={`flex items-center gap-3 p-2.5 rounded-xl border transition-colors min-w-0 max-w-full sm:min-w-[200px] sm:max-w-[260px] ${
                                     isInbound
                                       ? 'bg-[#FAF6F0] border-[#E8DFD3] hover:bg-[#F3ECE2] text-[#431021]'
                                       : 'bg-white/10 border-white/20 hover:bg-white/15 text-white'
@@ -1624,7 +1626,7 @@ export default function ChatInbox() {
                             />
                             {tplHeaderMediaUrl && (
                               <div className="flex items-center justify-between gap-2 px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-[10px] text-emerald-800">
-                                <span className="truncate font-medium">✓ {tplHeaderMediaUrl.split('/').pop()}</span>
+                                <span className="truncate font-medium inline-flex items-center gap-1"><Check className="w-3 h-3 shrink-0" /><span className="truncate">{tplHeaderMediaUrl.split('/').pop()}</span></span>
                                 <button
                                   type="button"
                                   onClick={() => setTplHeaderMediaUrl('')}
@@ -1734,9 +1736,9 @@ export default function ChatInbox() {
                 <X className="w-4 h-4" />
               </button>
             </div>
-            <div className="p-5 overflow-y-auto flex-1">
-              <div className="border border-[#E8DFD3] rounded-xl overflow-hidden">
-                <table className="w-full text-left text-xs border-collapse">
+            <div className="p-4 sm:p-5 overflow-y-auto flex-1">
+              <div className="border border-[#E8DFD3] rounded-xl overflow-x-auto">
+                <table className="w-full text-left text-xs border-collapse min-w-[400px]">
                   <thead>
                     <tr className="bg-[#FAF6F0] border-b border-[#E8DFD3] text-[10px] uppercase tracking-wider text-stone-500">
                       <th className="py-2.5 px-4 font-bold w-14">#</th>
@@ -1797,7 +1799,7 @@ export default function ChatInbox() {
                 <X className="w-4 h-4" />
               </button>
             </div>
-            <form onSubmit={handleForwardSubmit} className="p-5 space-y-4">
+            <form onSubmit={handleForwardSubmit} className="p-4 sm:p-5 space-y-4 overflow-y-auto flex-1 min-h-0">
               <div>
                 <div className="relative mb-3">
                   <Search className="w-3.5 h-3.5 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2" />

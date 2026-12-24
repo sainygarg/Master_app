@@ -290,97 +290,23 @@ export default function Approval() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-3.5">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2">
-            <h1 className="font-serif text-2xl font-bold text-[#431021]">Purchase Approval</h1>
-          </div>
-          <p className="text-xs text-stone-500 mt-1">
-            Review incoming indents. Approved items move forward to Vendor Selection; Hold items remain for re-evaluation; Rejected items are halted.
+      <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5 pb-2.5 border-b border-[#E8DFD3]">
+        <div className="min-w-0">
+          <h1 className="font-serif text-xl sm:text-2xl font-bold text-[#431021]">Purchase Approval</h1>
+          <p className="text-xs text-stone-500 mt-0.5 truncate">
+            Review incoming indents for approval, hold, or rejection.
           </p>
         </div>
 
-        <button
-          onClick={loadData}
-          disabled={loading}
-          className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold text-stone-700 bg-white border border-[#E8DFD3] hover:bg-[#FDFBF7] shadow-2xs cursor-pointer disabled:opacity-50"
-        >
-          <RotateCcw className={`w-3.5 h-3.5 ${loading ? 'animate-spin text-[#9B783E]' : ''}`} />
-          <span>Refresh</span>
-        </button>
-      </div>
-
-      {/* Metrics Row */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <button
-          type="button"
-          onClick={() => setActiveTab('pending')}
-          className={`p-4 rounded-xl border text-left transition-all cursor-pointer ${
-            activeTab === 'pending'
-              ? 'bg-amber-50/70 border-amber-300 shadow-xs ring-1 ring-amber-300'
-              : 'bg-white border-[#E8DFD3] hover:border-amber-200'
-          }`}
-        >
-          <div className="flex items-center justify-between text-xs text-stone-500 mb-1">
-            <span className="font-medium">Pending Review</span>
-            <AlertCircle className="w-4 h-4 text-amber-500" />
-          </div>
-          <div className="text-2xl font-bold text-stone-900 font-serif">{counts.pending}</div>
-          <div className="text-[11px] text-amber-700 mt-1">
-            Requires approval decision
-          </div>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setActiveTab('history')}
-          className={`p-4 rounded-xl border text-left transition-all cursor-pointer ${
-            activeTab === 'history'
-              ? 'bg-[#F3ECE2] border-[#DECDB8] shadow-xs ring-1 ring-[#DECDB8]'
-              : 'bg-white border-[#E8DFD3] hover:border-[#DECDB8]'
-          }`}
-        >
-          <div className="flex items-center justify-between text-xs text-stone-500 mb-1">
-            <span className="font-medium">History (Processed)</span>
-            <Layers className="w-4 h-4 text-[#9B783E]" />
-          </div>
-          <div className="text-2xl font-bold text-[#5B172E] font-serif">{counts.history}</div>
-          <div className="text-[11px] text-[#9B783E] mt-1">Approved &amp; Rejected logs</div>
-        </button>
-
-        <div className="p-4 rounded-xl border border-[#E8DFD3] bg-white">
-          <div className="flex items-center justify-between text-xs text-stone-500 mb-1">
-            <span className="font-medium">Approved</span>
-            <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-          </div>
-          <div className="text-2xl font-bold text-emerald-700 font-serif">{counts.approved}</div>
-          <div className="text-[11px] text-emerald-600 mt-1">Advanced to Vendor Selection</div>
-        </div>
-
-        <div className="p-4 rounded-xl border border-[#E8DFD3] bg-white">
-          <div className="flex items-center justify-between text-xs text-stone-500 mb-1">
-            <span className="font-medium">Rejected / Hold</span>
-            <XCircle className="w-4 h-4 text-rose-500" />
-          </div>
-          <div className="text-2xl font-bold text-rose-700 font-serif">
-            {counts.rejected} <span className="text-xs text-stone-400 font-normal">/ {counts.hold} Hold</span>
-          </div>
-          <div className="text-[11px] text-rose-600 mt-1">Halted or on-hold indents</div>
-        </div>
-      </div>
-
-      {/* Tabs and Search Bar */}
-      <div className="bg-white rounded-2xl border border-[#E8DFD3] p-4 shadow-2xs space-y-3">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-          {/* Tab buttons: strictly 2 tabs: Pending and History */}
-          <div className="flex items-center gap-1.5 p-1 bg-stone-100/80 rounded-xl">
+        <div className="flex flex-wrap items-center gap-2 self-start lg:self-auto shrink-0">
+          <div className="inline-flex items-center bg-white p-1 rounded-xl border border-[#E8DFD3] shadow-2xs">
             <button
               onClick={() => setActiveTab('pending')}
-              className={`px-4 py-2 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                 activeTab === 'pending'
-                  ? 'bg-white text-[#5B172E] shadow-2xs font-bold'
+                  ? 'bg-[#5B172E] text-white shadow-xs'
                   : 'text-stone-600 hover:text-stone-900'
               }`}
             >
@@ -388,9 +314,9 @@ export default function Approval() {
             </button>
             <button
               onClick={() => setActiveTab('history')}
-              className={`px-4 py-2 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                 activeTab === 'history'
-                  ? 'bg-white text-[#5B172E] shadow-2xs font-bold'
+                  ? 'bg-[#5B172E] text-white shadow-xs'
                   : 'text-stone-600 hover:text-stone-900'
               }`}
             >
@@ -398,29 +324,93 @@ export default function Approval() {
             </button>
           </div>
 
-          {/* Search box */}
-          <div className="relative min-w-[260px]">
-            <Search className="w-4 h-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2" />
-            <input
-              type="text"
-              placeholder="Search by Indent #, Material, Requester..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-[#E8DFD3] bg-stone-50/50 focus:bg-white focus:outline-hidden focus:border-[#9B783E] transition-all"
-            />
+          <button
+            onClick={loadData}
+            disabled={loading}
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-stone-700 bg-white border border-[#E8DFD3] hover:bg-[#FDFBF7] shadow-2xs cursor-pointer disabled:opacity-50"
+          >
+            <RotateCcw className={`w-3.5 h-3.5 ${loading ? 'animate-spin text-[#9B783E]' : ''}`} />
+            <span className="hidden xs:inline">Refresh</span>
+          </button>
+        </div>
+      </div>
+
+      {/* Metrics Row + Inline Search */}
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+        <button
+          type="button"
+          onClick={() => setActiveTab('pending')}
+          className={`p-3 rounded-xl border text-left transition-all cursor-pointer ${
+            activeTab === 'pending'
+              ? 'bg-amber-50/70 border-amber-300 shadow-xs ring-1 ring-amber-300'
+              : 'bg-white border-[#E8DFD3] hover:border-amber-200'
+          }`}
+        >
+          <div className="flex items-center justify-between text-[11px] text-stone-500">
+            <span className="font-medium">Pending Review</span>
+            <AlertCircle className="w-3.5 h-3.5 text-amber-500" />
           </div>
+          <div className="text-xl font-bold text-stone-900 font-serif mt-0.5">{counts.pending}</div>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setActiveTab('history')}
+          className={`p-3 rounded-xl border text-left transition-all cursor-pointer ${
+            activeTab === 'history'
+              ? 'bg-[#F3ECE2] border-[#DECDB8] shadow-xs ring-1 ring-[#DECDB8]'
+              : 'bg-white border-[#E8DFD3] hover:border-[#DECDB8]'
+          }`}
+        >
+          <div className="flex items-center justify-between text-[11px] text-stone-500">
+            <span className="font-medium">Processed Logs</span>
+            <Layers className="w-3.5 h-3.5 text-[#9B783E]" />
+          </div>
+          <div className="text-xl font-bold text-[#5B172E] font-serif mt-0.5">{counts.history}</div>
+        </button>
+
+        <div className="p-3 rounded-xl border border-[#E8DFD3] bg-white">
+          <div className="flex items-center justify-between text-[11px] text-stone-500">
+            <span className="font-medium">Approved</span>
+            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+          </div>
+          <div className="text-xl font-bold text-emerald-700 font-serif mt-0.5">{counts.approved}</div>
+        </div>
+
+        <div className="p-3 rounded-xl border border-[#E8DFD3] bg-white">
+          <div className="flex items-center justify-between text-[11px] text-stone-500">
+            <span className="font-medium">Rejected / Hold</span>
+            <XCircle className="w-3.5 h-3.5 text-rose-500" />
+          </div>
+          <div className="text-xl font-bold text-rose-700 font-serif mt-0.5">
+            {counts.rejected} <span className="text-xs text-stone-400 font-normal">/ {counts.hold} Hold</span>
+          </div>
+        </div>
+      </div>
+
+      {/* Search Bar */}
+      <div className="flex items-center justify-end">
+        <div className="relative w-full sm:w-72">
+          <Search className="w-4 h-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2" />
+          <input
+            type="text"
+            placeholder="Search by Indent #, Material, Requester..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="w-full pl-9 pr-3 py-1.5 text-xs rounded-xl border border-[#DECDB8] bg-white focus:outline-hidden focus:border-[#5B172E] transition-all"
+          />
         </div>
       </div>
 
       {/* Main Table */}
       <div className="bg-white rounded-2xl border border-[#E8DFD3] shadow-xs overflow-hidden">
         {loading ? (
-          <div className="p-12 text-center text-xs text-stone-500">
+          <div className="py-6 px-4 text-center text-xs text-stone-500">
             <RotateCcw className="w-6 h-6 animate-spin text-[#9B783E] mx-auto mb-2" />
             Loading approval indents...
           </div>
         ) : filteredIndents.length === 0 ? (
-          <div className="p-12 text-center text-stone-400">
+          <div className="py-6 px-4 text-center text-stone-400">
             <CheckCircle2 className="w-10 h-10 mx-auto mb-2 text-stone-300" />
             <div className="text-sm font-semibold text-stone-700">No Indents Found</div>
             <p className="text-xs text-stone-500 mt-1">
@@ -583,7 +573,7 @@ export default function Approval() {
 
           <div className="relative z-10 bg-white rounded-2xl max-w-3xl w-full border border-[#E8DFD3] shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
             {/* Modal Header */}
-            <div className="px-6 py-4 bg-[#FAF6F0] border-b border-[#E8DFD3] flex items-center justify-between shrink-0">
+            <div className="px-4 sm:px-6 py-3.5 sm:py-4 bg-[#FAF6F0] border-b border-[#E8DFD3] flex items-center justify-between gap-2 shrink-0">
               <div>
                 <div className="flex items-center gap-2">
                   <h3 className="font-serif text-lg font-bold text-[#431021]">
@@ -607,7 +597,7 @@ export default function Approval() {
             </div>
 
             {/* Modal Body */}
-            <form onSubmit={handleDecisionSubmit} className="p-6 overflow-y-auto space-y-4">
+            <form onSubmit={handleDecisionSubmit} className="p-4 sm:p-6 overflow-y-auto space-y-4">
               {/* Indent Summary Card */}
               <div className="p-3.5 bg-stone-50 rounded-xl border border-stone-200/80 space-y-2 text-xs">
                 <div className="flex items-center justify-between font-semibold text-stone-800">
@@ -654,8 +644,8 @@ export default function Approval() {
                 <div className="text-xs font-bold text-stone-700 uppercase tracking-wide">
                   Materials ({(selectedIndent.items || [selectedIndent]).length})
                 </div>
-                <div className="border border-[#E8DFD3] rounded-xl overflow-hidden bg-white">
-                  <table className="w-full text-xs">
+                <div className="border border-[#E8DFD3] rounded-xl overflow-x-auto bg-white">
+                  <table className="w-full text-xs min-w-[540px]">
                     <thead className="bg-[#FAF6F0] border-b border-[#E8DFD3] text-[10px] uppercase text-stone-500 font-bold">
                       <tr>
                         <th className="px-3 py-2 text-left w-8">#</th>

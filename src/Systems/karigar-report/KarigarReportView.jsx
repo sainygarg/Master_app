@@ -248,9 +248,9 @@ export default function KarigarReportView() {
   const endRecord = Math.min(currentPage * pageSize, totalReports);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-3.5">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
           <div className="flex items-center gap-2.5">
             <h1 className="font-serif text-2xl font-bold text-[#431021]">Karigar Report</h1>
@@ -296,7 +296,7 @@ export default function KarigarReportView() {
       </div>
 
       {/* Metric Cards */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      <div className="grid grid-cols-1 xs:grid-cols-2 sm:grid-cols-4 gap-3">
         <div className="p-4 rounded-xl border border-[#E8DFD3] bg-white shadow-2xs">
           <div className="flex items-center justify-between text-xs text-stone-500 mb-1">
             <span>{isAdmin && viewScope === 'all' ? 'Total Reports' : 'My Total Reports'}</span>
@@ -408,8 +408,8 @@ export default function KarigarReportView() {
           )}
 
           {/* Search and Page Size */}
-          <div className="flex items-center gap-3">
-            <div className="relative min-w-[200px] flex-1">
+          <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+            <div className="relative min-w-0 w-full sm:min-w-[200px] sm:flex-1">
               <Search className="w-3.5 h-3.5 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
@@ -440,12 +440,12 @@ export default function KarigarReportView() {
       {/* Reports Table */}
       <div className="bg-white rounded-2xl border border-[#E8DFD3] shadow-xs overflow-hidden">
         {loading ? (
-          <div className="p-12 text-center text-xs text-stone-500">
+          <div className="py-6 px-4 text-center text-xs text-stone-500">
             <RotateCcw className="w-6 h-6 animate-spin text-[#9B783E] mx-auto mb-2" />
             Loading Karigar reports...
           </div>
         ) : reports.length === 0 ? (
-          <div className="p-12 text-center text-stone-400">
+          <div className="py-6 px-4 text-center text-stone-400">
             <FileSpreadsheet className="w-10 h-10 mx-auto mb-2 text-stone-300" />
             <div className="text-sm font-semibold text-stone-700">No Reports Found</div>
             <p className="text-xs text-stone-500 mt-1">
@@ -596,9 +596,9 @@ export default function KarigarReportView() {
           />
 
           {/* Modal Container */}
-          <div className="relative z-10 bg-white rounded-2xl max-w-lg w-full border border-[#E8DFD3] shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+          <div className="relative z-10 bg-white rounded-2xl max-w-lg w-full border border-[#E8DFD3] shadow-2xl overflow-hidden flex flex-col max-h-[90dvh]">
             {/* Modal Header */}
-            <div className="px-6 py-4 bg-[#FAF6F0] border-b border-[#E8DFD3] flex items-center justify-between shrink-0">
+            <div className="px-4 sm:px-6 py-4 bg-[#FAF6F0] border-b border-[#E8DFD3] flex items-center justify-between gap-2 shrink-0">
               <div>
                 <h3 className="font-serif text-lg font-bold text-[#431021]">Submit Karigar Report</h3>
                 <p className="text-xs text-stone-500 mt-0.5">
@@ -615,7 +615,7 @@ export default function KarigarReportView() {
             </div>
 
             {/* Modal Form */}
-            <form onSubmit={handleSubmitReport} className="p-6 space-y-4 text-xs overflow-y-auto">
+            <form onSubmit={handleSubmitReport} className="p-4 sm:p-6 space-y-4 text-xs overflow-y-auto">
               {/* Row 1: Karigar Name & Date */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
@@ -846,7 +846,7 @@ export default function KarigarReportView() {
             className="fixed inset-0 bg-black/60 backdrop-blur-xs transition-opacity"
             onClick={() => setPreviewModalUrl(null)}
           />
-          <div className="relative z-10 max-w-2xl w-full bg-white rounded-2xl shadow-2xl overflow-hidden border border-[#DECDB8]">
+          <div className="relative z-10 max-w-2xl w-full bg-white rounded-2xl shadow-2xl overflow-hidden border border-[#DECDB8] max-h-[90dvh] flex flex-col">
             <div className="flex items-center justify-between px-4 py-3 bg-[#FAF6F0] border-b border-[#E8DFD3]">
               <div className="flex items-center gap-2">
                 <ImageIcon className="w-4 h-4 text-[#9B783E]" />

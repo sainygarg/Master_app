@@ -138,7 +138,7 @@ export default function Notifications() {
               <p className="text-gray-500">When announcements are made, they will appear here.</p>
             </div>
           ) : (
-            <div className="space-y-6">
+            <div className="space-y-3.5">
               {list.map((noti) => (
                 <div
                   key={noti.id}
@@ -227,11 +227,11 @@ export default function Notifications() {
 
         {/* Create Modal - Simplified Style */}
         {isModalOpen && (
-          <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
+          <div className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-4">
             <div className="absolute inset-0 bg-black/50 backdrop-blur-sm transition-opacity" onClick={() => !isSubmitting && setIsModalOpen(false)} />
-            <div className="relative bg-white rounded-2xl shadow-xl w-full max-w-lg overflow-hidden animate-in zoom-in-95 duration-200">
+            <div className="relative bg-white rounded-2xl shadow-xl w-full max-w-lg max-h-[90dvh] overflow-y-auto animate-in zoom-in-95 duration-200">
 
-              <div className="p-6 md:p-8">
+              <div className="p-4 sm:p-6 md:p-8">
                 <div className="flex items-center justify-between mb-6">
                   <h2 className="text-xl font-bold text-gray-900">Create Notification</h2>
                   <button

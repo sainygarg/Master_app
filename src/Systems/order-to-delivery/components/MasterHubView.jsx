@@ -34,7 +34,8 @@ import {
   ArrowRight,
   Sparkles,
   ChevronLeft,
-  ChevronRight
+  ChevronRight,
+  Zap
 } from 'lucide-react';
 import { STAGES } from '../types/stages';
 import { fetchMasters, getCachedMasters, saveMaster, insertMaster, deleteMaster, generateNextMasterId, fetchMasterCounts, fetchDesignsPage, fetchDesignImages, fetchNextMasterId } from '../utils/masterDirectoryService';
@@ -373,7 +374,7 @@ export const MasterHubView = ({
         return (
           <button
             onClick={onOpenAddUser}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-white bg-gradient-to-r from-[#5B172E] to-[#781F3E] hover:from-[#431021] hover:to-[#5B172E] shadow-xs transition-all shrink-0"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-white bg-gradient-to-r from-[#5B172E] to-[#802243] hover:from-[#431021] hover:to-[#5B172E] shadow-xs transition-all shrink-0"
           >
             <UserPlus className="w-4 h-4" />
             <span>+ Create New User</span>
@@ -383,7 +384,7 @@ export const MasterHubView = ({
         return (
           <button
             onClick={() => handleOpenAddMaster('vendor')}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-white bg-gradient-to-r from-[#5B172E] to-[#781F3E] hover:from-[#431021] hover:to-[#5B172E] shadow-xs transition-all shrink-0"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-white bg-gradient-to-r from-[#5B172E] to-[#802243] hover:from-[#431021] hover:to-[#5B172E] shadow-xs transition-all shrink-0"
           >
             <PlusCircle className="w-4 h-4" />
             <span>+ Add New Vendor</span>
@@ -393,7 +394,7 @@ export const MasterHubView = ({
         return (
           <button
             onClick={() => handleOpenAddMaster('customer')}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-white bg-gradient-to-r from-[#5B172E] to-[#781F3E] hover:from-[#431021] hover:to-[#5B172E] shadow-xs transition-all shrink-0"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-white bg-gradient-to-r from-[#5B172E] to-[#802243] hover:from-[#431021] hover:to-[#5B172E] shadow-xs transition-all shrink-0"
           >
             <PlusCircle className="w-4 h-4" />
             <span>+ Add New Customer</span>
@@ -403,7 +404,7 @@ export const MasterHubView = ({
         return (
           <button
             onClick={() => handleOpenAddMaster('department')}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-white bg-gradient-to-r from-[#5B172E] to-[#781F3E] hover:from-[#431021] hover:to-[#5B172E] shadow-xs transition-all shrink-0"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-white bg-gradient-to-r from-[#5B172E] to-[#802243] hover:from-[#431021] hover:to-[#5B172E] shadow-xs transition-all shrink-0"
           >
             <PlusCircle className="w-4 h-4" />
             <span>+ Add Department</span>
@@ -413,7 +414,7 @@ export const MasterHubView = ({
         return (
           <button
             onClick={() => handleOpenAddMaster('tat')}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-white bg-gradient-to-r from-[#5B172E] to-[#781F3E] hover:from-[#431021] hover:to-[#5B172E] shadow-xs transition-all shrink-0"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-white bg-gradient-to-r from-[#5B172E] to-[#802243] hover:from-[#431021] hover:to-[#5B172E] shadow-xs transition-all shrink-0"
           >
             <PlusCircle className="w-4 h-4" />
             <span>+ Add Stage TAT</span>
@@ -423,7 +424,7 @@ export const MasterHubView = ({
         return (
           <button
             onClick={() => handleOpenAddMaster('transporter')}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-white bg-gradient-to-r from-[#5B172E] to-[#781F3E] hover:from-[#431021] hover:to-[#5B172E] shadow-xs transition-all shrink-0"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-white bg-gradient-to-r from-[#5B172E] to-[#802243] hover:from-[#431021] hover:to-[#5B172E] shadow-xs transition-all shrink-0"
           >
             <PlusCircle className="w-4 h-4" />
             <span>+ Add Transporter</span>
@@ -433,7 +434,7 @@ export const MasterHubView = ({
         return (
           <button
             onClick={() => handleOpenAddMaster('karigar')}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-white bg-gradient-to-r from-[#5B172E] to-[#781F3E] hover:from-[#431021] hover:to-[#5B172E] shadow-xs transition-all shrink-0"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-white bg-gradient-to-r from-[#5B172E] to-[#802243] hover:from-[#431021] hover:to-[#5B172E] shadow-xs transition-all shrink-0"
           >
             <PlusCircle className="w-4 h-4" />
             <span>+ Add Karigar Master</span>
@@ -443,7 +444,7 @@ export const MasterHubView = ({
         return (
           <button
             onClick={() => handleOpenAddMaster('design')}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-white bg-gradient-to-r from-[#5B172E] to-[#781F3E] hover:from-[#431021] hover:to-[#5B172E] shadow-xs transition-all shrink-0"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-white bg-gradient-to-r from-[#5B172E] to-[#802243] hover:from-[#431021] hover:to-[#5B172E] shadow-xs transition-all shrink-0"
           >
             <PlusCircle className="w-4 h-4" />
             <span>+ Add New Design</span>
@@ -589,8 +590,8 @@ export const MasterHubView = ({
       </div>
 
       {/* Search Bar Row */}
-      <div className="flex items-center justify-between gap-3">
-        <div className="relative flex-1 max-w-md">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="relative flex-1 min-w-0 w-full sm:max-w-md">
           <Search className="w-4 h-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             type="text"
@@ -615,7 +616,7 @@ export const MasterHubView = ({
                   
                   {/* 1ST COLUMN: STRICTLY ACTIONS */}
                   <th className="py-3.5 px-4 bg-[#FAF7F2] border-r border-[#DECDB8] text-[#431021] font-extrabold min-w-[150px]">
-                    ⚡ Actions
+                    <span className="inline-flex items-center gap-1"><Zap className="w-3.5 h-3.5 text-[#9B783E]" />Actions</span>
                   </th>
 
                   <th className="py-3.5 px-4 min-w-[200px]">User & Name</th>
@@ -800,7 +801,7 @@ export const MasterHubView = ({
               <thead>
                 <tr className="bg-[#FAF7F2] border-b border-[#E8DFD3] text-[11px] font-bold uppercase tracking-wider text-stone-600 whitespace-nowrap">
                   <th className="py-3.5 px-4 bg-[#FAF7F2] border-r border-[#DECDB8] text-[#431021] font-extrabold min-w-[150px]">
-                    ⚡ Actions
+                    <span className="inline-flex items-center gap-1"><Zap className="w-3.5 h-3.5 text-[#9B783E]" />Actions</span>
                   </th>
                   <th className="py-3.5 px-4 min-w-[180px]">Vendor Name & ID</th>
                   <th className="py-3.5 px-4 min-w-[160px]">Contact Person & Phone</th>
@@ -901,7 +902,7 @@ export const MasterHubView = ({
               <thead>
                 <tr className="bg-[#FAF7F2] border-b border-[#E8DFD3] text-[11px] font-bold uppercase tracking-wider text-stone-600 whitespace-nowrap">
                   <th className="py-3.5 px-4 bg-[#FAF7F2] border-r border-[#DECDB8] text-[#431021] font-extrabold min-w-[150px]">
-                    ⚡ Actions
+                    <span className="inline-flex items-center gap-1"><Zap className="w-3.5 h-3.5 text-[#9B783E]" />Actions</span>
                   </th>
                   <th className="py-3.5 px-4 min-w-[180px]">Customer Name & ID</th>
                   <th className="py-3.5 px-4 min-w-[140px]">Mobile / Contact</th>
@@ -1006,7 +1007,7 @@ export const MasterHubView = ({
               <thead>
                 <tr className="bg-[#FAF7F2] border-b border-[#E8DFD3] text-[11px] font-bold uppercase tracking-wider text-stone-600 whitespace-nowrap">
                   <th className="py-3.5 px-4 bg-[#FAF7F2] border-r border-[#DECDB8] text-[#431021] font-extrabold min-w-[150px]">
-                    ⚡ Actions
+                    <span className="inline-flex items-center gap-1"><Zap className="w-3.5 h-3.5 text-[#9B783E]" />Actions</span>
                   </th>
                   <th className="py-3.5 px-4 min-w-[200px]">Department Name & ID</th>
                   <th className="py-3.5 px-4 min-w-[100px]">Dept Code</th>
@@ -1104,7 +1105,7 @@ export const MasterHubView = ({
               <thead>
                 <tr className="bg-[#FAF7F2] border-b border-[#E8DFD3] text-[11px] font-bold uppercase tracking-wider text-stone-600 whitespace-nowrap">
                   <th className="py-3.5 px-4 bg-[#FAF7F2] border-r border-[#DECDB8] text-[#431021] font-extrabold min-w-[150px]">
-                    ⚡ Actions
+                    <span className="inline-flex items-center gap-1"><Zap className="w-3.5 h-3.5 text-[#9B783E]" />Actions</span>
                   </th>
                   <th className="py-3.5 px-4 min-w-[160px]">Module Name</th>
                   <th className="py-3.5 px-4 min-w-[180px]">Stage Name</th>
@@ -1242,7 +1243,7 @@ export const MasterHubView = ({
               <thead>
                 <tr className="bg-[#FAF7F2] border-b border-[#E8DFD3] text-[11px] font-bold uppercase tracking-wider text-stone-600 whitespace-nowrap">
                   <th className="py-3.5 px-4 bg-[#FAF7F2] border-r border-[#DECDB8] text-[#431021] font-extrabold min-w-[150px]">
-                    ⚡ Actions
+                    <span className="inline-flex items-center gap-1"><Zap className="w-3.5 h-3.5 text-[#9B783E]" />Actions</span>
                   </th>
                   <th className="py-3.5 px-4 min-w-[180px]">Company Name & ID</th>
                   <th className="py-3.5 px-4 min-w-[160px]">Contact Person & Phone</th>
@@ -1339,7 +1340,7 @@ export const MasterHubView = ({
               <thead>
                 <tr className="bg-[#FAF7F2] border-b border-[#E8DFD3] text-[11px] font-bold uppercase tracking-wider text-stone-600 whitespace-nowrap">
                   <th className="py-3.5 px-4 bg-[#FAF7F2] border-r border-[#DECDB8] text-[#431021] font-extrabold min-w-[150px]">
-                    ⚡ Actions
+                    <span className="inline-flex items-center gap-1"><Zap className="w-3.5 h-3.5 text-[#9B783E]" />Actions</span>
                   </th>
                   <th className="py-3.5 px-4 min-w-[180px]">Artisan Master & ID</th>
                   <th className="py-3.5 px-4 min-w-[140px]">Contact Mobile</th>
@@ -1433,7 +1434,7 @@ export const MasterHubView = ({
               <thead>
                 <tr className="bg-[#FAF7F2] border-b border-[#E8DFD3] text-[11px] font-bold uppercase tracking-wider text-stone-600 whitespace-nowrap">
                   <th className="py-3.5 px-4 bg-[#FAF7F2] border-r border-[#DECDB8] text-[#431021] font-extrabold min-w-[150px]">
-                    ⚡ Actions
+                    <span className="inline-flex items-center gap-1"><Zap className="w-3.5 h-3.5 text-[#9B783E]" />Actions</span>
                   </th>
                   <th className="py-3.5 px-4 min-w-[70px]">Image</th>
                   <th className="py-3.5 px-4 min-w-[200px]">Design Name</th>
@@ -1682,10 +1683,10 @@ export const MasterHubView = ({
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="relative bg-white rounded-2xl max-w-3xl w-full overflow-hidden shadow-2xl border border-[#DECDB8] animate-in zoom-in-95 duration-200"
+            className="relative bg-white rounded-2xl max-w-3xl w-full max-h-[90dvh] flex flex-col overflow-hidden shadow-2xl border border-[#DECDB8] animate-in zoom-in-95 duration-200"
           >
             {/* Header */}
-            <div className="flex items-center justify-between p-4 border-b border-[#DECDB8] bg-[#FAF8F5]">
+            <div className="flex items-center justify-between gap-2 p-3.5 sm:p-4 border-b border-[#DECDB8] bg-[#FAF8F5] shrink-0">
               <div className="min-w-0">
                 <div className="flex items-center gap-2 flex-wrap">
                   <h4 className="font-serif font-bold text-stone-900 text-sm sm:text-base truncate">
@@ -1723,7 +1724,7 @@ export const MasterHubView = ({
             </div>
 
             {/* Main Image Stage with Left/Right Arrows */}
-            <div className="relative p-4 flex items-center justify-center bg-stone-950 min-h-[360px] max-h-[65vh] overflow-hidden select-none">
+            <div className="relative p-3 sm:p-4 flex items-center justify-center bg-stone-950 min-h-[240px] sm:min-h-[360px] max-h-[55vh] sm:max-h-[65vh] overflow-hidden select-none">
               {previewImage.images.length > 1 && (
                 <button
                   type="button"
@@ -1794,7 +1795,7 @@ export const MasterHubView = ({
             )}
 
             {/* Footer with actions */}
-            <div className="p-3 bg-white border-t border-[#DECDB8] flex items-center justify-between">
+            <div className="p-3 bg-white border-t border-[#DECDB8] flex flex-wrap items-center justify-between gap-2 shrink-0">
               <span className="text-xs text-stone-500">
                 {previewImage.images.length > 1
                   ? 'Use ← → arrow keys or click thumbnails to browse'

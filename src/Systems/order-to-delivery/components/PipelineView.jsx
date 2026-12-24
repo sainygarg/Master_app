@@ -28,11 +28,11 @@ export const PipelineView = ({
   const [pipelineFormat, setPipelineFormat] = useState('columns'); // 'columns' | 'cards' | 'table'
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       {/* Top Banner / Pipeline Summary */}
-      <div className="bg-white rounded-2xl p-4 sm:p-5 border border-[#E8DFD3] shadow-xs flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-        <div>
-          <h2 className="font-serif text-xl sm:text-2xl font-bold text-[#431021] flex items-center gap-2">
+      <div className="bg-white rounded-2xl p-3.5 sm:p-4 border border-[#E8DFD3] shadow-xs flex flex-col md:flex-row items-start md:items-center justify-between gap-3">
+        <div className="min-w-0">
+          <h2 className="font-serif text-xl sm:text-2xl font-bold text-[#431021] flex flex-wrap items-center gap-2">
             <span>Couture Production Pipeline</span>
             <span className="text-xs px-2.5 py-1 rounded-full bg-[#FAF5EE] text-[#9B783E] border border-[#E0D2C0] font-sans font-semibold">
               Live Production Tracker
@@ -189,7 +189,7 @@ export const PipelineView = ({
                               <p className="font-medium text-stone-700 line-clamp-1">
                                 {order.designName}
                               </p>
-                              <span className="inline-block mt-0.5 px-1.5 py-0.2 text-[9px] font-bold rounded bg-[#F2ECE1] text-[#9B783E]">
+                              <span className="inline-block mt-0.5 px-1.5 py-0.2 text-[9px] font-bold rounded bg-[#F3ECE2] text-[#9B783E]">
                                 {order.size}
                               </span>
                             </div>
@@ -256,7 +256,7 @@ export const PipelineView = ({
       {/* 2. CARDS GRID VIEW                                        */}
       {/* ========================================================= */}
       {pipelineFormat === 'cards' && (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
           {orders.map((order) => {
             const currentStg = STAGES[order.currentStageIndex] || STAGES[0];
             const daysLeft = Math.ceil(
@@ -309,7 +309,7 @@ export const PipelineView = ({
                   </div>
                 </div>
 
-                <div className="p-3 bg-[#FAF8F5] flex items-center justify-between">
+                <div className="p-3 bg-[#FAF8F5] flex flex-wrap items-center justify-between gap-2">
                   <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${
                     daysLeft <= 3 
                       ? 'bg-rose-100 text-rose-700' 
@@ -386,7 +386,7 @@ export const PipelineView = ({
                         {order.designName}
                       </td>
                       <td className="py-3 px-4">
-                        <span className="px-2 py-0.5 rounded bg-[#F2ECE1] text-[#9B783E] font-bold text-[10px]">
+                        <span className="px-2 py-0.5 rounded bg-[#F3ECE2] text-[#9B783E] font-bold text-[10px]">
                           {order.size}
                         </span>
                       </td>

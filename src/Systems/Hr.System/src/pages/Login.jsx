@@ -1,10 +1,8 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { User, Lock, FileText } from 'lucide-react';
+import { User, Lock, Users, Loader2 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import useAuthStore from '../store/authStore';
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faUsers } from "@fortawesome/free-solid-svg-icons";
 
 const SHEET_API_URL = 'local-sheet://exec?sheet=USER&action=fetch';
 const LEAVING_API_URL = 'local-sheet://exec?sheet=LEAVING&action=fetch';
@@ -102,8 +100,7 @@ const Login = () => {
         <div className="text-center">
           <div className="flex justify-center mb-6">
             <div className="h-16 w-16 bg-gradient-to-r from-blue-600 to-purple-600 rounded-full flex items-center justify-center shadow-lg">
-              {/* <FileText className="h-8 w-8 text-white" /> */}
-              <FontAwesomeIcon icon={faUsers} className="text-white h-8 w-8" />
+              <Users className="text-white h-8 w-8" />
             </div>
           </div>
           <h2 
@@ -181,15 +178,7 @@ const Login = () => {
             >
               {submitting ? (
                 <div className="flex items-center">
-                  <svg 
-                    className="animate-spin h-4 w-4 text-white mr-2" 
-                    xmlns="http://www.w3.org/2000/svg" 
-                    fill="none" 
-                    viewBox="0 0 24 24"
-                  >
-                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                  </svg>
+                  <Loader2 className="animate-spin h-4 w-4 text-white mr-2" />
                   <span>Signing in...</span>
                 </div>
               ) : 'Sign in'}

@@ -8,7 +8,6 @@ import {
   Loader2, 
   Save, 
   ShieldCheck, 
-  ListChecks, 
   User as UserIcon, 
   ChevronRight,
   Edit3,
@@ -21,8 +20,9 @@ import {
   Lock,
   CalendarDays,
   Sparkles,
-  CheckSquare
+  Palette
 } from 'lucide-react';
+import ThemeSwitcher from '../components/ThemeSwitcher';
 import ChecklistSetting from '../../Systems/checklist-delegation/pages/Setting';
 import supabase from '../config/supabaseClient';
 import { useUnifiedAuth } from '../auth/UnifiedAuthContext';
@@ -35,12 +35,12 @@ import {
   isApexAdmin
 } from '../../Systems/order-to-delivery/utils/userAuthService';
 
-const card = 'bg-white rounded-2xl border border-[#E8DFD3] shadow-xs p-5 sm:p-6 transition-all';
+const card = 'bg-white rounded-2xl border border-[#E8DFD3] shadow-xs p-3.5 sm:p-5 transition-all';
 const label = 'block text-[10px] font-bold uppercase tracking-widest text-stone-500 mb-1.5 flex items-center gap-1.5';
 const input =
   'w-full px-3.5 py-2.5 rounded-xl border border-[#DECDB8] bg-[#FAF8F5] text-sm text-stone-800 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-[#5B172E]/30 focus:border-[#5B172E] transition-all';
 const btn =
-  'inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-[#5B172E] to-[#781F3E] hover:from-[#431021] hover:to-[#5B172E] shadow-sm hover:shadow transition-all disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer active:scale-98';
+  'inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-[#5B172E] to-[#802243] hover:from-[#431021] hover:to-[#5B172E] shadow-sm hover:shadow transition-all disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer active:scale-98';
 
 // Shrink the photo before upload (phone photos are several MB)
 const compressToBlob = (file, max = 512) =>
@@ -266,15 +266,15 @@ export default function ProfilePage() {
   const initials = (details.name || username || 'SG').substring(0, 2).toUpperCase();
 
   return (
-    <div className="space-y-6 max-w-5xl mx-auto pb-12">
+    <div className="space-y-4 max-w-5xl mx-auto pb-4">
       {/* 1. Identity & Personal Details Master Card */}
       <form onSubmit={saveDetails} className={card}>
         {/* Top Header Row: Avatar, Identity, Badges & Edit Button */}
-        <div className="flex flex-col sm:flex-row items-center sm:items-start justify-between gap-5 pb-6 border-b border-[#F0E6D8]">
-          <div className="flex flex-col sm:flex-row items-center sm:items-start gap-4 sm:gap-6 text-center sm:text-left">
+        <div className="flex flex-col sm:flex-row items-center sm:items-start justify-between gap-4 pb-4 border-b border-[#E8DFD3]">
+          <div className="flex flex-col sm:flex-row items-center sm:items-start gap-3.5 sm:gap-5 text-center sm:text-left">
             {/* Avatar with luxury golden ring & upload trigger */}
             <div className="relative shrink-0 group">
-              <div className="w-24 h-24 sm:w-26 sm:h-26 rounded-3xl bg-gradient-to-br from-[#5B172E] via-[#431021] to-[#260511] text-white flex items-center justify-center font-serif font-bold text-2xl shadow-md border-2 border-[#C5A059]/50 overflow-hidden ring-4 ring-[#FAF5EE]">
+              <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-3xl bg-gradient-to-br from-[#5B172E] via-[#431021] to-[#802243] text-white flex items-center justify-center font-serif font-bold text-2xl shadow-md border-2 border-[#C5A059]/60 overflow-hidden ring-4 ring-[#FAF5EE]">
                 {profileImage ? <img src={profileImage} alt="" className="w-full h-full object-cover" /> : initials}
               </div>
               <button
@@ -351,23 +351,9 @@ export default function ProfilePage() {
           </div>
         </div>
 
-        {/* Form Fields: Display state vs Editable State */}
-        <div className="pt-6">
-          <div className="flex items-center justify-between mb-4">
-            <h3 className="font-serif text-sm sm:text-base font-bold text-[#431021] flex items-center gap-2">
-              <UserIcon className="w-4 h-4 text-[#9B783E]" />
-              <span>Personal Details</span>
-            </h3>
-            <span className={`text-[11px] font-semibold px-2 py-0.5 rounded-md border ${
-              isEditingDetails 
-                ? 'bg-amber-50 text-amber-800 border-amber-200' 
-                : 'bg-stone-50 text-stone-400 border-stone-200'
-            }`}>
-              {isEditingDetails ? 'Editing Active' : 'Locked (Click Edit to change)'}
-            </span>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
+        {/* Form Fields */}
+        <div className="pt-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4">
             <div>
               <label className={label}>
                 <UserIcon className="w-3.5 h-3.5 text-stone-400" />
@@ -452,9 +438,25 @@ export default function ProfilePage() {
         </div>
       </form>
 
+      {/* 1.5 System Theme & Appearance */}
+      <div className={card}>
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#F0E6D8] pb-3 mb-4">
+          <div className="flex items-center gap-2.5">
+            <div className="w-9 h-9 rounded-xl bg-[#FAF5EE] text-[#5B172E] border border-[#DECDB8] flex items-center justify-center shrink-0 shadow-2xs">
+              <Palette className="w-4 h-4 text-[#9B783E]" />
+            </div>
+            <div>
+              <h2 className="font-serif font-bold text-base text-[#431021]">System Theme &amp; Appearance</h2>
+              <p className="text-[11px] text-stone-500">Choose Light Mode, Dark Mode, or sync automatically with your device</p>
+            </div>
+          </div>
+        </div>
+        <ThemeSwitcher variant="cards" />
+      </div>
+
       {/* 2. Password & Security Card */}
       <form onSubmit={changePassword} className={card}>
-        <div className="flex items-center justify-between border-b border-[#F0E6D8] pb-4 mb-4">
+        <div className={`flex flex-wrap items-center justify-between gap-3 ${isEditingPassword ? 'border-b border-[#F0E6D8] pb-4 mb-4' : ''}`}>
           <div className="flex items-center gap-2.5">
             <div className="w-9 h-9 rounded-xl bg-[#FAF5EE] text-[#5B172E] border border-[#DECDB8] flex items-center justify-center shrink-0 shadow-2xs">
               <KeyRound className="w-4 h-4 text-[#9B783E]" />
@@ -469,7 +471,7 @@ export default function ProfilePage() {
             <button
               type="button"
               onClick={() => setIsEditingPassword(true)}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold text-[#5B172E] bg-white border border-[#DECDB8] hover:bg-[#FAF5EE] hover:border-[#5B172E]/50 shadow-xs hover:shadow transition-all cursor-pointer active:scale-98"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold text-[#5B172E] bg-white border border-[#DECDB8] hover:bg-[#FAF5EE] hover:border-[#5B172E]/50 shadow-xs hover:shadow transition-all cursor-pointer active:scale-98"
             >
               <Lock className="w-3.5 h-3.5 text-[#9B783E]" />
               <span>Change Password</span>
@@ -481,7 +483,7 @@ export default function ProfilePage() {
                 setIsEditingPassword(false);
                 setPw({ current: '', next: '', confirm: '' });
               }}
-              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-semibold text-stone-600 bg-stone-100 hover:bg-stone-200 transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold text-stone-600 bg-stone-100 hover:bg-stone-200 transition-colors cursor-pointer"
             >
               <X className="w-3.5 h-3.5" />
               <span>Cancel</span>
@@ -489,17 +491,7 @@ export default function ProfilePage() {
           )}
         </div>
 
-        {!isEditingPassword ? (
-          <div className="py-7 px-4 bg-[#FAF8F5] rounded-2xl border border-dashed border-[#DECDB8] text-center space-y-2">
-            <div className="w-11 h-11 rounded-2xl bg-white text-[#5B172E] border border-[#DECDB8] flex items-center justify-center mx-auto shadow-2xs">
-              <Lock className="w-5 h-5 text-[#9B783E]" />
-            </div>
-            <p className="text-xs sm:text-sm font-bold text-stone-800">Account Security Locked</p>
-            <p className="text-[11px] sm:text-xs text-stone-500 max-w-sm mx-auto leading-relaxed">
-              Your password is encrypted. Click <strong className="text-[#5B172E]">"Change Password"</strong> above whenever you need to update it.
-            </p>
-          </div>
-        ) : (
+        {isEditingPassword && (
           <div className="space-y-4 pt-1 animate-in fade-in">
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div>
@@ -597,7 +589,7 @@ export default function ProfilePage() {
 
         {admin ? (
           <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-[#FAF5EE] via-white to-[#FAF5EE] border border-[#DECDB8] flex items-start gap-3.5 shadow-2xs">
-            <div className="p-2 rounded-xl bg-gradient-to-br from-[#5B172E] to-[#781F3E] text-white shrink-0 shadow-xs mt-0.5">
+            <div className="p-2 rounded-xl bg-gradient-to-br from-[#5B172E] to-[#802243] text-white shrink-0 shadow-xs mt-0.5">
               <ShieldCheck className="w-5 h-5 text-[#E6C687]" />
             </div>
             <div>
@@ -632,65 +624,6 @@ export default function ProfilePage() {
                 )}
               </div>
             ))}
-          </div>
-        )}
-      </div>
-
-      {/* 4. Active Tasks & Operational Activity */}
-      <div className={card}>
-        <div className="flex items-center justify-between border-b border-[#F0E6D8] pb-3 mb-4">
-          <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-[#FAF5EE] text-[#5B172E] border border-[#DECDB8] flex items-center justify-center shrink-0 shadow-2xs">
-              <ListChecks className="w-4 h-4 text-[#9B783E]" />
-            </div>
-            <div>
-              <h2 className="font-serif font-bold text-base text-[#431021]">My Tasks & Workspaces</h2>
-              <p className="text-[11px] text-stone-500">Quick shortcuts to your personal queues across systems</p>
-            </div>
-          </div>
-        </div>
-
-        {tasks === null ? (
-          <div className="flex items-center justify-center gap-2.5 text-xs text-stone-500 py-10">
-            <Loader2 className="w-4 h-4 animate-spin text-[#5B172E]" />
-            <span>Loading task counts…</span>
-          </div>
-        ) : tasks.length === 0 ? (
-          <div className="text-xs text-stone-500 py-8 text-center bg-[#FAF8F5] rounded-2xl border border-dashed border-[#DECDB8]">
-            No task queues are assigned to your account.
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            {tasks.map((t) => {
-              const IconComp = t.icon || CheckSquare;
-              return (
-                <button
-                  key={t.key}
-                  type="button"
-                  onClick={() => navigate(t.href)}
-                  className="group flex items-center justify-between p-4 rounded-2xl border border-[#E8DFD3] bg-[#FAF8F5] hover:bg-white hover:border-[#5B172E]/40 hover:shadow-sm transition-all cursor-pointer text-left"
-                >
-                  <div className="flex items-center gap-3.5">
-                    <div className="w-10 h-10 rounded-xl bg-white border border-[#DECDB8] text-[#5B172E] flex items-center justify-center shrink-0 shadow-2xs group-hover:scale-105 transition-transform">
-                      <IconComp className="w-5 h-5 text-[#9B783E]" />
-                    </div>
-                    <div>
-                      <span className="text-xs font-bold uppercase tracking-wider text-stone-700 group-hover:text-[#5B172E] transition-colors">
-                        {t.title}
-                      </span>
-                      <div className="text-[11px] text-stone-500 font-medium">
-                        {t.pending !== null && t.pending !== undefined ? `${t.pending} pending action` : 'Active items'}
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center gap-2">
-                    <span className="text-2xl font-serif font-bold text-[#431021]">{t.total ?? '—'}</span>
-                    <ChevronRight className="w-4 h-4 text-stone-300 group-hover:text-[#5B172E] group-hover:translate-x-0.5 transition-all" />
-                  </div>
-                </button>
-              );
-            })}
           </div>
         )}
       </div>

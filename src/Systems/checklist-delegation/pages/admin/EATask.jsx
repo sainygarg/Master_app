@@ -186,7 +186,7 @@ function TaskCard({ task, index, total, allDoers, onUpdate, onRemove }) {
                 </div>
 
                 {/* Date, Time & Duration */}
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div className="relative">
                         <label className="block text-xs font-bold text-gray-600 mb-1.5 uppercase tracking-wide">
                             Planned Date <span className="text-red-500">*</span>
@@ -222,7 +222,7 @@ function TaskCard({ task, index, total, allDoers, onUpdate, onRemove }) {
                             className="w-full px-3 py-2.5 border border-gray-200 rounded-lg bg-gray-50 focus:ring-2 focus:ring-purple-500 focus:border-purple-500 outline-none transition-all text-sm"
                         />
                     </div>
-                    <div className="col-span-2">
+                    <div className="sm:col-span-2">
                         <label className="block text-xs font-bold text-gray-600 mb-1.5 uppercase tracking-wide flex items-center gap-1">
                             <Clock className="w-3 h-3" /> Duration
                         </label>
@@ -552,19 +552,19 @@ export default function EATask() {
 
     return (
         <AdminLayout>
-            <div className="max-w-3xl mx-auto p-4 sm:p-6">
+            <div className="max-w-3xl mx-auto p-1 sm:p-4">
                 {/* Header */}
-                <div className="flex items-center justify-between mb-6">
-                    <div className="flex items-center gap-3">
-                        <div className="p-2.5 bg-purple-600 rounded-xl text-white shadow-md">
-                            <Users size={20} />
+                <div className="flex items-center justify-between mb-4 pb-3 border-b border-[#E8DFD3]">
+                    <div className="flex items-center gap-2.5">
+                        <div className="p-2 bg-[#5B172E] rounded-xl text-[#C5A059] shadow-xs">
+                            <Users size={18} />
                         </div>
                         <div>
-                            <h1 className="text-xl font-black text-gray-900">EA Task Assignment</h1>
-                            <p className="text-sm text-gray-500 mt-0.5">Create and manage executive assistant tasks</p>
+                            <h1 className="font-serif text-lg sm:text-xl font-bold text-[#431021]">EA Task Assignment</h1>
+                            <p className="text-xs text-stone-500 mt-0.5">Create and manage executive assistant tasks</p>
                         </div>
                     </div>
-                    <button onClick={() => navigate(-1)} className="p-2 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-xl transition-all">
+                    <button type="button" onClick={() => navigate(-1)} className="p-1.5 text-stone-400 hover:text-[#5B172E] hover:bg-[#F3ECE2] rounded-xl transition-all cursor-pointer">
                         <ArrowLeft className="w-5 h-5" />
                     </button>
                 </div>
@@ -599,29 +599,29 @@ export default function EATask() {
                 <button
                     type="button"
                     onClick={addTask}
-                    className="mt-4 w-full flex items-center justify-center gap-2 py-3 border-2 border-dashed border-purple-300 text-purple-600 font-bold rounded-2xl hover:border-purple-500 hover:bg-purple-50 transition-all duration-200 group"
+                    className="mt-3.5 w-full flex items-center justify-center gap-2 py-2.5 border-2 border-dashed border-[#DECDB8] text-[#5B172E] font-bold text-xs sm:text-sm rounded-2xl hover:border-[#5B172E] hover:bg-[#FAF5EE]/60 transition-all duration-200 group cursor-pointer"
                 >
-                    <Plus className="w-5 h-5 group-hover:scale-110 transition-transform" />
+                    <Plus className="w-4 h-4 text-[#9B783E] group-hover:scale-110 transition-transform" />
                     Add Another Task
                 </button>
 
                 {/* Summary & Submit */}
-                <div className="mt-5 bg-white rounded-2xl border border-gray-200 shadow-sm p-4">
+                <div className="mt-3.5 bg-white rounded-2xl border border-[#E8DFD3] shadow-xs p-3.5 sm:p-4">
                     <div className="flex items-center justify-between mb-3">
                         <div>
-                            <p className="text-sm font-bold text-gray-700">{tasks.length} task{tasks.length !== 1 ? 's' : ''} ready to assign</p>
-                            <p className="text-xs text-gray-400 mt-0.5">All tasks will be submitted at once</p>
+                            <p className="text-xs sm:text-sm font-bold text-[#431021]">{tasks.length} task{tasks.length !== 1 ? 's' : ''} ready to assign</p>
+                            <p className="text-[11px] text-stone-400 mt-0.5">All tasks will be submitted at once</p>
                         </div>
                         <div className="text-right">
-                            <span className="text-2xl font-black text-purple-600">{tasks.length}</span>
-                            <p className="text-xs text-gray-400">Total</p>
+                            <span className="text-xl sm:text-2xl font-serif font-bold text-[#5B172E]">{tasks.length}</span>
+                            <p className="text-[11px] text-stone-400">Total</p>
                         </div>
                     </div>
-                    <div className="flex gap-3">
+                    <div className="flex flex-col xs:flex-row gap-2.5">
                         <button
                             type="button"
                             onClick={() => navigate('/checklist/assign-task')}
-                            className="flex-1 py-3 bg-gray-100 text-gray-700 font-bold rounded-xl hover:bg-gray-200 transition-all flex items-center justify-center gap-2"
+                            className="xs:flex-1 py-2.5 bg-[#FAF6F0] border border-[#E8DFD3] text-stone-700 font-bold text-xs sm:text-sm rounded-xl hover:bg-[#F3ECE2] transition-all flex items-center justify-center gap-2 cursor-pointer"
                         >
                             <X className="w-4 h-4" /> Cancel
                         </button>
@@ -629,12 +629,12 @@ export default function EATask() {
                             type="button"
                             onClick={handleSubmitAll}
                             disabled={isSubmitting}
-                            className="flex-2 flex-grow py-3 bg-purple-600 hover:bg-purple-700 text-white font-bold rounded-xl shadow-md transform transition-all active:scale-95 disabled:opacity-70 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                            className="xs:flex-[2] py-2.5 bg-[#5B172E] hover:bg-[#431021] text-white font-bold text-xs sm:text-sm rounded-xl shadow-sm transform transition-all active:scale-95 disabled:opacity-70 disabled:cursor-not-allowed flex items-center justify-center gap-2 cursor-pointer"
                         >
                             {isSubmitting ? (
-                                <><Loader2 size={18} className="animate-spin" /> Submitting...</>
+                                <><Loader2 size={16} className="animate-spin" /> Submitting...</>
                             ) : (
-                                <><Save size={18} /> Submit All {tasks.length} Task{tasks.length !== 1 ? 's' : ''}</>
+                                <><Save size={16} className="text-[#C5A059]" /> Submit All {tasks.length} Task{tasks.length !== 1 ? 's' : ''}</>
                             )}
                         </button>
                     </div>

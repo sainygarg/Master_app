@@ -428,82 +428,39 @@ export default function AdminApprovalPage() {
 
     return (
         <AdminLayout>
-            <div className="space-y-4 sm:space-y-6">
-                {/* Sticky Header and Controls */}
-                <div className="sticky top-0 z-40 bg-white/90 backdrop-blur-xl -mx-4 px-4 sm:mx-0 sm:px-0 py-3 sm:py-6 mb-3 sm:mb-6 border-b border-gray-100/50 shadow-sm transition-all duration-300">
-                    <div className="max-w-7xl mx-auto space-y-3 sm:space-y-6">
-                        <div className="flex flex-row items-center justify-between gap-2 px-2 sm:px-0">
-                            <div className="flex flex-col sm:space-y-1">
-                                <motion.div
-                                    initial={{ y: 10, opacity: 0 }}
-                                    animate={{ y: 0, opacity: 1 }}
-                                    className="flex items-center gap-2 sm:gap-4"
-                                >
-                                    <div className="w-1 h-6 sm:w-1.5 sm:h-8 bg-purple-600 rounded-full" />
-                                    <h1 className="text-xl sm:text-3xl font-extrabold text-gray-900 tracking-tight">
-                                        Admin <span className="text-purple-600">Approval</span>
-                                    </h1>
-                                </motion.div>
-                                <p className="text-[10px] sm:text-sm font-medium text-gray-400 ml-3 sm:ml-5 hidden sm:flex items-center gap-2">
-                                    <Clock size={12} className="text-gray-300" />
-                                    Review and manage user task submissions
-                                </p>
-                            </div>
-
-                            <div className="flex items-center gap-4">
-                                {viewMode === 'pending' && selectedTaskIds.length > 0 && (
-                                    <div className="flex flex-wrap items-center justify-end gap-1.5 sm:gap-2">
-                                        {/* Show Approve button only for non-extended tasks or non-delegation tabs */}
-                                        {(activeTab !== 'delegation' || pendingTasks.filter(t => selectedTaskIds.includes(t.id) && t.status !== 'extend').length > 0) && (
-                                            <motion.button
-                                                initial={{ scale: 0.9, opacity: 0 }}
-                                                animate={{ scale: 1, opacity: 1 }}
-                                                onClick={handleBulkApprove}
-                                                disabled={bulkProcessing}
-                                                className="px-2.5 sm:px-4 py-1.5 sm:py-2 bg-green-600 text-white rounded-lg sm:rounded-xl shadow-lg shadow-green-200 flex items-center gap-1 sm:gap-2 text-[10px] sm:text-xs font-black hover:bg-green-700 disabled:opacity-50 transition-all font-inter"
-                                            >
-                                                {bulkProcessing ? (
-                                                    <Loader2 size={12} className="animate-spin" />
-                                                ) : (
-                                                    <CheckCircle2 size={12} className="sm:w-[14px] sm:h-[14px]" />
-                                                )}
-                                                <span className="hidden xs:inline">Approve</span> ({pendingTasks.filter(t => selectedTaskIds.includes(t.id) && t.status !== 'extend').length})
-                                            </motion.button>
-                                        )}
-
-                                        {/* Show Remark button for extended tasks in delegation tab */}
-                                        {activeTab === 'delegation' && pendingTasks.filter(t => selectedTaskIds.includes(t.id) && t.status === 'extend').length > 0 && (
-                                            <motion.button
-                                                initial={{ scale: 0.9, opacity: 0 }}
-                                                animate={{ scale: 1, opacity: 1 }}
-                                                onClick={() => setShowBulkRemarkModal(true)}
-                                                disabled={bulkProcessing}
-                                                className="px-2.5 sm:px-4 py-1.5 sm:py-2 bg-purple-600 text-white rounded-lg sm:rounded-xl shadow-lg shadow-purple-200 flex items-center gap-1 sm:gap-2 text-[10px] sm:text-xs font-black hover:bg-purple-700 disabled:opacity-50 transition-all font-inter"
-                                            >
-                                                <MessageSquare size={12} className="sm:w-[14px] sm:h-[14px]" />
-                                                <span className="hidden xs:inline">Remark</span> ({pendingTasks.filter(t => selectedTaskIds.includes(t.id) && t.status === 'extend').length})
-                                            </motion.button>
-                                        )}
+            <div className="space-y-3">
+                {/* Unified Compact Admin Approval Header & Filter Bar */}
+                <div className="bg-white rounded-2xl border border-[#E8DFD3] shadow-xs p-3 sm:p-4 space-y-2.5">
+                    <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 pb-2.5 border-b border-[#E8DFD3]">
+                        <div className="flex flex-wrap items-center justify-between sm:justify-start gap-2 sm:gap-3">
+                            <div className="flex items-center gap-2.5">
+                                <div className="w-1 h-6 bg-[#5B172E] rounded-full shrink-0" />
+                                <div>
+                                    <div className="flex items-center gap-2">
+                                        <h1 className="font-serif text-lg sm:text-xl font-bold text-[#431021] leading-tight">
+                                            Admin Approval
+                                        </h1>
+                                        <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 bg-[#FAF6F0] rounded-full border border-[#DECDB8] text-[10px] font-bold text-[#5B172E] uppercase tracking-wider">
+                                            <span className="w-1.5 h-1.5 rounded-full bg-[#9B783E] animate-pulse" />
+                                            {pendingTasks.length} {viewMode === 'pending' ? 'Pending' : 'Total'}
+                                        </span>
                                     </div>
-                                )}
-                                <div className="px-4 py-2 bg-purple-50 rounded-xl border border-purple-100 flex items-center gap-2.5">
-                                    <div className="w-2 h-2 rounded-full bg-purple-500 animate-pulse" />
-                                    <span className="text-[11px] font-bold text-purple-700 uppercase tracking-wider">
-                                        {pendingTasks.length} {viewMode === 'pending' ? 'Pending' : 'Total'}
-                                    </span>
+                                    <p className="text-[11px] text-stone-500 hidden sm:block">
+                                        Review and manage user task submissions
+                                    </p>
                                 </div>
                             </div>
                         </div>
 
-                        <div className="bg-white/40 backdrop-blur-md rounded-xl sm:rounded-2xl p-1.5 sm:p-3 border border-gray-100/80 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-3 sm:gap-4">
-                            {/* Tabs */}
-                            <div className="flex bg-gray-100/80 p-0.5 sm:p-1 rounded-lg sm:rounded-xl border border-gray-200/30 relative overflow-x-auto no-scrollbar max-w-full">
+                        {/* Right Cluster: Task Type Switcher + Bulk Actions */}
+                        <div className="flex flex-wrap items-center justify-between lg:justify-end gap-2">
+                            <div className="inline-flex bg-[#FAF6F0] p-1 rounded-xl border border-[#E8DFD3] overflow-x-auto no-scrollbar max-w-full">
                                 {[
-                                    { id: 'checklist', label: 'Checklist', icon: BookCheck, color: 'bg-purple-600' },
-                                    { id: 'delegation', label: 'Delegation', icon: BookCheck, color: 'bg-indigo-600' },
-                                    { id: 'maintenance', label: 'Maintenance', icon: Wrench, color: 'bg-blue-600' },
-                                    { id: 'repair', label: 'Repair', icon: Hammer, color: 'bg-amber-600' },
-                                    { id: 'ea', label: 'EA Tasks', icon: Briefcase, color: 'bg-emerald-600' },
+                                    { id: 'checklist', label: 'Checklist', icon: BookCheck },
+                                    { id: 'delegation', label: 'Delegation', icon: BookCheck },
+                                    { id: 'maintenance', label: 'Maintenance', icon: Wrench },
+                                    { id: 'repair', label: 'Repair', icon: Hammer },
+                                    { id: 'ea', label: 'EA Tasks', icon: Briefcase },
                                 ]
                                 // Hidden from the UI only; the tab definitions and their data logic are kept
                                 .filter((tab) => !['maintenance', 'repair', 'ea'].includes(tab.id))
@@ -511,64 +468,87 @@ export default function AdminApprovalPage() {
                                     <button
                                         key={tab.id}
                                         onClick={() => setActiveTab(tab.id)}
-                                        className={`
-                                            relative flex items-center justify-center gap-1.5 py-1.5 px-3 sm:px-6 rounded-md sm:rounded-lg text-[10px] sm:text-xs font-bold transition-all duration-300 whitespace-nowrap min-w-[85px] sm:min-w-[110px] z-10
-                                            ${activeTab === tab.id ? 'text-white' : 'text-gray-500 hover:text-purple-600'}
-                                        `}
+                                        className={`flex items-center justify-center gap-1.5 py-1.5 px-3 sm:px-4 rounded-lg text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
+                                            activeTab === tab.id
+                                                ? 'bg-[#5B172E] text-white shadow-xs'
+                                                : 'text-stone-600 hover:text-[#5B172E]'
+                                        }`}
                                     >
-                                        {activeTab === tab.id && (
-                                            <motion.div
-                                                layoutId="approvalTabPillMinimal"
-                                                className={`absolute inset-0 rounded-md sm:rounded-lg shadow-md z-[-1] ${tab.color}`}
-                                                transition={{ type: "spring", bounce: 0.2, duration: 0.6 }}
-                                            />
-                                        )}
-                                        <tab.icon size={12} className="sm:w-[15px] sm:h-[15px]" />
+                                        <tab.icon size={13} />
                                         <span>{tab.label}</span>
                                     </button>
                                 ))}
                             </div>
 
-                            {/* View Mode & Search */}
-                            <div className="flex flex-row items-center gap-2 sm:gap-3 w-full lg:w-auto">
-                                <div className="flex items-center bg-gray-100 rounded-lg p-0.5 sm:p-1 border border-gray-200 shrink-0">
-                                    <button
-                                        onClick={() => setViewMode("pending")}
-                                        className={`px-3 sm:px-4 py-1.5 rounded-md text-[10px] sm:text-xs font-bold flex items-center justify-center gap-1 sm:gap-1.5 transition-all ${viewMode === "pending"
-                                            ? "bg-white text-gray-800 shadow-sm"
-                                            : "text-gray-500 hover:text-gray-700"
-                                            }`}
-                                    >
-                                        <Clock size={12} className="sm:w-[14px] sm:h-[14px]" />
-                                        Pending
-                                    </button>
-                                    <button
-                                        onClick={() => setViewMode("history")}
-                                        className={`px-3 sm:px-4 py-1.5 rounded-md text-[10px] sm:text-xs font-bold flex items-center justify-center gap-1 sm:gap-1.5 transition-all ${viewMode === "history"
-                                            ? "bg-white text-gray-800 shadow-sm"
-                                            : "text-gray-500 hover:text-gray-700"
-                                            }`}
-                                    >
-                                        <History size={12} className="sm:w-[14px] sm:h-[14px]" />
-                                        History
-                                    </button>
+                            {viewMode === 'pending' && selectedTaskIds.length > 0 && (
+                                <div className="flex items-center gap-1.5">
+                                    {(activeTab !== 'delegation' || pendingTasks.filter(t => selectedTaskIds.includes(t.id) && t.status !== 'extend').length > 0) && (
+                                        <button
+                                            onClick={handleBulkApprove}
+                                            disabled={bulkProcessing}
+                                            className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl shadow-xs flex items-center gap-1.5 text-xs font-bold disabled:opacity-50 transition-all cursor-pointer"
+                                        >
+                                            {bulkProcessing ? <Loader2 size={13} className="animate-spin" /> : <CheckCircle2 size={13} />}
+                                            <span>Approve ({pendingTasks.filter(t => selectedTaskIds.includes(t.id) && t.status !== 'extend').length})</span>
+                                        </button>
+                                    )}
+
+                                    {activeTab === 'delegation' && pendingTasks.filter(t => selectedTaskIds.includes(t.id) && t.status === 'extend').length > 0 && (
+                                        <button
+                                            onClick={() => setShowBulkRemarkModal(true)}
+                                            disabled={bulkProcessing}
+                                            className="px-3 py-1.5 bg-[#5B172E] hover:bg-[#431021] text-white rounded-xl shadow-xs flex items-center gap-1.5 text-xs font-bold disabled:opacity-50 transition-all cursor-pointer"
+                                        >
+                                            <MessageSquare size={13} />
+                                            <span>Remark ({pendingTasks.filter(t => selectedTaskIds.includes(t.id) && t.status === 'extend').length})</span>
+                                        </button>
+                                    )}
                                 </div>
-                                <div className="relative flex-1 lg:w-64">
-                                    <Search className="absolute left-2.5 top-1/2 transform -translate-y-1/2 text-gray-400" size={14} />
-                                    <input
-                                        type="text"
-                                        placeholder="Search..."
-                                        value={searchTerm}
-                                        onChange={(e) => setSearchTerm(e.target.value)}
-                                        className="w-full pl-8 pr-3 py-1.5 sm:py-2 bg-gray-50 border border-gray-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-purple-500 text-[11px] sm:text-sm font-medium shadow-none"
-                                    />
-                                </div>
-                            </div>
+                            )}
+                        </div>
+                    </div>
+
+                    {/* Row 2: Pending/History Switcher + Search Inline */}
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div className="inline-flex items-center bg-[#FAF6F0] rounded-xl p-1 border border-[#E8DFD3] w-fit">
+                            <button
+                                onClick={() => setViewMode("pending")}
+                                className={`px-3.5 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
+                                    viewMode === "pending"
+                                        ? "bg-white text-[#5B172E] shadow-xs"
+                                        : "text-stone-500 hover:text-stone-800"
+                                }`}
+                            >
+                                <Clock size={13} />
+                                Pending
+                            </button>
+                            <button
+                                onClick={() => setViewMode("history")}
+                                className={`px-3.5 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
+                                    viewMode === "history"
+                                        ? "bg-white text-[#5B172E] shadow-xs"
+                                        : "text-stone-500 hover:text-stone-800"
+                                }`}
+                            >
+                                <History size={13} />
+                                History
+                            </button>
+                        </div>
+
+                        <div className="relative w-full sm:w-72">
+                            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-stone-400" size={14} />
+                            <input
+                                type="text"
+                                placeholder="Search user, description, department..."
+                                value={searchTerm}
+                                onChange={(e) => setSearchTerm(e.target.value)}
+                                className="w-full pl-9 pr-3 py-1.5 bg-[#FAF8F5] border border-[#DECDB8] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#5B172E]/20 focus:border-[#5B172E] text-xs font-medium"
+                            />
                         </div>
                     </div>
                 </div>
 
-                <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+                <div className="bg-white rounded-2xl shadow-xs border border-[#E8DFD3] overflow-hidden">
                     {/* Desktop Table View */}
                     <div className="hidden md:block overflow-x-auto">
                         <table className="min-w-full divide-y divide-gray-200">
@@ -786,24 +766,22 @@ export default function AdminApprovalPage() {
 
                     {/* Mobile view Toolbar */}
                     {viewMode === 'pending' && (
-                        <div className="md:hidden sticky top-[header_height] z-30 transition-all duration-300">
-                            <div className="bg-white border-b border-gray-100 px-4 py-3 flex items-center justify-between shadow-sm">
-                                <div className="flex items-center gap-3">
-                                    <div className="relative flex items-center">
-                                        <input
-                                            type="checkbox"
-                                            checked={selectedTaskIds.length === paginatedTasks.length && paginatedTasks.length > 0}
-                                            onChange={toggleSelectAll}
-                                            className="h-5 w-5 text-purple-600 border-gray-300 rounded focus:ring-purple-500 transition-all cursor-pointer"
-                                        />
-                                    </div>
-                                    <span className="text-sm font-black text-gray-700 uppercase tracking-tight">Select All Pending</span>
+                        <div className="md:hidden sticky top-0 z-20 transition-all duration-300">
+                            <div className="bg-[#FAF8F5] border-b border-[#E8DFD3] px-3.5 py-2.5 flex items-center justify-between">
+                                <div className="flex items-center gap-2.5">
+                                    <input
+                                        type="checkbox"
+                                        checked={selectedTaskIds.length === paginatedTasks.length && paginatedTasks.length > 0}
+                                        onChange={toggleSelectAll}
+                                        className="h-4 w-4 text-[#5B172E] border-[#DECDB8] rounded focus:ring-[#5B172E] transition-all cursor-pointer"
+                                    />
+                                    <span className="text-xs font-bold text-[#431021] uppercase tracking-wider">Select All Pending</span>
                                 </div>
 
                                 {selectedTaskIds.length > 0 && (
                                     <button
                                         onClick={() => setSelectedTaskIds([])}
-                                        className="text-[10px] font-black text-red-500 uppercase tracking-widest hover:text-red-700 transition-colors"
+                                        className="text-[10px] font-bold text-rose-600 uppercase tracking-wider hover:text-rose-700"
                                     >
                                         Clear ({selectedTaskIds.length})
                                     </button>
@@ -813,16 +791,16 @@ export default function AdminApprovalPage() {
                     )}
 
                     {/* Mobile Card View */}
-                    <div className="md:hidden divide-y divide-gray-100 pb-24">
+                    <div className={`md:hidden divide-y divide-[#E8DFD3] ${selectedTaskIds.length > 0 ? 'pb-20' : 'pb-2'}`}>
                         {loading ? (
-                            <div className="p-10 text-center text-gray-500">
+                            <div className="py-6 px-4 text-center text-gray-500">
                                 <div className="flex justify-center mb-2">
                                     <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
                                 </div>
                                 <p className="text-sm font-medium">Loading tasks...</p>
                             </div>
                         ) : paginatedTasks.length === 0 ? (
-                            <div className="p-10 text-center text-gray-500 bg-gray-50/50">
+                            <div className="py-6 px-4 text-center text-gray-500 bg-gray-50/50">
                                 <BookCheck size={40} className="mx-auto text-gray-200 mb-3" />
                                 <p className="text-sm font-medium">No tasks found</p>
                             </div>
@@ -980,7 +958,7 @@ export default function AdminApprovalPage() {
                                                 {task.rejection_reason ? (
                                                     <span className="block w-full py-1.5 bg-red-50 text-red-700 text-[10px] font-black uppercase tracking-widest rounded-lg">Rejected: {task.rejection_reason}</span>
                                                 ) : (
-                                                    <span className="block w-full py-1.5 bg-green-50 text-green-700 text-[10px] font-black uppercase tracking-widest rounded-lg">Approved ✅</span>
+                                                    <span className="inline-flex items-center justify-center gap-1 w-full py-1.5 bg-green-50 text-green-700 text-[10px] font-black uppercase tracking-widest rounded-lg">Approved <CheckCircle2 className="w-3 h-3 shrink-0" /></span>
                                                 )}
                                             </div>
                                         )}
@@ -993,7 +971,7 @@ export default function AdminApprovalPage() {
 
                 {/* Mobile Floating Action Bar */}
                 {viewMode === 'pending' && selectedTaskIds.length > 0 && (
-                    <div className="md:hidden fixed bottom-6 left-4 right-4 z-40 animate-in slide-in-from-bottom-8 duration-500">
+                    <div className="md:hidden fixed bottom-[4.25rem] left-3 right-3 z-40 animate-in slide-in-from-bottom-8 duration-500">
                         <div className="bg-white rounded-2xl shadow-[0_20px_50px_rgba(0,0,0,0.2)] border border-purple-100 p-2 overflow-hidden">
                             <div className="flex items-center justify-between gap-2">
                                 <div className="pl-4">
@@ -1051,7 +1029,7 @@ export default function AdminApprovalPage() {
                 {/* Rejection Modal */}
                 <AnimatePresence>
                     {showRejectModal && (
-                        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
+                        <div className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-4">
                             <motion.div
                                 initial={{ opacity: 0 }}
                                 animate={{ opacity: 1 }}
@@ -1063,9 +1041,9 @@ export default function AdminApprovalPage() {
                                 initial={{ scale: 0.9, opacity: 0, y: 20 }}
                                 animate={{ scale: 1, opacity: 1, y: 0 }}
                                 exit={{ scale: 0.9, opacity: 0, y: 20 }}
-                                className="relative bg-white w-full max-w-md rounded-3xl shadow-2xl overflow-hidden"
+                                className="relative bg-white w-full max-w-md max-h-[90dvh] overflow-y-auto rounded-3xl shadow-2xl"
                             >
-                                <div className="p-6 space-y-4">
+                                <div className="p-4 sm:p-6 space-y-4">
                                     <div className="flex items-center gap-3">
                                         <div className="w-10 h-10 rounded-full bg-red-50 flex items-center justify-center">
                                             <XCircle className="w-6 h-6 text-red-600" />
@@ -1112,15 +1090,15 @@ export default function AdminApprovalPage() {
                 {/* Bulk Remark Modal */}
                 <AnimatePresence>
                     {showBulkRemarkModal && (
-                        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm">
+                        <div className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-4 bg-black/40 backdrop-blur-sm">
                             <motion.div
                                 initial={{ opacity: 0, scale: 0.95, y: 20 }}
                                 animate={{ opacity: 1, scale: 1, y: 0 }}
                                 exit={{ opacity: 0, scale: 0.95, y: 20 }}
-                                className="bg-white rounded-[32px] shadow-2xl w-full max-w-lg overflow-hidden border border-gray-100 ring-4 ring-white/50"
+                                className="bg-white rounded-3xl sm:rounded-[32px] shadow-2xl w-full max-w-lg max-h-[90dvh] overflow-y-auto border border-gray-100 ring-4 ring-white/50"
                                 onClick={(e) => e.stopPropagation()}
                             >
-                                <div className="p-6 space-y-4">
+                                <div className="p-4 sm:p-6 space-y-4">
                                     <div className="flex items-center gap-3">
                                         <div className="w-10 h-10 rounded-full bg-purple-50 flex items-center justify-center">
                                             <MessageSquare className="w-6 h-6 text-purple-600" />
@@ -1156,13 +1134,13 @@ export default function AdminApprovalPage() {
                                         >
                                             CANCEL
                                         </button>
-                                        <button
-                                            onClick={handleBulkRemark}
-                                            disabled={!bulkRemark.trim()}
-                                            className="flex-[2] py-3.5 text-xs font-black text-white bg-purple-600 shadow-xl shadow-purple-100 hover:bg-purple-700 active:scale-95 transition-all rounded-2xl disabled:opacity-50 disabled:grayscale disabled:scale-100"
-                                        >
-                                            SEND REMARKS
-                                        </button>
+                                    <button
+                                        onClick={handleBulkRemark}
+                                        disabled={!bulkRemark.trim()}
+                                        className="flex-[2] py-3.5 text-xs font-black text-white bg-[#5B172E] shadow-md hover:bg-[#431021] active:scale-95 transition-all rounded-2xl disabled:opacity-50 disabled:grayscale disabled:scale-100"
+                                    >
+                                        SEND REMARKS
+                                    </button>
                                     </div>
                                 </div>
                             </motion.div>

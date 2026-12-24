@@ -2,13 +2,59 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ==============================================================================
+   UNIFIED SAINY COUTURE ATELIER THEME TOKENS (Royal Maroon, Gold & Ivory)
+   ============================================================================== */
+:root {
+  --bg-canvas: #FAF6F0;
+  --bg-surface: #FFFFFF;
+  --bg-surface-alt: #FAF8F5;
+  --bg-surface-tint: #FAF5EE;
+  --bg-surface-muted: #F3ECE2;
+  --border-subtle: #E8DFD3;
+  --border-strong: #DECDB8;
+  --text-heading: #431021;
+  --text-primary: #2D2424;
+  --text-secondary: #57534E;
+  --text-muted: #8C827A;
+  --accent-brand: #5B172E;
+  --accent-brand-hover: #431021;
+  --accent-soft-text: #5B172E;
+  --accent-gold: #9B783E;
+  --scrollbar-track: #F3ECE2;
+  --scrollbar-thumb: #C4AD8D;
+  --scrollbar-thumb-hover: #9B783E;
+}
+
+html.dark {
+  --bg-canvas: #140B0F;
+  --bg-surface: #1E1217;
+  --bg-surface-alt: #26171E;
+  --bg-surface-tint: #2F1D25;
+  --bg-surface-muted: #3A232D;
+  --border-subtle: #452A36;
+  --border-strong: #5B3847;
+  --text-heading: #FAF4EC;
+  --text-primary: #EAE0D7;
+  --text-secondary: #C8B9AE;
+  --text-muted: #9D8B80;
+  --accent-brand: #7F2141;
+  --accent-brand-hover: #94284D;
+  --accent-soft-text: #D4AF6A;
+  --accent-gold: #D4AF6A;
+  --scrollbar-track: #1E1217;
+  --scrollbar-thumb: #5B3847;
+  --scrollbar-thumb-hover: #D4AF6A;
+}
+
 @layer base {
   body {
-    background-color: #FAF6F0;
-    color: #2D2424;
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
     font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+    overflow-x: clip;
   }
-  
+
   h1, h2, h3, .font-couture {
     font-family: 'Playfair Display', Georgia, serif;
   }
@@ -21,44 +67,87 @@
 }
 
 ::-webkit-scrollbar-track {
-  background: #F3ECE2;
+  background: var(--scrollbar-track);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #C4AD8D;
+  background: var(--scrollbar-thumb);
   border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #9B783E;
+  background: var(--scrollbar-thumb-hover);
 }
 
-/* Print Styles for Printable Order Sheet & Measurement Book */
-@media print {
-  body {
-    background: white !important;
-    color: black !important;
-  }
-  
-  .no-print {
-    display: none !important;
-  }
-  
-  .print-only {
-    display: block !important;
-  }
-  
-  .print-break-inside-avoid {
-    break-inside: avoid;
-    page-break-inside: avoid;
-  }
+/* ==============================================================================
+   STANDARDIZED SYSTEM LAYOUT & MOBILE RESPONSIVE CONTAINMENT
+   Prevents horizontal page overflow, clipping, and shaking across all viewports
+   ============================================================================== */
+html {
+  overflow-y: scroll;
+  overflow-x: clip;
+  scrollbar-gutter: stable;
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior-y: contain;
+  max-width: 100%;
 }
 
+#root {
+  max-width: 100%;
+  overflow-x: clip;
+}
 
+button,
+a,
+select,
+input,
+[role="button"] {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+main,
+[class*="overflow-y-auto"] {
+  overscroll-behavior-y: contain;
+}
+
+.modal-backdrop {
+  background: rgba(67, 16, 33, 0.48);
+  backdrop-filter: blur(4px);
+}
+
+*, ::before, ::after {
+  box-sizing: border-box;
+}
+
+.overflow-x-auto,
+.system-table-container {
+  max-width: 100%;
+  -webkit-overflow-scrolling: touch;
+}
+
+.system-table-container {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.system-page-container {
+  width: 100%;
+  max-width: 80rem;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* Prevent long strings/URLs inside cards from expanding mobile viewport */
+@media (max-width: 639px) {
+  main {
+    min-width: 0;
+  }
+}
 
 /* ==============================================================================
    GLOBAL HIGH-CONTRAST LUXURY TEXT SELECTION
-   Deep Royal Maroon (#5B172E) with Crisp White (#ffffff) text
    ============================================================================== */
 ::selection {
   background-color: #5B172E !important;
@@ -103,30 +192,502 @@ a::selection {
 }
 
 /* ==============================================================================
-   STANDARDIZED SYSTEM LAYOUT & CONTAINER STABILITY
-   Prevents layout jumping, shaking, and clipping across all screen sizes
+   AUTOMATIC MOBILE CARD LAYOUT FOR TABLES (< 768px)
+   Every standard data table renders in stacked Card Format on phones
    ============================================================================== */
-html {
-  overflow-y: scroll;
-  scrollbar-gutter: stable;
-  -webkit-text-size-adjust: 100%;
+@media screen and (max-width: 767px) {
+  main table:not(.keep-table):not(.printable-paper table) {
+    display: block;
+    width: 100% !important;
+    min-width: 0 !important;
+    border: none !important;
+    background: transparent !important;
+  }
+
+  main table:not(.keep-table):not(.printable-paper table) > thead {
+    display: none !important;
+  }
+
+  main table:not(.keep-table):not(.printable-paper table) > tbody {
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem;
+    width: 100% !important;
+    background: transparent !important;
+  }
+
+  main table:not(.keep-table):not(.printable-paper table) > tbody > tr {
+    display: block;
+    width: 100% !important;
+    background-color: var(--bg-surface) !important;
+    border: 1px solid var(--border-subtle) !important;
+    border-radius: 1rem;
+    padding: 0.55rem 0.8rem;
+    box-shadow: 0 2px 8px rgba(67, 16, 33, 0.06);
+    overflow: hidden;
+  }
+
+  main table:not(.keep-table):not(.printable-paper table) > tbody > tr > td[data-first-col="true"] {
+    background-color: var(--bg-surface-alt) !important;
+    padding: 0.45rem 0.6rem !important;
+    margin-bottom: 0.2rem;
+    border-radius: 0.625rem;
+    border-bottom: 1px solid var(--border-subtle) !important;
+    font-weight: 700;
+    color: var(--text-heading);
+    align-items: center;
+  }
+
+  main table:not(.keep-table):not(.printable-paper table) > tbody > tr > td {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.75rem;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    padding: 0.35rem 0 !important;
+    border-bottom: 1px dashed var(--border-subtle) !important;
+    text-align: right;
+    white-space: normal !important;
+    word-break: break-word;
+    background: transparent !important;
+  }
+
+  main table:not(.keep-table):not(.printable-paper table) > tbody > tr > td:last-child {
+    border-bottom: none !important;
+  }
+
+  main table:not(.keep-table):not(.printable-paper table) > tbody > tr > td::before {
+    content: attr(data-label);
+    font-size: 0.65rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text-muted);
+    text-align: left;
+    flex-shrink: 0;
+    max-width: 44%;
+    padding-top: 0.1rem;
+  }
+
+  main table:not(.keep-table):not(.printable-paper table) > tbody > tr > td:not([data-label])::before,
+  main table:not(.keep-table):not(.printable-paper table) > tbody > tr > td[data-label=""]::before,
+  main table:not(.keep-table):not(.printable-paper table) > tbody > tr > td[data-full-row="true"]::before {
+    display: none !important;
+    content: none !important;
+  }
+
+  main table:not(.keep-table):not(.printable-paper table) > tbody > tr > td[data-full-row="true"] {
+    display: block !important;
+    text-align: center !important;
+    border-bottom: none !important;
+    padding: 0.5rem 0.25rem !important;
+  }
+
+  main table:not(.keep-table):not(.printable-paper table) > tbody > tr > td[data-check-cell="true"] {
+    justify-content: flex-start !important;
+    align-items: center !important;
+    padding-bottom: 0.45rem !important;
+  }
+
+  main table:not(.keep-table):not(.printable-paper table) > tbody > tr > td[data-input-cell="true"] {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    text-align: left !important;
+    gap: 0.25rem !important;
+  }
+
+  main table:not(.keep-table):not(.printable-paper table) > tbody > tr > td[data-input-cell="true"]::before {
+    max-width: 100% !important;
+  }
+
+  main table:not(.keep-table):not(.printable-paper table) > tbody > tr > td[data-action-cell="true"] {
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    gap: 0.375rem !important;
+  }
+
+  main table:not(.keep-table):not(.printable-paper table) > tbody > tr > td > * {
+    max-width: 100%;
+    min-width: 0;
+  }
 }
 
-*, ::before, ::after {
-  box-sizing: border-box;
+/* Tablet & Compact Laptop Table Density (768px - 1180px) */
+@media screen and (min-width: 768px) and (max-width: 1180px) {
+  main table:not(.printable-paper table) th,
+  main table:not(.printable-paper table) td {
+    padding-left: 0.625rem !important;
+    padding-right: 0.625rem !important;
+    padding-top: 0.55rem !important;
+    padding-bottom: 0.55rem !important;
+    font-size: 0.75rem;
+  }
 }
 
-/* Standardized Responsive Table Container */
-.system-table-container {
-  width: 100%;
-  overflow-x: auto;
-  -webkit-overflow-scrolling: touch;
+/* ==============================================================================
+   COMPREHENSIVE DARK MODE LAYER (SYSTEM-WIDE ACROSS ALL 7 MODULES)
+   Targets exact surface, border, text, input, and semantic badge classes
+   while keeping printable sheets and white-text primary buttons crisp.
+   ============================================================================== */
+html.dark .bg-white:not(.printable-paper):not(.printable-paper *) {
+  background-color: var(--bg-surface) !important;
 }
 
-/* Standardized Content Width Containment */
-.system-page-container {
-  width: 100%;
-  max-width: 80rem; /* 1280px (7xl) */
-  margin-left: auto;
-  margin-right: auto;
+html.dark .bg-white\/95:not(.printable-paper *),
+html.dark .bg-white\/90:not(.printable-paper *),
+html.dark .bg-white\/80:not(.printable-paper *),
+html.dark .bg-white\/70:not(.printable-paper *),
+html.dark .bg-white\/60:not(.printable-paper *),
+html.dark .bg-white\/50:not(.printable-paper *) {
+  background-color: rgba(30, 18, 23, 0.92) !important;
+}
+
+html.dark [class~="bg-[#FAF6F0]"]:not(.printable-paper *),
+html.dark [class~="bg-[#F8F9FA]"]:not(.printable-paper *),
+html.dark [class~="bg-[#EFEAE2]"]:not(.printable-paper *),
+html.dark .bg-gray-50:not(.printable-paper *),
+html.dark .bg-slate-50:not(.printable-paper *),
+html.dark .bg-stone-50:not(.printable-paper *) {
+  background-color: var(--bg-canvas) !important;
+}
+
+html.dark [class~="bg-[#FAF8F5]"]:not(.printable-paper *),
+html.dark [class~="bg-[#FAF7F2]"]:not(.printable-paper *),
+html.dark [class~="bg-[#FDFBF7]"]:not(.printable-paper *),
+html.dark [class~="bg-[#FCFAF7]"]:not(.printable-paper *),
+html.dark [class~="bg-[#F9F9F9]"]:not(.printable-paper *),
+html.dark .bg-gray-50\/80,
+html.dark .bg-gray-50\/50,
+html.dark .bg-gray-50\/30,
+html.dark .bg-slate-50\/50,
+html.dark .bg-stone-50\/50,
+html.dark [class~="bg-[#FAF6F0]/60"],
+html.dark [class~="bg-[#FAF6F0]/50"],
+html.dark [class~="bg-[#FAF6F0]/40"],
+html.dark [class~="bg-[#FAF8F5]/80"] {
+  background-color: var(--bg-surface-alt) !important;
+}
+
+html.dark [class~="bg-[#FAF5EE]"]:not(.printable-paper *),
+html.dark [class~="bg-[#F3ECE2]"]:not(.printable-paper *),
+html.dark [class~="bg-[#FAF2E6]"]:not(.printable-paper *),
+html.dark [class~="bg-[#F2ECE1]"]:not(.printable-paper *),
+html.dark [class~="bg-[#F5EFE6]"]:not(.printable-paper *),
+html.dark [class~="bg-[#F6EFE6]"]:not(.printable-paper *),
+html.dark [class~="bg-[#F0E6D8]"]:not(.printable-paper *),
+html.dark [class~="bg-[#EFE7DC]"]:not(.printable-paper *),
+html.dark [class~="bg-[#F5EBE1]"]:not(.printable-paper *),
+html.dark [class~="bg-[#FAF0E6]"]:not(.printable-paper *),
+html.dark [class~="bg-[#F3ECE2]/90"],
+html.dark .bg-gray-100:not(.printable-paper *),
+html.dark .bg-gray-100\/80,
+html.dark .bg-gray-100\/60,
+html.dark .bg-gray-100\/50,
+html.dark .bg-gray-100\/30,
+html.dark .bg-slate-100,
+html.dark .bg-stone-100,
+html.dark .bg-stone-100\/90,
+html.dark .bg-stone-100\/80,
+html.dark .bg-stone-200,
+html.dark .bg-gray-200 {
+  background-color: var(--bg-surface-muted) !important;
+}
+
+/* Hover states for surfaces */
+html.dark .hover\:bg-white:hover,
+html.dark .hover\:bg-gray-50:hover,
+html.dark .hover\:bg-gray-50\/50:hover,
+html.dark .hover\:bg-stone-50:hover,
+html.dark .hover\:bg-slate-50:hover,
+html.dark .hover\:bg-gray-100:hover,
+html.dark .hover\:bg-stone-100:hover,
+html.dark .hover\:bg-stone-200:hover,
+html.dark .hover\:bg-\[\#FAF8F5\]:hover,
+html.dark .hover\:bg-\[\#FAF8F5\]\/80:hover,
+html.dark .hover\:bg-\[\#FAF6F0\]:hover,
+html.dark .hover\:bg-\[\#FAF6F0\]\/60:hover,
+html.dark .hover\:bg-\[\#FAF5EE\]:hover,
+html.dark .hover\:bg-\[\#F3ECE2\]:hover,
+html.dark .hover\:bg-\[\#FCFAF7\]:hover,
+html.dark .hover\:bg-\[\#FDFBF7\]:hover,
+html.dark .hover\:bg-\[\#F2ECE1\]:hover {
+  background-color: var(--bg-surface-muted) !important;
+}
+
+/* Borders & Dividers */
+html.dark [class~="border-[#E8DFD3]"]:not(.printable-paper *),
+html.dark [class~="border-[#EFE7DC]"]:not(.printable-paper *),
+html.dark [class~="border-[#F0E6D8]"]:not(.printable-paper *),
+html.dark [class~="border-[#EAE2D5]"]:not(.printable-paper *),
+html.dark [class~="border-[#E4D8C8]"]:not(.printable-paper *),
+html.dark [class~="border-[#E2D5C3]"]:not(.printable-paper *),
+html.dark .border-gray-100,
+html.dark .border-gray-200,
+html.dark .border-slate-100,
+html.dark .border-slate-200,
+html.dark .border-stone-100,
+html.dark .border-stone-200 {
+  border-color: var(--border-subtle) !important;
+}
+
+html.dark [class~="border-[#DECDB8]"]:not(.printable-paper *),
+html.dark .border-gray-300,
+html.dark .border-stone-300,
+html.dark .border-slate-300 {
+  border-color: var(--border-strong) !important;
+}
+
+html.dark [class~="divide-[#E8DFD3]"] > :not([hidden]) ~ :not([hidden]),
+html.dark [class~="divide-[#E8DFD3]/60"] > :not([hidden]) ~ :not([hidden]),
+html.dark [class~="divide-[#EFE7DC]"] > :not([hidden]) ~ :not([hidden]),
+html.dark [class~="divide-[#F0E6D8]"] > :not([hidden]) ~ :not([hidden]),
+html.dark [class~="divide-[#F3ECE2]"] > :not([hidden]) ~ :not([hidden]),
+html.dark .divide-gray-100 > :not([hidden]) ~ :not([hidden]),
+html.dark .divide-gray-200 > :not([hidden]) ~ :not([hidden]),
+html.dark .divide-stone-200 > :not([hidden]) ~ :not([hidden]),
+html.dark .divide-white > :not([hidden]) ~ :not([hidden]) {
+  border-color: var(--border-subtle) !important;
+}
+
+/* Text Colors */
+html.dark [class~="text-[#431021]"]:not(.printable-paper *),
+html.dark [class~="text-[#173254]"]:not(.printable-paper *),
+html.dark [class~="text-[#2D2424]"]:not(.printable-paper *),
+html.dark [class~="text-[#1A1A1A]"]:not(.printable-paper *),
+html.dark .text-gray-900:not(.printable-paper *),
+html.dark .text-stone-900:not(.printable-paper *),
+html.dark .text-slate-900:not(.printable-paper *),
+html.dark .text-gray-800:not(.printable-paper *),
+html.dark .text-stone-800:not(.printable-paper *),
+html.dark .text-slate-800:not(.printable-paper *) {
+  color: var(--text-heading) !important;
+}
+
+html.dark .text-gray-700:not(.printable-paper *),
+html.dark .text-stone-700:not(.printable-paper *),
+html.dark .text-slate-700:not(.printable-paper *),
+html.dark .text-gray-600:not(.printable-paper *),
+html.dark .text-stone-600:not(.printable-paper *),
+html.dark .text-slate-600:not(.printable-paper *) {
+  color: var(--text-secondary) !important;
+}
+
+html.dark .text-gray-500:not(.printable-paper *),
+html.dark .text-stone-500:not(.printable-paper *),
+html.dark .text-slate-500:not(.printable-paper *),
+html.dark .text-gray-400:not(.printable-paper *),
+html.dark .text-stone-400:not(.printable-paper *),
+html.dark .text-slate-400:not(.printable-paper *),
+html.dark [class~="text-[#8C827A]"] {
+  color: var(--text-muted) !important;
+}
+
+html.dark [class~="text-[#5B172E]"]:not(.printable-paper *),
+html.dark [class~="text-[#7A1E3C]"]:not(.printable-paper *),
+html.dark [class~="text-[#802243]"]:not(.printable-paper *) {
+  color: var(--accent-soft-text) !important;
+}
+
+html.dark [class~="text-[#9B783E]"]:not(.printable-paper *),
+html.dark [class~="text-[#C5A059]"]:not(.printable-paper *) {
+  color: var(--accent-gold) !important;
+}
+
+/* Primary Royal Maroon Buttons & Active Pills */
+html.dark [class~="bg-[#5B172E]"]:not(.printable-paper *) {
+  background-color: var(--accent-brand) !important;
+}
+
+html.dark .hover\:bg-\[\#431021\]:hover:not(.printable-paper *),
+html.dark .hover\:bg-\[\#5B172E\]:hover:not(.printable-paper *),
+html.dark .hover\:bg-\[\#802243\]:hover:not(.printable-paper *) {
+  background-color: var(--accent-brand-hover) !important;
+}
+
+/* Semantic Status Tints & Foreground Text in Dark Mode */
+html.dark .bg-emerald-50,
+html.dark .bg-emerald-100,
+html.dark .bg-green-50,
+html.dark .bg-green-100,
+html.dark .bg-emerald-50\/30,
+html.dark .bg-emerald-50\/40,
+html.dark .bg-emerald-50\/90 {
+  background-color: rgba(16, 185, 129, 0.16) !important;
+}
+html.dark .border-emerald-200,
+html.dark .border-green-200 {
+  border-color: rgba(52, 211, 153, 0.34) !important;
+}
+html.dark .text-emerald-600,
+html.dark .text-emerald-700,
+html.dark .text-emerald-800,
+html.dark .text-emerald-950,
+html.dark .text-green-600,
+html.dark .text-green-700,
+html.dark .text-green-800 {
+  color: #6EE7B7 !important;
+}
+
+html.dark .bg-amber-50,
+html.dark .bg-amber-100,
+html.dark .bg-amber-50\/70,
+html.dark .bg-amber-50\/20,
+html.dark .bg-yellow-50,
+html.dark .bg-yellow-100,
+html.dark .bg-orange-50,
+html.dark .bg-orange-100 {
+  background-color: rgba(245, 158, 11, 0.16) !important;
+}
+html.dark .border-amber-200,
+html.dark .border-yellow-200 {
+  border-color: rgba(251, 191, 36, 0.34) !important;
+}
+html.dark .text-amber-600,
+html.dark .text-amber-700,
+html.dark .text-amber-800,
+html.dark .text-amber-900,
+html.dark .text-amber-950,
+html.dark .text-yellow-700,
+html.dark .text-yellow-800,
+html.dark .text-orange-600,
+html.dark .text-orange-700 {
+  color: #FCD34D !important;
+}
+
+html.dark .bg-rose-50,
+html.dark .bg-rose-100,
+html.dark .bg-rose-100\/90,
+html.dark .bg-rose-50\/20,
+html.dark .bg-red-50,
+html.dark .bg-red-100 {
+  background-color: rgba(244, 63, 94, 0.16) !important;
+}
+html.dark .border-rose-200,
+html.dark .border-red-200 {
+  border-color: rgba(251, 113, 133, 0.35) !important;
+}
+html.dark .text-rose-500,
+html.dark .text-rose-600,
+html.dark .text-rose-700,
+html.dark .text-rose-800,
+html.dark .text-red-500,
+html.dark .text-red-600,
+html.dark .text-red-700,
+html.dark .text-red-800 {
+  color: #FDA4AF !important;
+}
+
+html.dark .bg-blue-50,
+html.dark .bg-blue-100,
+html.dark .bg-sky-50,
+html.dark .bg-sky-50\/90,
+html.dark .bg-sky-100 {
+  background-color: rgba(59, 130, 246, 0.16) !important;
+}
+html.dark .border-blue-100,
+html.dark .border-blue-200,
+html.dark .border-sky-200 {
+  border-color: rgba(96, 165, 250, 0.34) !important;
+}
+html.dark .text-blue-600,
+html.dark .text-blue-700,
+html.dark .text-blue-800,
+html.dark .text-blue-900,
+html.dark .text-blue-950,
+html.dark .text-sky-700 {
+  color: #93C5FD !important;
+}
+
+html.dark .bg-purple-50,
+html.dark .bg-indigo-50,
+html.dark .bg-blue-50,
+html.dark .bg-purple-100,
+html.dark .bg-purple-50\/50,
+html.dark .bg-purple-50\/70,
+html.dark .bg-indigo-100,
+html.dark .bg-indigo-50\/50,
+html.dark .bg-violet-50,
+html.dark .bg-violet-100 {
+  background-color: rgba(127, 33, 65, 0.22) !important;
+}
+html.dark .border-purple-100,
+html.dark .border-purple-200,
+html.dark .border-indigo-100,
+html.dark .border-indigo-200,
+html.dark .border-violet-200 {
+  border-color: rgba(197, 160, 89, 0.28) !important;
+}
+html.dark .text-purple-500,
+html.dark .text-purple-600,
+html.dark .text-purple-700,
+html.dark .text-purple-800,
+html.dark .text-purple-900,
+html.dark .text-indigo-600,
+html.dark .text-indigo-700,
+html.dark .text-indigo-800,
+html.dark .text-indigo-900,
+html.dark .text-violet-800 {
+  color: #D4AF6A !important;
+}
+
+/* Form Controls in Dark Mode */
+html.dark input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+html.dark select,
+html.dark textarea {
+  color: var(--text-heading);
+  border-color: var(--border-strong);
+}
+
+html.dark input::placeholder,
+html.dark textarea::placeholder {
+  color: var(--text-muted);
+}
+
+html.dark select option {
+  background-color: #1E1217;
+  color: #FAF4EC;
+}
+
+/* Recharts dark adaptation */
+html.dark .recharts-cartesian-axis-tick-value {
+  fill: #C8B9AE !important;
+}
+html.dark .recharts-cartesian-grid line {
+  stroke: #452A36 !important;
+}
+html.dark .recharts-default-tooltip {
+  background-color: #1E1217 !important;
+  border-color: #5B3847 !important;
+  color: #FAF4EC !important;
+}
+
+/* Keep printable paper bright for preview & print */
+.printable-paper {
+  background-color: #FFFFFF !important;
+  color: #1C1917 !important;
+}
+
+/* Print Styles for Printable Order Sheet & Measurement Book */
+@media print {
+  html,
+  body {
+    background: white !important;
+    color: black !important;
+    color-scheme: light !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-only {
+    display: block !important;
+  }
+
+  .print-break-inside-avoid {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
 }

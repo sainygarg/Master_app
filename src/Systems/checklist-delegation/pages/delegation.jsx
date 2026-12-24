@@ -2043,7 +2043,7 @@ function DelegationDataPage() {
               )}
 
               {/* Mobile Regular Task Cards */}
-              <div className="md:hidden space-y-4 p-4 bg-gray-50/50 pb-24">
+              <div className="md:hidden space-y-3 p-3 bg-gray-50/50 pb-4">
                 {paginatedTasks.length > 0 ? (
                   paginatedTasks.map((task, index) => {
                     const isSelected = selectedItems.has(task.id);
@@ -2092,7 +2092,7 @@ function DelegationDataPage() {
                             </div>
                           </div>
 
-                          <div className="grid grid-cols-2 gap-4">
+                          <div className="grid grid-cols-1 xs:grid-cols-2 gap-3 sm:gap-4">
                             <div className="space-y-1">
                               <p className="text-[10px] text-gray-400 uppercase font-semibold">Department</p>
                               <p className="text-xs font-bold text-gray-700">{task.department || "—"}</p>
@@ -2103,19 +2103,19 @@ function DelegationDataPage() {
                             </div>
                           </div>
 
-                          <div className="grid grid-cols-2 gap-4 pt-2 border-t border-gray-50">
+                          <div className="grid grid-cols-1 xs:grid-cols-2 gap-3 sm:gap-4 pt-2 border-t border-gray-50">
                             <div className="space-y-1">
                               <p className="text-[10px] text-green-500 uppercase font-semibold">Planned Date</p>
                               <p className="text-xs font-black text-gray-900">{formatDateTimeForDisplay(task.planned_date)}</p>
                             </div>
-                            <div className="space-y-1 text-right">
+                            <div className="space-y-1 xs:text-right">
                               <p className="text-[10px] text-purple-600 uppercase font-semibold">Last Activity</p>
                               <p className="text-[10px] font-bold text-gray-900">{task.submission_date ? formatDateTimeForDisplay(task.submission_date) : "New Task"}</p>
                             </div>
                           </div>
 
                           <div className="space-y-3 pt-3 border-t border-gray-50">
-                            <div className="grid grid-cols-2 gap-4">
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
                               <div className="space-y-1">
                                 <p className="text-[10px] text-gray-400 uppercase font-semibold">Status</p>
                                 <select
@@ -2185,8 +2185,8 @@ function DelegationDataPage() {
                   )
                 })
                 ) : (
-                  <div className="text-center py-20 bg-white rounded-xl border border-dashed border-gray-200">
-                    <Search size={40} className="text-gray-100 mx-auto mb-3" />
+                  <div className="text-center py-8 bg-white rounded-xl border border-dashed border-gray-200">
+                    <Search size={32} className="text-gray-200 mx-auto mb-2" />
                     <p className="text-gray-400 text-sm">No tasks found</p>
                   </div>
                 )}
@@ -2194,7 +2194,7 @@ function DelegationDataPage() {
 
               {/* Mobile Floating Submit Bar */}
               {!showHistory && selectedItems.size > 0 && (
-                <div className="md:hidden fixed bottom-6 left-4 right-4 z-40 animate-in slide-in-from-bottom-8 duration-500">
+                <div className="md:hidden fixed bottom-[4.25rem] left-3 right-3 z-40 animate-in slide-in-from-bottom-8 duration-500">
                   <div className="bg-white rounded-2xl shadow-[0_20px_50px_rgba(0,0,0,0.2)] border border-purple-100 p-2 overflow-hidden">
                     <div className="flex items-center justify-between">
                       <div className="pl-4">

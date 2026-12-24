@@ -1505,7 +1505,7 @@ const AllTasks = ({ defaultTab = "checklist", lockedTab = false }) => {
                 <p className="text-purple-600 text-sm font-bold uppercase tracking-wider">Loading data...</p>
               </div>
             ) : error ? (
-              <div className="py-20 text-center">
+              <div className="py-8 text-center">
                 <p className="text-red-500 mb-2 font-medium">{error}</p>
                 <button onClick={fetchData} className="text-sm text-purple-600 underline">Try again</button>
               </div>
@@ -1894,7 +1894,7 @@ const AllTasks = ({ defaultTab = "checklist", lockedTab = false }) => {
                         })
                       ) : (
                         <tr>
-                          <td colSpan={tableHeaders.length + 6} className="px-6 py-20 text-center text-gray-400">
+                          <td colSpan={tableHeaders.length + 6} className="px-6 py-8 text-center text-gray-400">
                             <div className="flex flex-col items-center gap-2">
                               <Search size={40} className="text-gray-200" />
                               <p>No {showHistory ? "history" : "pending tasks"} found.</p>
@@ -2003,7 +2003,7 @@ const AllTasks = ({ defaultTab = "checklist", lockedTab = false }) => {
                                 </div>
                               </div>
 
-                              <div className="grid grid-cols-2 gap-4">
+                              <div className="grid grid-cols-1 xs:grid-cols-2 gap-3 sm:gap-4">
                                 <div className="space-y-1">
                                   <p className="text-[10px] text-gray-400 uppercase font-semibold">Assigned To</p>
                                   <p className="text-sm font-bold text-gray-900">{task.assigned_person || task.name || task.doer_name || "—"}</p>
@@ -2045,7 +2045,7 @@ const AllTasks = ({ defaultTab = "checklist", lockedTab = false }) => {
                                 </div>
                               </div>
 
-                              <div className="grid grid-cols-2 gap-4 pt-1 border-t border-gray-50">
+                              <div className="grid grid-cols-1 xs:grid-cols-2 gap-3 sm:gap-4 pt-1 border-t border-gray-50">
                                 <div className="space-y-1">
                                   <p className="text-[10px] text-gray-400 uppercase font-semibold">Planned Date</p>
                                   <p className="text-sm font-bold text-purple-700">{formatDate(task.planned_date || task.task_start_date || task.created_at)}</p>
@@ -2268,14 +2268,14 @@ const AllTasks = ({ defaultTab = "checklist", lockedTab = false }) => {
 
         {/* Repair Update Modal */}
         {isModalOpen && selectedUpdateTask && (
-          <div className="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-            <div className="bg-white rounded-lg shadow-xl w-full max-w-lg overflow-hidden animate-fade-in border border-purple-100">
-              <div className="bg-gradient-to-r from-purple-50 to-pink-50 px-6 py-4 border-b border-purple-100 flex justify-between items-center">
+          <div className="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-4">
+            <div className="bg-white rounded-xl sm:rounded-lg shadow-xl w-full max-w-lg max-h-[90dvh] flex flex-col overflow-hidden animate-fade-in border border-purple-100">
+              <div className="bg-gradient-to-r from-purple-50 to-pink-50 px-4 sm:px-6 py-3 sm:py-4 border-b border-purple-100 flex justify-between items-center gap-2 shrink-0">
                 <h3 className="text-sm font-bold text-purple-800 uppercase">Update Ticket #{selectedUpdateTask.id}</h3>
                 <button onClick={() => setIsModalOpen(false)} className="text-purple-400 hover:text-purple-600"><X className="w-5 h-5" /></button>
               </div>
-              <form onSubmit={handleRepairUpdateSubmit} className="p-6">
-                <div className="bg-purple-50 rounded border border-purple-200 p-3 mb-6 flex gap-4 text-sm">
+              <form onSubmit={handleRepairUpdateSubmit} className="p-4 sm:p-6 overflow-y-auto flex-1">
+                <div className="bg-purple-50 rounded border border-purple-200 p-3 mb-4 sm:mb-6 flex flex-col sm:flex-row gap-3 sm:gap-4 text-sm">
                   <div className="flex-1">
                     <span className="block text-xs font-bold text-purple-500 uppercase mb-1">Machine</span>
                     <span className="text-gray-800 font-medium">{selectedUpdateTask.machine_name}</span>
@@ -2305,7 +2305,7 @@ const AllTasks = ({ defaultTab = "checklist", lockedTab = false }) => {
                   {/* Conditional Fields for Completed Status */}
                   {updateForm.status === 'Completed' && (
                     <div className="space-y-4 animate-in fade-in slide-in-from-top-2 duration-300">
-                      <div className="grid grid-cols-2 gap-4">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
                         <div>
                           <label className="block text-xs font-bold text-gray-500 uppercase mb-1">Part Replaced</label>
                           <select
@@ -2351,7 +2351,7 @@ const AllTasks = ({ defaultTab = "checklist", lockedTab = false }) => {
                           placeholder="Enter any additional remarks..."
                         ></textarea>
                       </div>
-                      <div className="grid grid-cols-2 gap-4">
+                      <div className="grid grid-cols-1 xs:grid-cols-2 gap-3 sm:gap-4">
                         <div className="flex flex-col gap-2">
                           <label className="flex flex-col items-center justify-center p-4 border-2 border-dashed border-gray-300 rounded-lg cursor-pointer hover:bg-gray-50 transition-colors h-full">
                             <Upload className="h-6 w-6 text-gray-400 mb-2" />

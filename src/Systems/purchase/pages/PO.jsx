@@ -356,14 +356,14 @@ export default function PO() {
     if (poParam) {
     if (sharedPoItems === null) {
       return (
-        <div className="p-10 text-center text-xs text-stone-500">
+        <div className="py-6 px-4 text-center text-xs text-stone-500">
           Loading Purchase Order {poParam}...
         </div>
       );
     }
     if (sharedPoItems.length === 0) {
       return (
-        <div className="p-10 text-center text-xs text-stone-500">
+        <div className="py-6 px-4 text-center text-xs text-stone-500">
           Purchase Order <strong>{poParam}</strong> not found.
         </div>
       );
@@ -384,7 +384,7 @@ export default function PO() {
       : new Date().toLocaleDateString('en-GB');
 
     return (
-      <div className="max-w-5xl mx-auto bg-white border border-[#DECDB8] rounded-2xl p-6 sm:p-8 shadow-sm print:border-0 print:shadow-none">
+      <div className="printable-paper max-w-5xl mx-auto bg-white border border-[#DECDB8] rounded-2xl p-4 sm:p-6 shadow-sm print:border-0 print:shadow-none">
         <div className="flex justify-end mb-4 print:hidden">
           <button
             type="button"
@@ -401,7 +401,7 @@ export default function PO() {
             Luxury Haute Couture Atelier • Procurement Desk
           </p>
         </div>
-        <div className="flex justify-between items-end pb-3 border-b-2 border-[#431021]">
+        <div className="flex flex-wrap justify-between items-end gap-2 pb-3 border-b-2 border-[#431021]">
           <div>
             <h2 className="font-serif text-lg font-bold text-[#431021]">PURCHASE ORDER</h2>
             <p className="text-[10px] uppercase text-stone-500">Original for Trader / Transporter / Supplier</p>
@@ -428,8 +428,8 @@ export default function PO() {
             <div>Expected Delivery: <strong>{first.deliveryDate || '—'}</strong></div>
           </div>
         </div>
-        <div className="mt-5 border border-[#E8DFD3] rounded-xl overflow-hidden">
-          <table className="w-full text-left text-xs border-collapse">
+        <div className="mt-5 border border-[#E8DFD3] rounded-xl overflow-x-auto">
+          <table className="w-full text-left text-xs border-collapse min-w-[640px] print:min-w-0">
             <thead>
               <tr className="bg-[#FAF6F0] border-b border-[#E8DFD3] text-[10px] uppercase text-stone-600">
                 <th className="py-2 px-3">S.No</th>
@@ -466,7 +466,7 @@ export default function PO() {
           </table>
         </div>
         <div className="mt-5 flex justify-end">
-          <div className="w-72 border border-[#E8DFD3] rounded-xl p-4 bg-[#FAF6F0]/40 space-y-1.5 text-xs">
+          <div className="w-full sm:w-72 border border-[#E8DFD3] rounded-xl p-4 bg-[#FAF6F0]/40 space-y-1.5 text-xs">
             <div className="flex justify-between"><span>Taxable Subtotal:</span><span>₹{subtotal.toFixed(2)}</span></div>
             <div className="flex justify-between"><span>Tax Amount:</span><span>₹{taxAmt.toFixed(2)}</span></div>
             <div className="flex justify-between pt-2 border-t border-[#E8DFD3] font-black text-sm text-[#431021]">
@@ -491,14 +491,14 @@ export default function PO() {
   if (poParam) {
     if (sharedPoItems === null) {
       return (
-        <div className="p-10 text-center text-xs text-stone-500">
+        <div className="py-6 px-4 text-center text-xs text-stone-500">
           Loading Purchase Order {poParam}...
         </div>
       );
     }
     if (sharedPoItems.length === 0) {
       return (
-        <div className="p-10 text-center text-xs text-stone-500">
+        <div className="py-6 px-4 text-center text-xs text-stone-500">
           Purchase Order <strong>{poParam}</strong> not found.
         </div>
       );
@@ -519,7 +519,7 @@ export default function PO() {
       : new Date().toLocaleDateString('en-GB');
 
     return (
-      <div className="max-w-5xl mx-auto bg-white border border-[#DECDB8] rounded-2xl p-6 sm:p-8 shadow-sm print:border-0 print:shadow-none">
+      <div className="printable-paper max-w-5xl mx-auto bg-white border border-[#DECDB8] rounded-2xl p-4 sm:p-6 shadow-sm print:border-0 print:shadow-none">
         <div className="flex justify-end mb-4 print:hidden">
           <button
             type="button"
@@ -536,7 +536,7 @@ export default function PO() {
             Luxury Haute Couture Atelier • Procurement Desk
           </p>
         </div>
-        <div className="flex justify-between items-end pb-3 border-b-2 border-[#431021]">
+        <div className="flex flex-wrap justify-between items-end gap-2 pb-3 border-b-2 border-[#431021]">
           <div>
             <h2 className="font-serif text-lg font-bold text-[#431021]">PURCHASE ORDER</h2>
             <p className="text-[10px] uppercase text-stone-500">Original for Trader / Transporter / Supplier</p>
@@ -563,8 +563,8 @@ export default function PO() {
             <div>Expected Delivery: <strong>{first.deliveryDate || '—'}</strong></div>
           </div>
         </div>
-        <div className="mt-5 border border-[#E8DFD3] rounded-xl overflow-hidden">
-          <table className="w-full text-left text-xs border-collapse">
+        <div className="mt-5 border border-[#E8DFD3] rounded-xl overflow-x-auto">
+          <table className="w-full text-left text-xs border-collapse min-w-[640px] print:min-w-0">
             <thead>
               <tr className="bg-[#FAF6F0] border-b border-[#E8DFD3] text-[10px] uppercase text-stone-600">
                 <th className="py-2 px-3">S.No</th>
@@ -601,7 +601,7 @@ export default function PO() {
           </table>
         </div>
         <div className="mt-5 flex justify-end">
-          <div className="w-72 border border-[#E8DFD3] rounded-xl p-4 bg-[#FAF6F0]/40 space-y-1.5 text-xs">
+          <div className="w-full sm:w-72 border border-[#E8DFD3] rounded-xl p-4 bg-[#FAF6F0]/40 space-y-1.5 text-xs">
             <div className="flex justify-between"><span>Taxable Subtotal:</span><span>₹{subtotal.toFixed(2)}</span></div>
             <div className="flex justify-between"><span>Tax Amount:</span><span>₹{taxAmt.toFixed(2)}</span></div>
             <div className="flex justify-between pt-2 border-t border-[#E8DFD3] font-black text-sm text-[#431021]">
@@ -614,7 +614,7 @@ export default function PO() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-3.5">
       {/* Page Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
@@ -962,8 +962,8 @@ export default function PO() {
             </div>
 
             {/* ITEMS LIST TABLE */}
-            <div className="border border-[#DECDB8] rounded-xl overflow-hidden shadow-2xs">
-              <table className="w-full text-xs text-left">
+            <div className="border border-[#DECDB8] rounded-xl overflow-x-auto shadow-2xs">
+              <table className="w-full text-xs text-left min-w-[820px]">
                 <thead className="bg-[#FAF6F0] text-stone-600 uppercase text-[10px] tracking-wider border-b border-[#E8DFD3]">
                   <tr>
                     <th className="px-3 py-3 w-10 text-center font-bold">S.No</th>
@@ -998,14 +998,14 @@ export default function PO() {
                       if (poParam) {
     if (sharedPoItems === null) {
       return (
-        <div className="p-10 text-center text-xs text-stone-500">
+        <div className="py-6 px-4 text-center text-xs text-stone-500">
           Loading Purchase Order {poParam}...
         </div>
       );
     }
     if (sharedPoItems.length === 0) {
       return (
-        <div className="p-10 text-center text-xs text-stone-500">
+        <div className="py-6 px-4 text-center text-xs text-stone-500">
           Purchase Order <strong>{poParam}</strong> not found.
         </div>
       );
@@ -1026,7 +1026,7 @@ export default function PO() {
       : new Date().toLocaleDateString('en-GB');
 
     return (
-      <div className="max-w-5xl mx-auto bg-white border border-[#DECDB8] rounded-2xl p-6 sm:p-8 shadow-sm print:border-0 print:shadow-none">
+      <div className="printable-paper max-w-5xl mx-auto bg-white border border-[#DECDB8] rounded-2xl p-4 sm:p-6 shadow-sm print:border-0 print:shadow-none">
         <div className="flex justify-end mb-4 print:hidden">
           <button
             type="button"
@@ -1043,7 +1043,7 @@ export default function PO() {
             Luxury Haute Couture Atelier • Procurement Desk
           </p>
         </div>
-        <div className="flex justify-between items-end pb-3 border-b-2 border-[#431021]">
+        <div className="flex flex-wrap justify-between items-end gap-2 pb-3 border-b-2 border-[#431021]">
           <div>
             <h2 className="font-serif text-lg font-bold text-[#431021]">PURCHASE ORDER</h2>
             <p className="text-[10px] uppercase text-stone-500">Original for Trader / Transporter / Supplier</p>
@@ -1070,8 +1070,8 @@ export default function PO() {
             <div>Expected Delivery: <strong>{first.deliveryDate || '—'}</strong></div>
           </div>
         </div>
-        <div className="mt-5 border border-[#E8DFD3] rounded-xl overflow-hidden">
-          <table className="w-full text-left text-xs border-collapse">
+        <div className="mt-5 border border-[#E8DFD3] rounded-xl overflow-x-auto">
+          <table className="w-full text-left text-xs border-collapse min-w-[640px] print:min-w-0">
             <thead>
               <tr className="bg-[#FAF6F0] border-b border-[#E8DFD3] text-[10px] uppercase text-stone-600">
                 <th className="py-2 px-3">S.No</th>
@@ -1108,7 +1108,7 @@ export default function PO() {
           </table>
         </div>
         <div className="mt-5 flex justify-end">
-          <div className="w-72 border border-[#E8DFD3] rounded-xl p-4 bg-[#FAF6F0]/40 space-y-1.5 text-xs">
+          <div className="w-full sm:w-72 border border-[#E8DFD3] rounded-xl p-4 bg-[#FAF6F0]/40 space-y-1.5 text-xs">
             <div className="flex justify-between"><span>Taxable Subtotal:</span><span>₹{subtotal.toFixed(2)}</span></div>
             <div className="flex justify-between"><span>Tax Amount:</span><span>₹{taxAmt.toFixed(2)}</span></div>
             <div className="flex justify-between pt-2 border-t border-[#E8DFD3] font-black text-sm text-[#431021]">
@@ -1265,7 +1265,7 @@ export default function PO() {
             )}
 
             {/* Signatures & Seal (Receipt Style) */}
-            <div className="pt-8 border-t border-stone-200 grid grid-cols-2 gap-8 text-center text-xs">
+            <div className="pt-8 border-t border-stone-200 grid grid-cols-1 xs:grid-cols-2 gap-6 sm:gap-8 text-center text-xs">
               <div>
                 <div className="h-14 border-b border-stone-300 flex items-end justify-center pb-1 text-stone-400 italic text-[11px]">
                   {vendorName ? `${vendorName} Sign & Stamp` : 'Supplier Signature'}
@@ -1314,7 +1314,7 @@ export default function PO() {
               <tbody className="divide-y divide-[#E8DFD3]/60">
                 {historyIndents.length === 0 ? (
                   <tr>
-                    <td colSpan={9} className="p-12 text-center text-stone-400">
+                    <td colSpan={9} className="py-6 px-4 text-center text-stone-400">
                       No processed PO records found.
                     </td>
                   </tr>

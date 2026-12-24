@@ -480,8 +480,8 @@ const BulkImport = () => {
   return (
     <>
       <AdminLayout>
-        <div className="min-h-screen bg-slate-50/50">
-          <div className="max-w-6xl mx-auto p-4 sm:p-8">
+        <div className="bg-slate-50/50 rounded-2xl">
+          <div className="max-w-6xl mx-auto p-2.5 sm:p-5">
 
             {/* Header Section */}
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-10">
@@ -509,7 +509,7 @@ const BulkImport = () => {
               </div>
 
               {/* Stepper */}
-              <div className="flex items-center gap-2 bg-white p-2 rounded-2xl shadow-sm border border-slate-200">
+              <div className="flex items-center gap-2 bg-white p-2 rounded-2xl shadow-sm border border-slate-200 overflow-x-auto no-scrollbar max-w-full">
                 {steps.map((step, idx) => (
                   <React.Fragment key={step.id}>
                     <div className={`flex items-center gap-2 px-3 py-1.5 rounded-xl transition-all ${currentStep === step.id ? 'bg-purple-600 text-white shadow-md shadow-purple-200' : 'text-slate-400'}`}>
@@ -576,7 +576,7 @@ const BulkImport = () => {
                   exit={{ opacity: 0, scale: 1.05 }}
                   className="bg-white rounded-[2.5rem] shadow-2xl shadow-slate-200/50 border border-slate-100 overflow-hidden"
                 >
-                  <div className="p-12 md:p-20 flex flex-col items-center justify-center text-center">
+                  <div className="p-4 sm:p-8 md:p-10 flex flex-col items-center justify-center text-center">
                     <div className="relative mb-10">
                       <div className="w-24 h-24 bg-purple-50 text-purple-600 rounded-[2rem] flex items-center justify-center relative z-10">
                         <Upload className="w-10 h-10 animate-bounce" />
@@ -601,7 +601,7 @@ const BulkImport = () => {
                       CSV Format
                     </motion.button>
 
-                    <div className="mt-12 grid grid-cols-3 gap-8 text-slate-400">
+                    <div className="mt-8 sm:mt-12 grid grid-cols-1 xs:grid-cols-3 gap-4 sm:gap-8 text-slate-400">
                       <div className="flex flex-col items-center gap-2">
                         <Database className="w-5 h-5" />
                         <span className="text-[10px] font-black uppercase">Auto-Sync</span>
@@ -634,7 +634,7 @@ const BulkImport = () => {
                 >
                   {/* Expanded Preview Card (Mapping Removed) */}
                   <div className="w-full bg-white rounded-[2rem] shadow-xl border border-slate-100 overflow-hidden flex flex-col">
-                    <div className="p-8 border-b border-slate-100 bg-slate-50/50 flex flex-col md:flex-row md:items-center justify-between gap-6">
+                    <div className="p-4 sm:p-8 border-b border-slate-100 bg-slate-50/50 flex flex-col md:flex-row md:items-center justify-between gap-4 sm:gap-6">
                       <div>
                         <h3 className="font-black text-slate-900 text-sm uppercase flex items-center gap-2">
                           <Table className="w-4 h-4 text-purple-600" />
@@ -643,10 +643,10 @@ const BulkImport = () => {
                         <p className="text-[10px] text-slate-500 font-bold uppercase tracking-tighter mt-1">Reviewing {csvData.length} records. You can click any cell to edit.</p>
                       </div>
 
-                      <div className="flex items-center gap-4">
+                      <div className="flex flex-wrap items-center gap-3 sm:gap-4">
                         <button
                           onClick={() => setCurrentStep(2)}
-                          className="px-6 py-3 border-2 border-slate-200 text-slate-500 rounded-xl text-xs font-black hover:bg-slate-50 transition-all uppercase tracking-widest"
+                          className="px-4 sm:px-6 py-3 border-2 border-slate-200 text-slate-500 rounded-xl text-xs font-black hover:bg-slate-50 transition-all uppercase tracking-widest"
                         >
                           Re-upload
                         </button>
@@ -654,7 +654,7 @@ const BulkImport = () => {
                           whileHover={{ scale: 1.02 }}
                           whileTap={{ scale: 0.98 }}
                           onClick={handleImport}
-                          className="px-10 py-3 bg-slate-900 text-white rounded-xl font-black shadow-xl flex items-center justify-center gap-3 hover:bg-purple-600 transition-all uppercase text-xs tracking-widest"
+                          className="px-6 sm:px-10 py-3 bg-slate-900 text-white rounded-xl font-black shadow-xl flex items-center justify-center gap-3 hover:bg-purple-600 transition-all uppercase text-xs tracking-widest"
                         >
                           <CheckCircle2 className="w-4 h-4" />
                           Complete Import
@@ -663,7 +663,7 @@ const BulkImport = () => {
                     </div>
 
                     <div className="overflow-auto max-h-[600px]">
-                      <table className="w-full border-collapse">
+                      <table className="min-w-[640px] w-full border-collapse">
                         <thead className="bg-white sticky top-0 z-10 shadow-sm">
                           <tr>
                             {headers.map(h => {
@@ -725,7 +725,7 @@ const BulkImport = () => {
                 <motion.div
                   initial={{ opacity: 0, scale: 0.9 }}
                   animate={{ opacity: 1, scale: 1 }}
-                  className="bg-white rounded-[3rem] shadow-2xl border border-slate-100 p-12 md:p-20 flex flex-col items-center text-center"
+                  className="bg-white rounded-[2rem] sm:rounded-[3rem] shadow-2xl border border-slate-100 p-5 sm:p-12 md:p-20 flex flex-col items-center text-center"
                 >
                   <div className="relative mb-12">
                     <svg className="w-32 h-32 transform -rotate-90">
@@ -761,7 +761,7 @@ const BulkImport = () => {
                   <h2 className="text-3xl font-black text-slate-900 mb-2">Processing Data...</h2>
                   <p className="text-slate-500 font-medium mb-12">Syncing {importStatus.total} records with {MODULES[activeModule].table}</p>
 
-                  <div className="grid grid-cols-2 gap-8 w-full max-w-md">
+                  <div className="grid grid-cols-2 gap-3 sm:gap-8 w-full max-w-md">
                     <div className="bg-green-50 p-6 rounded-3xl border border-green-100 text-center">
                       <span className="text-2xl font-black text-green-600 block">{importStatus.success}</span>
                       <span className="text-[10px] font-black text-green-700 uppercase tracking-widest">Successful</span>
@@ -805,27 +805,27 @@ const BulkImport = () => {
               initial={{ opacity: 0, scale: 0.9, y: 20 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.9, y: 20 }}
-              className="relative bg-white rounded-[2.5rem] shadow-2xl w-full max-w-6xl overflow-hidden"
+              className="relative bg-white rounded-2xl sm:rounded-[2.5rem] shadow-2xl w-full max-w-6xl max-h-[90dvh] flex flex-col overflow-hidden"
             >
-              <div className="bg-gradient-to-br from-purple-600 to-indigo-600 p-8 text-white relative">
+              <div className="bg-gradient-to-br from-purple-600 to-indigo-600 p-4 sm:p-8 text-white relative shrink-0">
                 <button
                   onClick={() => setShowFormatModal(false)}
-                  className="absolute top-6 right-6 w-10 h-10 flex items-center justify-center bg-white/10 hover:bg-white/20 rounded-full transition-colors"
+                  className="absolute top-4 right-4 sm:top-6 sm:right-6 w-9 h-9 sm:w-10 sm:h-10 flex items-center justify-center bg-white/10 hover:bg-white/20 rounded-full transition-colors"
                 >
                   <X className="w-5 h-5" />
                 </button>
-                <div className="flex items-center gap-4 mb-2">
-                  <div className="w-12 h-12 bg-white/20 rounded-2xl flex items-center justify-center">
-                    <Table className="w-6 h-6" />
+                <div className="flex items-center gap-3 sm:gap-4 mb-2 pr-10">
+                  <div className="w-10 h-10 sm:w-12 sm:h-12 bg-white/20 rounded-2xl flex items-center justify-center shrink-0">
+                    <Table className="w-5 h-5 sm:w-6 sm:h-6" />
                   </div>
                   <div>
-                    <h3 className="text-xl font-black tracking-tight">Field Format</h3>
+                    <h3 className="text-lg sm:text-xl font-black tracking-tight">Field Format</h3>
                     <p className="text-purple-100 text-xs font-bold uppercase tracking-widest">Required CSV Structure</p>
                   </div>
                 </div>
               </div>
 
-              <div className="p-8">
+              <div className="p-4 sm:p-8 overflow-y-auto flex-1">
                 <div className="mb-8">
                   <p className="text-xs font-bold text-slate-500 uppercase tracking-widest mb-4 flex items-center gap-2 px-1">
                     <Info className="w-3 h-3" /> Column Header Alignment: Provide data according to format below

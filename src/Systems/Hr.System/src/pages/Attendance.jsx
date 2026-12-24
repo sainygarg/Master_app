@@ -259,9 +259,9 @@ const getIndex = (headerName) => {
   );
 
   return (
-    <div className="space-y-6 ml-50 p-6">
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold">Attendance Records Monthly</h1>
+    <div className="space-y-4 sm:space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-xl sm:text-2xl font-bold">Attendance Records Monthly</h1>
         <button
           onClick={downloadExcel}
           className="flex items-center px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700"
@@ -289,7 +289,7 @@ const getIndex = (headerName) => {
 
       {/* Table */}
       <div className="bg-white rounded-lg shadow overflow-hidden">
-        <div className="p-6">
+        <div className="p-2.5 sm:p-4">
           <div className="overflow-x-auto">
             <table className="min-w-full divide-y divide-gray-200">
               <thead className="bg-gray-100">
@@ -315,7 +315,7 @@ const getIndex = (headerName) => {
               <tbody className="bg-white divide-y divide-gray-200">
                 {tableLoading ? (
                   <tr>
-                    <td colSpan="14" className="px-6 py-12 text-center">
+                    <td colSpan="14" className="px-6 py-6 text-center">
                       <div className="flex justify-center flex-col items-center">
                         <div className="w-6 h-6 border-4 border-indigo-500 border-dashed rounded-full animate-spin mb-2"></div>
                         <span className="text-gray-600 text-sm">Loading attendance data...</span>
@@ -324,7 +324,7 @@ const getIndex = (headerName) => {
                   </tr>
                 ) : error ? (
                   <tr>
-                    <td colSpan="14" className="px-6 py-12 text-center">
+                    <td colSpan="14" className="px-6 py-6 text-center">
                       <p className="text-red-500">Error: {error}</p>
                       <button 
                         onClick={fetchAttendanceData}
@@ -369,7 +369,7 @@ const getIndex = (headerName) => {
                   ))
                 ) : (
                   <tr>
-                    <td colSpan="14" className="px-6 py-12 text-center">
+                    <td colSpan="14" className="px-6 py-6 text-center">
                       <p className="text-gray-500">No attendance records found.</p>
                     </td>
                   </tr>

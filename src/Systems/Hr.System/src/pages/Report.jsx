@@ -43,7 +43,7 @@ const Report = () => {
     switch (activeReport) {
       case 'attendanceDayEnd':
         return (
-          <div className="p-6">
+          <div className="p-2.5 sm:p-4">
             <h3 className="text-lg font-semibold mb-4">Attendance Day End Summary</h3>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
               <div className="bg-blue-50 p-4 rounded-lg">
@@ -68,7 +68,7 @@ const Report = () => {
                 <p className="text-2xl font-bold mt-2">15</p>
               </div>
             </div>
-            <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
+            <div className="bg-white rounded-lg border border-gray-200 overflow-x-auto">
               <table className="min-w-full divide-y divide-gray-200">
                 <thead className="bg-gray-50">
                   <tr>
@@ -108,7 +108,7 @@ const Report = () => {
         );
       case 'attendanceAnalysis':
         return (
-          <div className="p-6">
+          <div className="p-2.5 sm:p-4">
             <h3 className="text-lg font-semibold mb-4">Attendance Analysis Overview</h3>
             <div className="bg-white p-4 rounded-lg border border-gray-200 mb-6">
               <div className="flex justify-between items-center mb-4">
@@ -163,9 +163,9 @@ const Report = () => {
         );
       case 'monthlyAttendance':
         return (
-          <div className="p-6">
+          <div className="p-2.5 sm:p-4">
             <h3 className="text-lg font-semibold mb-4">Monthly Attendance Summary</h3>
-            <div className="bg-white rounded-lg border border-gray-200 overflow-hidden mb-6">
+            <div className="bg-white rounded-lg border border-gray-200 overflow-x-auto mb-6">
               <table className="min-w-full divide-y divide-gray-200">
                 <thead className="bg-gray-50">
                   <tr>
@@ -201,9 +201,9 @@ const Report = () => {
         );
       case 'whatsappDayEnd':
         return (
-          <div className="p-6">
+          <div className="p-2.5 sm:p-4">
             <h3 className="text-lg font-semibold mb-4">WhatsApp Day End Report</h3>
-            <div className="bg-white rounded-lg border border-gray-200 overflow-hidden mb-6">
+            <div className="bg-white rounded-lg border border-gray-200 overflow-x-auto mb-6">
               <table className="min-w-full divide-y divide-gray-200">
                 <thead className="bg-gray-50">
                   <tr>
@@ -249,7 +249,7 @@ const Report = () => {
         );
       case 'leaveReport':
         return (
-          <div className="p-6">
+          <div className="p-2.5 sm:p-4">
             <h3 className="text-lg font-semibold mb-4">Leave Report</h3>
             <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
               <div className="bg-blue-50 p-4 rounded-lg">
@@ -281,7 +281,7 @@ const Report = () => {
                 <p className="text-2xl font-bold mt-2">3</p>
               </div>
             </div>
-            <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
+            <div className="bg-white rounded-lg border border-gray-200 overflow-x-auto">
               <table className="min-w-full divide-y divide-gray-200">
                 <thead className="bg-gray-50">
                   <tr>
@@ -317,7 +317,7 @@ const Report = () => {
         );
       case 'lateCutoff':
         return (
-          <div className="p-6">
+          <div className="p-2.5 sm:p-4">
             <h3 className="text-lg font-semibold mb-4">Late & Early Cutoff Report</h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
               <div className="bg-white p-4 rounded-lg border border-gray-200">
@@ -381,7 +381,7 @@ const Report = () => {
         );
       case 'overtimeReport':
         return (
-          <div className="p-6">
+          <div className="p-2.5 sm:p-4">
             <h3 className="text-lg font-semibold mb-4">Overtime Report</h3>
             <div className="bg-blue-50 p-4 rounded-lg border border-blue-200 mb-6">
               <div className="flex items-center mb-2">
@@ -407,7 +407,7 @@ const Report = () => {
                 </div>
               </div>
             </div>
-            <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
+            <div className="bg-white rounded-lg border border-gray-200 overflow-x-auto">
               <table className="min-w-full divide-y divide-gray-200">
                 <thead className="bg-gray-50">
                   <tr>
@@ -444,9 +444,9 @@ const Report = () => {
   };
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold">Reports Dashboard</h1>
+    <div className="space-y-3.5">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-xl sm:text-2xl font-bold">Reports Dashboard</h1>
         <div className="flex items-center space-x-4">
           <button className="flex items-center px-4 py-2 bg-white border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50">
             <Download size={18} className="mr-2" />
@@ -468,7 +468,7 @@ const Report = () => {
         </div>
         
         <div className="flex flex-col md:flex-row space-y-2 md:space-y-0 md:space-x-2">
-          <div className="flex items-center border border-gray-300 rounded-lg px-3 py-2">
+          <div className="flex flex-wrap items-center border border-gray-300 rounded-lg px-3 py-2 gap-1.5">
             <Calendar size={18} className="text-gray-400 mr-2" />
             <input
               type="date"
@@ -487,7 +487,7 @@ const Report = () => {
             />
           </div>
           
-          <div className="flex items-center border border-gray-300 rounded-lg px-3 py-2">
+          <div className="flex flex-wrap items-center border border-gray-300 rounded-lg px-3 py-2 gap-1.5">
             <Filter size={18} className="text-gray-400 mr-2" />
             <select
               name="department"

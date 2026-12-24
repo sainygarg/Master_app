@@ -485,13 +485,13 @@ export default function TaskNavigationTabs({
   return (
     <div className="w-full overflow-hidden rounded-lg border border-gray-200 bg-white">
       <div className="bg-white/50 p-4 border-b border-gray-100/80">
-        <div className="flex bg-gray-100/60 p-1 rounded-xl border border-gray-200/20 relative overflow-x-auto no-scrollbar max-w-max mx-auto md:mx-0">
+        <div className="flex bg-gray-100/60 p-1 rounded-xl border border-gray-200/20 relative overflow-x-auto no-scrollbar max-w-full mx-auto md:mx-0">
           {["recent", "upcoming", "overdue"].map((view) => (
             <button
               key={view}
               onClick={() => setTaskView(view)}
               className={`
-                relative flex items-center justify-center gap-2 py-2 px-6 rounded-lg text-xs font-bold transition-all duration-500 whitespace-nowrap min-w-[110px] z-10
+                relative flex items-center justify-center gap-2 py-2 px-4 sm:px-6 rounded-lg text-xs font-bold transition-all duration-500 whitespace-nowrap shrink-0 min-w-[96px] sm:min-w-[110px] z-10
                 ${taskView === view ? "text-white" : "text-gray-500 hover:text-purple-600"}
               `}
             >
@@ -842,7 +842,7 @@ export default function TaskNavigationTabs({
                       </tr>
                     ))}
                   {displayedTasks.length === 0 && (
-<tr><td colSpan={8} className="px-4 py-12 text-center bg-white"><div className="text-sm font-bold text-gray-800">No tasks found</div><p className="text-xs text-gray-500 mt-1">Try adjusting your filters or search query.</p></td></tr>
+<tr><td colSpan={8} className="px-4 py-6 text-center bg-white"><div className="text-sm font-bold text-gray-800">No tasks found</div><p className="text-xs text-gray-500 mt-1">Try adjusting your filters or search query.</p></td></tr>
 )}
 </tbody>
                 </table>

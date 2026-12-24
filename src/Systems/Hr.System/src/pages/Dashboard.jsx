@@ -481,9 +481,9 @@ useEffect(() => {
   }, []);
 
 return (
-    <div className="space-y-6 page-content p-6">
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold text-gray-800">HR Dashboard</h1>
+    <div className="space-y-3 page-content">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-xl sm:text-2xl font-bold text-gray-800">HR Dashboard</h1>
       </div>
 
       {/* Summary Stats */}

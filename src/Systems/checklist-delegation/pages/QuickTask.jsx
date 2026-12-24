@@ -1,4 +1,4 @@
-import { Trash2, Search, Filter, ChevronDown, X, Plus, Loader2, UserRound, Square } from 'lucide-react';
+import { Trash2, Search, Filter, ChevronDown, X, Plus, Loader2, UserRound, Square, Clock } from 'lucide-react';
 "use client"
 import { useEffect, useState, useCallback, useRef, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -654,13 +654,13 @@ export default function QuickTask() {
   return (
     <>
       <AdminLayout>
-        <div className="md:sticky md:top-0 z-30 bg-gray-50/80 backdrop-blur-md px-1 pt-3 pb-3">
-          <div className="rounded-2xl border border-gray-200 bg-white shadow-sm px-6 py-4">
-            <div className="flex flex-col gap-4">
-            <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-              <div className="flex items-center gap-4 flex-wrap">
+        <div className="md:sticky md:top-0 z-30 bg-gray-50/80 backdrop-blur-md px-0.5 sm:px-1 pt-2 sm:pt-3 pb-3">
+          <div className="rounded-2xl border border-gray-200 bg-white shadow-sm px-3.5 sm:px-6 py-3 sm:py-4">
+            <div className="flex flex-col gap-3 sm:gap-4">
+            <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-3 sm:gap-4">
+              <div className="flex items-center gap-3 sm:gap-4 flex-wrap">
                 <div>
-                  <h1 className="text-2xl font-bold tracking-tight text-purple-700">
+                  <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-purple-700">
                     {CONFIG.PAGE_CONFIG.title}
                   </h1>
                   <p className="text-purple-600 text-[11px] font-bold uppercase tracking-wider opacity-80">
@@ -693,7 +693,7 @@ export default function QuickTask() {
                 ].filter(tab => tab.id !== 'maintenance').map(tab => (
                   <button
                     key={tab.id}
-                    className={`flex-1 sm:flex-none px-6 py-2 text-xs font-black uppercase tracking-widest rounded-lg transition-all ${activeTab === tab.id
+                    className={`flex-1 sm:flex-none px-4 sm:px-6 py-2 text-xs font-black uppercase tracking-widest rounded-lg whitespace-nowrap shrink-0 transition-all ${activeTab === tab.id
                       ? 'bg-purple-600 text-white shadow-sm'
                       : 'text-gray-500 hover:text-purple-600 hover:bg-white/50'
                       }`}
@@ -903,8 +903,8 @@ export default function QuickTask() {
                             {/* Duration */}
                             <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 bg-blue-50">
                               {task.duration ? (
-                                <span className="px-2 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
-                                  ⏱ {task.duration}
+                                <span className="inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
+                                  <Clock className="w-3 h-3 shrink-0" /> {task.duration}
                                 </span>
                               ) : "—"}
                             </td>
@@ -973,9 +973,9 @@ export default function QuickTask() {
                                   <span className="flex items-center gap-1.5"><span className="w-1.5 h-1.5 rounded-full bg-blue-400"></span>{task.name}</span>
                                   <span className="flex items-center gap-1.5"><span className="w-1.5 h-1.5 rounded-full bg-amber-400"></span>{formatTimestampToDDMMYYYY(task.task_start_date)}</span>
                                   {task.duration && (
-                                    <span className="flex items-center gap-1.5 text-blue-600">
-                                      <span className="w-1.5 h-1.5 rounded-full bg-blue-600"></span>
-                                      ⏱ {task.duration}
+                                    <span className="flex items-center gap-1 text-blue-600">
+                                      <Clock className="w-3 h-3 shrink-0" />
+                                      {task.duration}
                                     </span>
                                   )}
                                 </div>
@@ -1111,8 +1111,8 @@ export default function QuickTask() {
                             {/* Duration */}
                             <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 bg-blue-50">
                               {task.duration ? (
-                                <span className="px-2 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
-                                  ⏱ {task.duration}
+                                <span className="inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
+                                  <Clock className="w-3 h-3 shrink-0" /> {task.duration}
                                 </span>
                               ) : "—"}
                             </td>
@@ -1230,15 +1230,15 @@ export default function QuickTask() {
       {/* Task Edit Modal Popup */}
       <AnimatePresence>
         {isEditModalOpen && (
-          <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+          <div className="fixed inset-0 z-[9999] flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-sm">
             <motion.div
               initial={{ opacity: 0, scale: 0.98, y: 10 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.98, y: 10 }}
-              className="bg-white w-full max-w-2xl rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh] border border-gray-100"
+              className="bg-white w-full max-w-2xl rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90dvh] border border-gray-100"
             >
               {/* Modal Header */}
-              <div className="px-6 py-4 bg-gray-50 border-b border-gray-100 flex justify-between items-center">
+              <div className="px-4 sm:px-6 py-3 sm:py-4 bg-gray-50 border-b border-gray-100 flex justify-between items-center shrink-0">
                 <div className="flex items-center gap-3">
                   <div className="p-2 bg-purple-100 text-purple-600 rounded-lg">
                     <Edit size={18} />
@@ -1257,7 +1257,7 @@ export default function QuickTask() {
               </div>
 
               {/* Modal Body */}
-              <div className="flex-grow overflow-y-auto p-6 space-y-6">
+              <div className="flex-grow overflow-y-auto p-4 sm:p-6 space-y-4 sm:space-y-6">
                 {/* Description & Audio Section */}
                 <div className="space-y-2">
                   <label className="text-[10px] font-bold text-gray-500 uppercase tracking-wider">Task Description</label>
@@ -1447,7 +1447,7 @@ export default function QuickTask() {
                           className="w-full px-3 py-2 bg-gray-50/50 border border-gray-200 rounded-lg text-sm font-medium focus:border-purple-400 outline-none transition-all"
                         />
                       </div>
-                      <div className="grid grid-cols-2 gap-3">
+                      <div className="grid grid-cols-1 xs:grid-cols-2 gap-3">
                         <div className="space-y-1.5">
                           <label className="text-[10px] font-bold text-gray-500 uppercase tracking-wider">Reminder</label>
                           <select
@@ -1505,7 +1505,7 @@ export default function QuickTask() {
                           <div className="flex-grow flex items-center gap-2">
                             <input
                               type="text"
-                              value={url instanceof File ? `📄 ${url.name}` : (url || '')}
+                              value={url instanceof File ? url.name : (url || '')}
                               readOnly
                               placeholder="Choose an image..."
                               className="flex-grow px-3 py-2 bg-white border border-gray-200 rounded-xl text-[10px] font-medium outline-none truncate"

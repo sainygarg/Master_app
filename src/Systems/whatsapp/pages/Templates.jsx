@@ -12,7 +12,9 @@ import {
   Edit3,
   Upload,
   Eye,
-  X
+  X,
+  Check,
+  Circle
 } from 'lucide-react';
 import supabase from '../../../core/config/supabaseClient';
 import { useToastAlert } from '../../../core/context/ToastAlertContext';
@@ -530,7 +532,7 @@ export default function Templates() {
                   </label>
                   {headerMediaUrl && (
                     <div className="flex items-center justify-between gap-2 px-3 py-1.5 rounded-lg bg-emerald-50 border border-emerald-200 text-[11px] text-emerald-800">
-                      <span className="truncate font-medium">✓ Uploaded: {headerMediaUrl.split('/').pop()}</span>
+                      <span className="truncate font-medium inline-flex items-center gap-1"><Check className="w-3 h-3 shrink-0" /><span className="truncate">Uploaded: {headerMediaUrl.split('/').pop()}</span></span>
                       <button
                         type="button"
                         onClick={() => setHeaderMediaUrl('')}
@@ -685,13 +687,15 @@ export default function Templates() {
 
             <div className="bg-white border border-[#E8DFD3] rounded-2xl p-4 shadow-xs space-y-2">
               <div className="font-bold text-sm text-[#431021]">META APPROVAL CHECKLIST</div>
-              <div className={`text-xs ${isValidName ? 'text-emerald-700' : 'text-stone-400'}`}>
-                {isValidName ? '✓' : '○'} Valid name: lowercase, numbers and underscores only
+              <div className={`text-xs flex items-center gap-1.5 ${isValidName ? 'text-emerald-700' : 'text-stone-400'}`}>
+                {isValidName ? <Check className="w-3.5 h-3.5 shrink-0" /> : <Circle className="w-3.5 h-3.5 shrink-0" />}
+                <span>Valid name: lowercase, numbers and underscores only</span>
               </div>
-              <div className={`text-xs ${body.trim() ? 'text-emerald-700' : 'text-stone-400'}`}>
-                {body.trim() ? '✓' : '○'} Message body text is provided
+              <div className={`text-xs flex items-center gap-1.5 ${body.trim() ? 'text-emerald-700' : 'text-stone-400'}`}>
+                {body.trim() ? <Check className="w-3.5 h-3.5 shrink-0" /> : <Circle className="w-3.5 h-3.5 shrink-0" />}
+                <span>Message body text is provided</span>
               </div>
-              <div className="text-xs text-emerald-700">✓ Category: {category}</div>
+              <div className="text-xs text-emerald-700 flex items-center gap-1.5"><Check className="w-3.5 h-3.5 shrink-0" /><span>Category: {category}</span></div>
             </div>
           </div>
         </form>
@@ -704,10 +708,10 @@ export default function Templates() {
           onClick={() => setPreviewTemplate(null)}
         >
           <div
-            className="bg-white border border-[#DECDB8] rounded-2xl w-full max-w-md shadow-2xl overflow-hidden"
+            className="bg-white border border-[#DECDB8] rounded-2xl w-full max-w-md max-h-[90dvh] flex flex-col shadow-2xl overflow-hidden"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="px-5 py-4 bg-[#FAF6F0] border-b border-[#E8DFD3] flex items-center justify-between gap-3">
+            <div className="px-4 sm:px-5 py-3.5 sm:py-4 bg-[#FAF6F0] border-b border-[#E8DFD3] flex items-center justify-between gap-3 shrink-0">
               <div className="min-w-0">
                 <h3 className="font-mono text-sm font-bold text-[#431021] truncate">
                   {previewTemplate.name}
@@ -742,7 +746,7 @@ export default function Templates() {
               </div>
             </div>
 
-            <div className="p-5 bg-[#FAF6F0]" style={{ backgroundImage: 'radial-gradient(#DECDB8 0.75px, transparent 0.75px)', backgroundSize: '18px 18px' }}>
+            <div className="p-4 sm:p-5 bg-[#FAF6F0] overflow-y-auto flex-1 min-h-0" style={{ backgroundImage: 'radial-gradient(#DECDB8 0.75px, transparent 0.75px)', backgroundSize: '18px 18px' }}>
               <div className="bg-white border border-[#E8DFD3] rounded-2xl rounded-tl-sm p-4 shadow-xs space-y-2.5">
                 {(() => {
                   const headerComp = previewTemplate.components?.find((c) => c.type === 'HEADER');

@@ -20,7 +20,9 @@ import {
   CheckCircle2,
   CheckSquare,
   Hourglass,
-  History as HistoryIcon
+  History as HistoryIcon,
+  Zap,
+  Check
 } from 'lucide-react';
 import { STAGES } from '../types/stages';
 import { maskCustomerMobile } from '../utils/privacy';
@@ -93,8 +95,8 @@ export const DashboardView = ({
 
         {/* View Format Switcher (shown when on Pending tracking tab) */}
         {dashboardTab === 'pending' && (
-          <div className="flex items-center gap-3">
-            <div className="flex items-center bg-[#FAF6F0] p-1 rounded-xl border border-[#DECDB8] text-xs">
+          <div className="flex items-center gap-2 w-full md:w-auto">
+            <div className="flex flex-wrap items-center bg-[#FAF6F0] p-1 rounded-xl border border-[#DECDB8] text-xs w-full sm:w-auto">
               <button
                 onClick={() => setPipelineFormat('columns')}
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-bold transition-all ${
@@ -139,8 +141,8 @@ export const DashboardView = ({
       </div>
 
       {/* KPI Tracking Metric Cards */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
-        <div className="bg-white p-4 rounded-2xl border border-[#E8DFD3] shadow-xs">
+      <div className="grid grid-cols-1 xs:grid-cols-2 sm:grid-cols-4 gap-3">
+        <div className="bg-white p-3.5 rounded-2xl border border-[#E8DFD3] shadow-xs">
           <span className="text-[10px] font-bold uppercase tracking-wider text-stone-400 block">Total Orders</span>
           <div className="flex items-baseline justify-between mt-1">
             <span className="text-2xl font-bold font-serif text-[#431021]">{totalOrdersCount}</span>
@@ -174,7 +176,7 @@ export const DashboardView = ({
       </div>
 
       {/* PENDING & HISTORY TABS (AS REQUESTED) */}
-      <div className="flex items-center space-x-2 border-b border-[#E8DFD3] pb-1">
+      <div className="flex flex-wrap items-center gap-2 border-b border-[#E8DFD3] pb-2">
         <button
           onClick={() => setDashboardTab('pending')}
           className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all ${
@@ -298,7 +300,7 @@ export const DashboardView = ({
                                   <p className="font-medium text-stone-700 line-clamp-1">
                                     {order.designName}
                                   </p>
-                                  <span className="inline-block mt-0.5 px-1.5 py-0.2 text-[9px] font-bold rounded bg-[#F2ECE1] text-[#9B783E]">
+                                  <span className="inline-block mt-0.5 px-1.5 py-0.2 text-[9px] font-bold rounded bg-[#F3ECE2] text-[#9B783E]">
                                     {order.size}
                                   </span>
                                 </div>
@@ -387,12 +389,13 @@ export const DashboardView = ({
 
           {pipelineFormat === 'table' && (
             <div className="bg-white rounded-2xl border border-[#E8DFD3] shadow-xs overflow-hidden">
-              <table className="w-full text-left text-xs border-collapse">
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-xs border-collapse">
                 <thead>
                   <tr className="bg-[#FAF7F2] border-b text-[11px] font-bold text-stone-600 uppercase whitespace-nowrap">
                     {/* 1ST COLUMN: ACTIONS AS REQUESTED */}
                     <th className="py-3.5 px-4 bg-[#FAF7F2] border-r border-[#DECDB8] text-[#431021] font-extrabold min-w-[160px]">
-                      ⚡ Actions
+                      <span className="inline-flex items-center gap-1"><Zap className="w-3.5 h-3.5 text-[#9B783E]" />Actions</span>
                     </th>
                     <th className="py-3.5 px-4 min-w-[140px]">Order ID</th>
                     <th className="py-3.5 px-4 min-w-[160px]">Client</th>
@@ -480,6 +483,7 @@ export const DashboardView = ({
                 )}
               </tbody>
               </table>
+              </div>
             </div>
           )}
         </>
@@ -509,7 +513,7 @@ export const DashboardView = ({
                 >
                   <div className="flex items-start space-x-3">
                     <div className="w-8 h-8 rounded-full bg-[#5B172E] text-white flex items-center justify-center font-bold text-xs shrink-0 mt-0.5">
-                      ✓
+                      <Check className="w-4 h-4" />
                     </div>
                     <div>
                       <div className="flex items-center gap-2">

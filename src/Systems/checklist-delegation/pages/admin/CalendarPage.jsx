@@ -490,16 +490,16 @@ const CalendarPage = () => {
 
     return (
         <AdminLayout>
-            <div className="max-w-7xl mx-auto space-y-4 px-4 pb-10">
+            <div className="max-w-7xl mx-auto space-y-3 px-0 sm:px-2 pb-4">
                 {/* Header Section - Professional & Clean */}
-                <div className="flex flex-col md:flex-row justify-between items-center gap-4 py-8 border-b border-gray-200">
+                <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-3 py-3 sm:py-4 border-b border-gray-200">
                     <div className="flex items-center gap-3">
-                        <div className="p-2 bg-[#5B172E] rounded text-white shadow-sm">
+                        <div className="p-2 bg-[#5B172E] rounded text-white shadow-sm shrink-0">
                             <CalendarIcon size={24} />
                         </div>
-                        <div>
-                            <h1 className="text-2xl font-bold text-gray-900 uppercase tracking-tight">Operational Calendar</h1>
-                            <p className="text-sm text-gray-500 font-medium uppercase tracking-wider">Scheduled Tasks & Operations Overview</p>
+                        <div className="min-w-0">
+                            <h1 className="text-xl sm:text-2xl font-bold text-gray-900 uppercase tracking-tight">Operational Calendar</h1>
+                            <p className="text-xs sm:text-sm text-gray-500 font-medium uppercase tracking-wider">Scheduled Tasks & Operations Overview</p>
                         </div>
                     </div>
 
@@ -557,14 +557,14 @@ const CalendarPage = () => {
                             )}
                         </div>
 
-                        <div className="flex items-center border border-gray-300 rounded-lg shadow-sm overflow-hidden text-sm bg-white w-full sm:w-auto">
-                            <button onClick={prevMonth} className="p-2.5 bg-gray-50 hover:bg-gray-100 transition-colors border-r border-gray-300 text-gray-700">
+                        <div className="flex items-center justify-between border border-gray-300 rounded-lg shadow-sm overflow-hidden text-sm bg-white w-full sm:w-auto">
+                            <button onClick={prevMonth} className="p-2.5 bg-gray-50 hover:bg-gray-100 transition-colors border-r border-gray-300 text-gray-700 shrink-0">
                                 <ChevronLeft size={18} strokeWidth={3} />
                             </button>
-                            <div className="px-6 py-2.5 font-bold text-gray-900 min-w-[170px] text-center uppercase tracking-widest">
+                            <div className="px-3 sm:px-6 py-2.5 font-bold text-gray-900 min-w-[130px] sm:min-w-[170px] text-center uppercase tracking-wider sm:tracking-widest">
                                 {monthName} {year}
                             </div>
-                            <button onClick={nextMonth} className="p-2.5 bg-gray-50 hover:bg-gray-100 transition-colors border-l border-gray-300 text-gray-700">
+                            <button onClick={nextMonth} className="p-2.5 bg-gray-50 hover:bg-gray-100 transition-colors border-l border-gray-300 text-gray-700 shrink-0">
                                 <ChevronRight size={18} strokeWidth={3} />
                             </button>
                         </div>
@@ -671,13 +671,13 @@ const CalendarPage = () => {
 
             {/* Professional Modal Design - All Tasks List */}
             {isModalOpen && (
-                <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-[2px] animate-in fade-in duration-200">
-                    <div className="bg-white w-full max-w-2xl rounded-2xl shadow-xl border border-gray-200 overflow-hidden flex flex-col max-h-[90vh] animate-in zoom-in-95 duration-300">
+                <div className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-4 bg-slate-900/40 backdrop-blur-[2px] animate-in fade-in duration-200">
+                    <div className="bg-white w-full max-w-2xl rounded-2xl shadow-xl border border-gray-200 overflow-hidden flex flex-col max-h-[90dvh] animate-in zoom-in-95 duration-300">
                         {/* Modal Header */}
-                        <div className="px-6 py-5 bg-white border-b border-gray-100 flex justify-between items-center shrink-0">
-                            <div>
-                                <h2 className="text-base font-black text-gray-900 uppercase tracking-tighter flex items-center gap-2">
-                                    <div className="p-1.5 bg-blue-50 text-blue-600 rounded-lg">
+                        <div className="px-4 sm:px-6 py-3.5 sm:py-5 bg-white border-b border-gray-100 flex flex-wrap justify-between items-center gap-2 shrink-0">
+                            <div className="min-w-0">
+                                <h2 className="text-sm sm:text-base font-black text-gray-900 uppercase tracking-tighter flex items-center gap-2">
+                                    <div className="p-1.5 bg-blue-50 text-blue-600 rounded-lg shrink-0">
                                         <Clock size={18} />
                                     </div>
                                     {isHolidayDate ? 'Public Holiday' : 'Daily Operations'}
@@ -690,7 +690,7 @@ const CalendarPage = () => {
                                 {canAssign && !isHolidayDate && (
                                     <button
                                         onClick={() => setShowAssignTaskTypePopup(true)}
-                                        className="bg-blue-600 hover:bg-blue-700 text-white text-[10px] font-black px-4 py-2.5 rounded-xl transition-all shadow-sm flex items-center gap-2 uppercase tracking-widest"
+                                        className="bg-blue-600 hover:bg-blue-700 text-white text-[10px] font-black px-3 sm:px-4 py-2 sm:py-2.5 rounded-xl transition-all shadow-sm flex items-center gap-1.5 sm:gap-2 uppercase tracking-widest"
                                     >
                                         <Plus size={14} /> Assign Task
                                     </button>
@@ -705,7 +705,7 @@ const CalendarPage = () => {
                         </div>
 
                         {/* Modal Body */}
-                        <div className="p-6 overflow-y-auto space-y-4 bg-white">
+                        <div className="p-3.5 sm:p-6 overflow-y-auto space-y-4 bg-white">
                             {isHolidayDate ? (
                                 <div className="py-12 px-6 text-center space-y-3 bg-red-50/30 border border-red-100 rounded-2xl">
                                     <div className="w-16 h-16 bg-red-100 text-red-600 rounded-full flex items-center justify-center mx-auto mb-2">
@@ -715,7 +715,7 @@ const CalendarPage = () => {
                                     <p className="text-[10px] font-black text-red-400 uppercase tracking-[0.2em]">Operations Suspended</p>
                                 </div>
                             ) : selectedTasks.length === 0 ? (
-                                <div className="py-24 text-center">
+                                <div className="py-8 text-center">
                                     <div className="w-20 h-20 bg-gray-50 border border-gray-100 text-gray-200 rounded-full flex items-center justify-center mx-auto mb-4">
                                         <CalendarIcon size={32} />
                                     </div>
@@ -796,7 +796,7 @@ const CalendarPage = () => {
                                                             )}
 
                                                             {/* Meta Info Grid */}
-                                                            <div className="grid grid-cols-2 gap-8 py-5 border-y border-gray-100">
+                                                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-8 py-4 sm:py-5 border-y border-gray-100">
                                                                 <div>
                                                                     <p className="text-[9px] font-black text-gray-400 uppercase mb-2 tracking-widest">Operator Name</p>
                                                                     <div className="flex items-center gap-3 font-bold text-gray-800 text-xs uppercase">
@@ -887,8 +887,8 @@ const CalendarPage = () => {
 
             {/* Task Type Selection Pop-up - Clean Professional Design */}
             {showAssignTaskTypePopup && (
-                <div className="fixed inset-0 z-[110] flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm animate-in fade-in duration-300">
-                    <div className="bg-white w-full max-w-sm rounded-[2rem] shadow-2xl overflow-hidden animate-in zoom-in-95 duration-300 border border-gray-100 p-8">
+                <div className="fixed inset-0 z-[110] flex items-center justify-center p-3 sm:p-4 bg-black/40 backdrop-blur-sm animate-in fade-in duration-300">
+                    <div className="bg-white w-full max-w-sm max-h-[90dvh] overflow-y-auto rounded-[2rem] shadow-2xl animate-in zoom-in-95 duration-300 border border-gray-100 p-5 sm:p-8">
                         <div className="text-center mb-8">
                             <div className="w-12 h-12 bg-blue-600 text-white rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-lg shadow-blue-200">
                                 <Plus size={24} />

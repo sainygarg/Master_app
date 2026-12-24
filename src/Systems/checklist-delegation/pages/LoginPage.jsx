@@ -146,7 +146,7 @@ const LoginPage = () => {
         <form onSubmit={handleSubmit} className="p-4 space-y-4">
           <div className="space-y-2">
             <label htmlFor="username" className="flex items-center text-blue-700">
-              <i className="fas fa-user h-4 w-4 mr-2"></i>
+              <UserIcon className="h-4 w-4 mr-2" />
               Username
             </label>
             <input
@@ -163,7 +163,7 @@ const LoginPage = () => {
 
           <div className="space-y-2">
             <label htmlFor="password" className="flex items-center text-blue-700">
-              <i className="fas fa-key h-4 w-4 mr-2"></i>
+              <KeyRound className="h-4 w-4 mr-2" />
               Password
             </label>
             <input
@@ -198,9 +198,9 @@ const LoginPage = () => {
 
         {/* Forgot Password Modal */}
         {showForgotModal && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4">
             <div className="absolute inset-0 bg-gray-900/60 backdrop-blur-sm animate-in fade-in duration-300" onClick={() => !isForgotLoading && setShowForgotModal(false)}></div>
-            <div className="relative bg-white rounded-3xl shadow-2xl w-full max-w-sm overflow-hidden animate-in zoom-in-95 duration-200 border border-blue-50">
+            <div className="relative bg-white rounded-3xl shadow-2xl w-full max-w-sm max-h-[90dvh] overflow-y-auto animate-in zoom-in-95 duration-200 border border-blue-50">
               <div className="bg-gradient-to-br from-blue-50 to-white px-6 py-6 text-center">
                 <div className="mx-auto w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mb-4">
                   {forgotStep === 'username' && <UserIcon className="text-blue-600" size={32} />}

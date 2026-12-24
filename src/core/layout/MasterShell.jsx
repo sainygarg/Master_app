@@ -39,9 +39,15 @@ import {
   Truck,
   Layers,
   FileText,
-  FileSpreadsheet
+  FileSpreadsheet,
+  LayoutGrid,
+  Home,
+  Search,
+  ArrowLeft,
+  Paperclip
 } from 'lucide-react';
 import { useUnifiedAuth } from '../auth/UnifiedAuthContext';
+import ThemeSwitcher from '../components/ThemeSwitcher';
 import { canUserAccessChecklistPage, canUserAccessPage, canUserAccessStage, canUserAccessPurchasePage } from '../../Systems/order-to-delivery/utils/userAuthService';
 import { STAGES } from '../../Systems/order-to-delivery/types/stages';
 import { fetchOrders } from '../../Systems/order-to-delivery/utils/orderService';
@@ -269,8 +275,12 @@ export default function MasterShell({ children }) {
     }
   });
 
-  // Mobile drawer state
+  // Mobile drawer & front-screen module switcher state
   const [isMobileOpen, setIsMobileOpen] = useState(false);
+  const [moduleSwitcherOpen, setModuleSwitcherOpen] = useState(false);
+  const [moduleSwitcherTarget, setModuleSwitcherTarget] = useState(null);
+  const [moduleSearch, setModuleSearch] = useState('');
+  const mainRef = useRef(null);
 
   const purchaseSubpages = [
     { label: 'Dashboard', href: '/purchase/dashboard', icon: LayoutDashboard },
@@ -328,10 +338,105 @@ export default function MasterShell({ children }) {
     });
   };
 
-  // Close mobile drawer on route change
+  // Close mobile drawer & switcher on route change
   useEffect(() => {
     setIsMobileOpen(false);
+    setModuleSwitcherOpen(false);
+    setModuleSearch('');
   }, [location.pathname, location.search]);
+
+  // Automatically label table cells inside <main> so any table turns cleanly into Mobile Cards (< md)
+  useEffect(() => {
+    const mainEl = mainRef.current;
+    if (!mainEl) return;
+
+    let rafId = null;
+    const labelTables = () => {
+      rafId = null;
+      const tables = mainEl.querySelectorAll('table');
+      tables.forEach((table) => {
+        if (table.classList.contains('keep-table') || table.closest('.printable-paper')) return;
+        const headerRow = table.querySelector('thead tr:last-child');
+        const ths = headerRow ? Array.from(headerRow.children) : [];
+        const headers = ths.map((th) =>
+          (th.textContent || '').replace(/[↑↓▲▼⚡]/g, '').replace(/\s+/g, ' ').trim()
+        );
+
+        const rows = table.querySelectorAll('tbody > tr');
+        rows.forEach((tr) => {
+          const cells = Array.from(tr.children).filter((el) => el.tagName === 'TD');
+          let markedFirstCol = false;
+          cells.forEach((td, idx) => {
+            const colSpan = Number(td.getAttribute('colspan') || 1);
+            if (colSpan > 1 && cells.length === 1) {
+              if (td.getAttribute('data-full-row') !== 'true') td.setAttribute('data-full-row', 'true');
+              if (td.hasAttribute('data-label')) td.removeAttribute('data-label');
+              if (td.hasAttribute('data-first-col')) td.removeAttribute('data-first-col');
+              return;
+            }
+            if (td.hasAttribute('data-full-row')) td.removeAttribute('data-full-row');
+
+            const label = headers[idx] ?? '';
+            const hasOnlyCheckbox =
+              td.querySelectorAll('input[type="checkbox"]').length === 1 &&
+              (td.textContent || '').trim() === '' &&
+              td.querySelectorAll('button, select, textarea, a').length === 0;
+
+            const finalLabel = hasOnlyCheckbox && !label ? 'Select' : label;
+            if (td.getAttribute('data-label') !== finalLabel) {
+              td.setAttribute('data-label', finalLabel);
+            }
+
+            if (hasOnlyCheckbox) {
+              if (td.getAttribute('data-check-cell') !== 'true') td.setAttribute('data-check-cell', 'true');
+            } else if (td.hasAttribute('data-check-cell')) {
+              td.removeAttribute('data-check-cell');
+            }
+
+            const lowerLabel = label.toLowerCase();
+            const isAction =
+              lowerLabel.includes('action') ||
+              lowerLabel === 'download' ||
+              lowerLabel === 'print' ||
+              td.querySelectorAll('button').length >= 2;
+            if (isAction) {
+              if (td.getAttribute('data-action-cell') !== 'true') td.setAttribute('data-action-cell', 'true');
+            } else if (td.hasAttribute('data-action-cell')) {
+              td.removeAttribute('data-action-cell');
+            }
+
+            const hasEditable = Boolean(
+              td.querySelector('select, textarea, input:not([type="checkbox"]):not([type="radio"])')
+            );
+            if (hasEditable && !hasOnlyCheckbox) {
+              if (td.getAttribute('data-input-cell') !== 'true') td.setAttribute('data-input-cell', 'true');
+            } else if (td.hasAttribute('data-input-cell')) {
+              td.removeAttribute('data-input-cell');
+            }
+
+            if (!markedFirstCol && !hasOnlyCheckbox && !isAction && !hasEditable) {
+              markedFirstCol = true;
+              if (td.getAttribute('data-first-col') !== 'true') td.setAttribute('data-first-col', 'true');
+            } else if (td.hasAttribute('data-first-col')) {
+              td.removeAttribute('data-first-col');
+            }
+          });
+        });
+      });
+    };
+
+    labelTables();
+    const observer = new MutationObserver(() => {
+      if (rafId !== null) return;
+      rafId = window.requestAnimationFrame(labelTables);
+    });
+    observer.observe(mainEl, { childList: true, subtree: true });
+
+    return () => {
+      observer.disconnect();
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
+    };
+  }, [location.pathname, isAuthenticated]);
 
   // Read orders for dynamic badge counts (only when OTD is active or expanded)
   const [orders, setOrders] = useState([]);
@@ -462,6 +567,212 @@ export default function MasterShell({ children }) {
   const permittedStages = STAGES.filter((s) => canUserAccessStage(user, s.id));
   const showOrderFlow = canDash || canOrders || canDesignSheet || permittedStages.length > 0;
   const showChecklist = checklistSubpages.length > 0;
+
+  // Structured modules list for Mobile Front-Screen Switcher
+  const mobileModules = useMemo(() => {
+    const list = [];
+    if (canDash) {
+      list.push({
+        id: 'dashboard',
+        label: 'Dashboard',
+        shortLabel: 'Home',
+        desc: 'Executive summary',
+        icon: LayoutDashboard,
+        href: '/dashboard',
+        active: isDashboardActive,
+        badge: null,
+        subPages: [],
+      });
+    }
+    if (showChecklist) {
+      const flatChecklist = checklistSubpages.flatMap((sub) =>
+        sub.isSubmenu
+          ? sub.subItems.map((c) => ({ ...c, icon: c.icon || sub.icon }))
+          : [sub]
+      );
+      list.push({
+        id: 'checklist',
+        label: 'Checklist & Delegation',
+        shortLabel: 'Checklist',
+        desc: 'Tasks, delegation & approval',
+        icon: ClipboardCheck,
+        href: flatChecklist[0]?.href || '/checklist/admin',
+        active: isChecklistActive,
+        badge: totalChecklistPending > 0 ? totalChecklistPending : null,
+        subPages: flatChecklist,
+      });
+    }
+    if (canPc) {
+      list.push({
+        id: 'pc',
+        label: 'PC Control',
+        shortLabel: 'PC',
+        desc: 'Production timeline',
+        icon: Layers,
+        href: '/pc',
+        active: isPcActive,
+        badge: null,
+        subPages: [],
+      });
+    }
+    if (canKarigarReport) {
+      list.push({
+        id: 'karigar',
+        label: 'Karigar Report',
+        shortLabel: 'Karigar',
+        desc: 'Worker operation log',
+        icon: FileSpreadsheet,
+        href: '/karigar-report',
+        active: isKarigarReportActive,
+        badge: null,
+        subPages: [],
+      });
+    }
+    if (showOrderFlow) {
+      const otdPages = [];
+      if (canDash) otdPages.push({ label: 'Dashboard', href: '/order-to-delivery/dashboard', icon: LayoutDashboard });
+      if (canOrders) otdPages.push({ label: 'All Orders', href: '/order-to-delivery/orders', icon: ShoppingBag });
+      if (canDesignSheet) {
+        const dsCount = orders.filter((o) => !o.designSheet || o.designSheet.status !== 'Completed').length;
+        otdPages.push({
+          label: 'Design Sheet',
+          href: '/order-to-delivery/design-sheet',
+          icon: FileText,
+          badge: dsCount > 0 ? dsCount : null,
+        });
+      }
+      permittedStages.forEach((stage) => {
+        if (stage.id === 'embroidery_marking_cutting') {
+          const markingCnt = orders.filter(
+            (o) => o.currentStageIndex <= 1 && String(o.embroidery || '').trim().toLowerCase() === 'no'
+          ).length;
+          const cuttingCnt = orders.filter(
+            (o) => o.currentStageIndex <= 1 && String(o.embroidery || 'Yes').trim().toLowerCase() === 'yes'
+          ).length;
+          otdPages.push({
+            label: 'Marking',
+            href: '/order-to-delivery/stages/marking',
+            icon: STAGE_ICONS[stage.id] || Sparkles,
+            badge: markingCnt > 0 ? markingCnt : null,
+          });
+          otdPages.push({
+            label: 'Cutting',
+            href: '/order-to-delivery/stages/cutting',
+            icon: STAGE_ICONS[stage.id] || Sparkles,
+            badge: cuttingCnt > 0 ? cuttingCnt : null,
+          });
+        } else {
+          const cnt = orders.filter((o) => o.currentStageId === stage.id).length;
+          otdPages.push({
+            label: stage.name,
+            href: `/order-to-delivery/stages/${stage.id}`,
+            icon: STAGE_ICONS[stage.id] || Sparkles,
+            badge: cnt > 0 ? cnt : null,
+          });
+        }
+      });
+      list.push({
+        id: 'otd',
+        label: 'Order to Delivery',
+        shortLabel: 'Orders',
+        desc: 'All orders & 10 stages',
+        icon: Scissors,
+        href: '/order-to-delivery/orders',
+        active: isOrderFlowActive,
+        badge: activeOrdersCount > 0 ? activeOrdersCount : null,
+        subPages: otdPages,
+      });
+    }
+    if (showPurchase) {
+      list.push({
+        id: 'purchase',
+        label: 'Purchase',
+        shortLabel: 'Purchase',
+        desc: 'Indent, approval & PO',
+        icon: ShoppingBag,
+        href: purchaseSubpages[0]?.href || '/purchase/dashboard',
+        active: isPurchaseActive,
+        badge: purchasePendingCounts.totalPending > 0 ? purchasePendingCounts.totalPending : null,
+        subPages: purchaseSubpages,
+      });
+    }
+    list.push({
+      id: 'whatsapp',
+      label: 'WhatsApp',
+      shortLabel: 'WhatsApp',
+      desc: 'Chat inbox & broadcasts',
+      icon: Zap,
+      href: '/whatsapp/chat-inbox',
+      active: isWhatsAppActive,
+      badge: waUnreadCount > 0 ? waUnreadCount : null,
+      subPages: whatsappSubpages,
+    });
+    list.push({
+      id: 'hr',
+      label: 'HR System',
+      shortLabel: 'HR',
+      desc: 'Staff, attendance & payroll',
+      icon: Users,
+      href: '/hr',
+      active: isHrActive,
+      badge: null,
+      subPages: hrSubpages,
+    });
+    if (canSettings) {
+      list.push({
+        id: 'settings',
+        label: 'Settings',
+        shortLabel: 'Settings',
+        desc: 'Users & configuration',
+        icon: Settings,
+        href: '/settings',
+        active: isMasterSettingActive,
+        badge: null,
+        subPages: [],
+      });
+    }
+    return list;
+  }, [
+    canDash,
+    showChecklist,
+    checklistSubpages,
+    totalChecklistPending,
+    canPc,
+    canKarigarReport,
+    showOrderFlow,
+    canOrders,
+    canDesignSheet,
+    permittedStages,
+    orders,
+    activeOrdersCount,
+    showPurchase,
+    purchaseSubpages,
+    purchasePendingCounts.totalPending,
+    waUnreadCount,
+    whatsappSubpages,
+    hrSubpages,
+    canSettings,
+    isDashboardActive,
+    isChecklistActive,
+    isPcActive,
+    isKarigarReportActive,
+    isOrderFlowActive,
+    isPurchaseActive,
+    isWhatsAppActive,
+    isHrActive,
+    isMasterSettingActive,
+  ]);
+
+  const activeMobileModule = useMemo(
+    () => mobileModules.find((m) => m.active) || mobileModules[0] || null,
+    [mobileModules]
+  );
+
+  const openModuleSwitcher = (targetModuleId = null) => {
+    setModuleSearch('');
+    setModuleSwitcherTarget(targetModuleId);
+    setModuleSwitcherOpen(true);
+  };
 
   // Current page title computation for header breadcrumb
   const pageTitle = useMemo(() => {
@@ -1313,12 +1624,12 @@ export default function MasterShell({ children }) {
           2. PERSISTENT MOBILE DRAWER (SAME HIERARCHY AS DESKTOP)
       ========================================================================= */}
       {isMobileOpen && (
-        <div className="fixed inset-0 z-50 lg:hidden">
+        <div className="fixed inset-0 z-50 md:hidden">
           <div
             className="fixed inset-0 bg-black/40 backdrop-blur-xs animate-in fade-in duration-200"
             onClick={() => setIsMobileOpen(false)}
           />
-          <div className="fixed inset-y-0 left-0 w-72 bg-[#FAF6F0] border-r border-[#E8DFD3] shadow-2xl flex flex-col justify-between animate-in slide-in-from-left duration-200 z-50">
+          <div className="fixed inset-y-0 left-0 w-[min(18rem,86vw)] bg-[#FAF6F0] border-r border-[#E8DFD3] shadow-2xl flex flex-col justify-between animate-in slide-in-from-left duration-200 z-50">
             <div className="flex h-16 items-center justify-between border-b border-[#E8DFD3] px-4 bg-[#FAF6F0]">
               <div className="flex items-center gap-2.5">
                 <div className="w-9 h-9 rounded-full bg-[#5B172E] text-white flex items-center justify-center font-serif font-bold text-sm border-2 border-[#C5A059]/40 shadow-xs overflow-hidden">
@@ -1851,59 +2162,172 @@ export default function MasterShell({ children }) {
 
             </div>
 
-            {/* Mobile Footer */}
-            <div className="border-t border-[#E8DFD3] p-4 bg-[#FAF6F0] flex items-center justify-between">
-              <span className="text-xs font-bold text-[#431021]">{username}</span>
-              <button
-                onClick={() => {
-                  logout();
-                  window.location.replace('/login');
-                }}
-                className="text-xs font-bold text-rose-600 hover:underline cursor-pointer"
-              >
-                Sign Out
-              </button>
+            {/* Mobile Theme Switcher + Footer */}
+            <div className="border-t border-[#E8DFD3] px-4 py-3 bg-[#FAF6F0] space-y-2.5 shrink-0">
+              <div className="space-y-1.5">
+                <span className="text-[10px] font-bold uppercase tracking-widest text-stone-400 block">
+                  System Theme
+                </span>
+                <ThemeSwitcher variant="segmented" className="w-full" />
+              </div>
+              <div className="pt-2 border-t border-[#E8DFD3] flex items-center justify-between gap-2">
+                <span className="text-xs font-bold text-[#431021] truncate">{username}</span>
+                <button
+                  onClick={() => {
+                    logout();
+                    window.location.replace('/login');
+                  }}
+                  className="text-xs font-bold text-rose-600 hover:underline cursor-pointer shrink-0"
+                >
+                  Sign Out
+                </button>
+              </div>
             </div>
           </div>
         </div>
       )}
 
       {/* =========================================================================
+          2.5 TABLET ADAPTIVE APP RAIL (768px - 1023px: iPadOS / Android Tab Feel)
+      ========================================================================= */}
+      <aside
+        aria-label="Tablet navigation rail"
+        className="hidden md:flex lg:hidden flex-col justify-between shrink-0 w-[68px] bg-[#FAF6F0] border-r border-[#E8DFD3] select-none z-20"
+      >
+        <div className="h-14 flex items-center justify-center border-b border-[#E8DFD3] shrink-0">
+          <button
+            type="button"
+            onClick={() => handleNavigate('/dashboard')}
+            className="w-9 h-9 rounded-full bg-[#5B172E] text-white flex items-center justify-center border-2 border-[#C5A059]/50 shadow-xs overflow-hidden cursor-pointer active:scale-95 transition-transform"
+            title="Executive Dashboard"
+          >
+            <img src="/Logo.jpeg" alt="SG" className="w-full h-full object-cover" onError={(e) => { e.currentTarget.style.display = 'none'; }} />
+          </button>
+        </div>
+
+        <nav className="flex-1 overflow-y-auto py-2 px-1.5 space-y-1 no-scrollbar flex flex-col items-center">
+          {mobileModules.map((mod) => {
+            const ModIcon = mod.icon;
+            return (
+              <button
+                key={mod.id}
+                type="button"
+                onClick={() => {
+                  if (mod.subPages.length > 0 && mod.id !== 'dashboard') {
+                    openModuleSwitcher(mod.id);
+                  } else {
+                    handleNavigate(mod.href);
+                  }
+                }}
+                title={mod.label}
+                className={`relative w-full py-1.5 px-1 rounded-xl flex flex-col items-center justify-center gap-0.5 transition-all cursor-pointer active:scale-95 ${
+                  mod.active
+                    ? 'bg-[#5B172E] text-white shadow-xs ring-1 ring-[#C5A059]/40'
+                    : 'text-stone-600 hover:bg-[#F3ECE2] hover:text-[#5B172E]'
+                }`}
+              >
+                <ModIcon className={`w-4 h-4 shrink-0 ${mod.active ? 'text-[#C5A059]' : ''}`} />
+                <span className="text-[9px] font-bold leading-none tracking-tight truncate max-w-full">
+                  {mod.shortLabel}
+                </span>
+                {Boolean(mod.badge) && (
+                  <span className="absolute top-0.5 right-1 min-w-[14px] h-3.5 px-1 rounded-full bg-rose-600 text-white text-[8px] font-bold flex items-center justify-center leading-none">
+                    {mod.badge > 99 ? '99+' : mod.badge}
+                  </span>
+                )}
+              </button>
+            );
+          })}
+        </nav>
+
+        <div className="border-t border-[#E8DFD3] p-1.5 flex flex-col items-center gap-1 shrink-0">
+          <button
+            type="button"
+            onClick={() => openModuleSwitcher(null)}
+            className="w-full py-1.5 rounded-xl bg-[#F3ECE2] hover:bg-[#E8DFD3] text-[#5B172E] flex flex-col items-center justify-center gap-0.5 cursor-pointer active:scale-95 transition-all"
+            title="All Modules Switcher"
+          >
+            <LayoutGrid className="w-4 h-4 text-[#9B783E]" />
+            <span className="text-[8px] font-bold">All</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              logout();
+              window.location.replace('/login');
+            }}
+            className="w-full py-1.5 rounded-xl text-stone-400 hover:text-rose-600 hover:bg-rose-50 flex items-center justify-center cursor-pointer transition-colors"
+            title="Sign Out"
+          >
+            <LogOut className="w-4 h-4" />
+          </button>
+        </div>
+      </aside>
+
+      {/* =========================================================================
           3. MAIN CONTENT VIEWPORT (WITH PERSISTENT HEADER)
       ========================================================================= */}
       <div className="flex-1 flex flex-col min-w-0 h-[100dvh] overflow-hidden">
 
-        {/* PERSISTENT HEADER (NEVER UNMOUNTS DURING NAVIGATION) */}
-        <header className="h-14 sm:h-16 border-b border-[#E8DFD3] bg-[#FAF6F0] px-3 sm:px-6 flex items-center justify-between gap-2 shrink-0 shadow-xs z-30">
+        {/* PERSISTENT HEADER (ADAPTS AUTOMATICALLY: MOBILE APP BAR | TABLET | DESKTOP) */}
+        <header className="h-13 sm:h-14 border-b border-[#E8DFD3] bg-[#FAF6F0] px-2.5 sm:px-5 flex items-center justify-between gap-2 shrink-0 shadow-xs z-20">
 
-          {/* Left: Mobile Trigger + Desktop Collapse + Breadcrumb */}
-          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
-            {/* Mobile Menu Hamburger */}
+          {/* Left: Mobile Trigger / Tablet & Desktop Brand Title */}
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
+            {/* Mobile-only Full Drawer Hamburger */}
             <button
               onClick={() => setIsMobileOpen(true)}
-              className="lg:hidden p-2 rounded-xl text-stone-600 hover:text-[#5B172E] hover:bg-white transition-colors cursor-pointer"
-              title="Open Navigation Menu"
+              className="md:hidden p-1.5 rounded-xl text-stone-600 hover:text-[#5B172E] hover:bg-white transition-colors cursor-pointer shrink-0 active:scale-95"
+              title="Open Full Menu"
             >
               <Menu className="w-5 h-5" />
             </button>
 
-            {/* Breadcrumb Hierarchy */}
-            <div className="flex items-center gap-2 min-w-0">
-              <div className="w-7 h-7 rounded-full bg-[#5B172E] text-white flex items-center justify-center font-serif font-bold text-xs border border-[#C5A059]/40 shadow-xs shrink-0">
-                SG
+            {/* Mobile App Header View (< md): Compact Logo + Stacked Module Eyebrow & Active Page Title */}
+            <button
+              type="button"
+              onClick={() => openModuleSwitcher(null)}
+              className="md:hidden flex items-center gap-2 min-w-0 text-left cursor-pointer active:opacity-80"
+            >
+              <div className="hidden xs:flex w-8 h-8 rounded-full bg-[#5B172E] text-white items-center justify-center font-serif font-bold text-xs border border-[#C5A059]/50 shadow-xs shrink-0 overflow-hidden">
+                <img src="/Logo.jpeg" alt="SG" className="w-full h-full object-cover" onError={(e) => { e.currentTarget.style.display = 'none'; }} />
               </div>
-              <div className="flex items-center gap-1.5 min-w-0 truncate">
-                <span className="font-serif font-bold text-sm sm:text-base text-[#431021] truncate">
+              <div className="min-w-0">
+                <div className="text-[9px] font-bold uppercase tracking-widest text-[#9B783E] leading-none truncate">
+                  {isDashboard ? 'Sainy Couture' : isProfile ? 'Account' : isWhatsAppActive ? 'WhatsApp' : isPc ? 'PC Control' : isKarigarReport ? 'Karigar Report' : isPurchaseActive ? 'Purchase' : isMasterSettingActive ? 'Settings' : isOrderFlow ? 'Order to Delivery' : isHrActive ? 'HR System' : 'Checklist'}
+                </div>
+                <div className="font-serif font-bold text-sm text-[#431021] leading-tight truncate flex items-center gap-1 mt-0.5">
+                  <span className="truncate">{isDashboard ? 'Dashboard' : pageTitle}</span>
+                  <ChevronDown className="w-3 h-3 text-[#9B783E] shrink-0" />
+                </div>
+              </div>
+            </button>
+
+            {/* Tablet & Desktop Breadcrumb Hierarchy (>= md) */}
+            <div className="hidden md:flex items-center gap-2 min-w-0">
+              <div className="hidden lg:flex w-7 h-7 rounded-full bg-[#5B172E] text-white items-center justify-center font-serif font-bold text-xs border border-[#C5A059]/50 shadow-xs shrink-0 overflow-hidden">
+                <img src="/Logo.jpeg" alt="SG" className="w-full h-full object-cover" onError={(e) => { e.currentTarget.style.display = 'none'; }} />
+              </div>
+              <div className="flex items-center gap-1.5 min-w-0">
+                <span className="font-serif font-bold text-sm lg:text-base text-[#431021] truncate">
                   Sainy Couture
                 </span>
-                <span className="text-stone-300">/</span>
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#FAF5EE] text-[#5B172E] border border-[#DECDB8] shrink-0">
-                  {isDashboard ? 'Dashboard' : isProfile ? 'Profile' : isWhatsAppActive ? 'WhatsApp' : isPc ? 'PC' : isKarigarReport ? 'Karigar Report' : isPurchaseActive ? 'Purchase' : isMasterSettingActive ? 'Settings' : isOrderFlow ? 'Order to Delivery' : 'Checklist'}
-                </span>
+                <span className="text-stone-300 shrink-0">/</span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (typeof window !== 'undefined' && window.innerWidth < 1024) {
+                      openModuleSwitcher(null);
+                    }
+                  }}
+                  className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#FAF5EE] text-[#5B172E] border border-[#DECDB8] truncate lg:cursor-default cursor-pointer"
+                >
+                  {isDashboard ? 'Dashboard' : isProfile ? 'Profile' : isWhatsAppActive ? 'WhatsApp' : isPc ? 'PC' : isKarigarReport ? 'Karigar Report' : isPurchaseActive ? 'Purchase' : isMasterSettingActive ? 'Settings' : isOrderFlow ? 'Order to Delivery' : isHrActive ? 'HR System' : 'Checklist'}
+                </button>
                 {!isDashboard && (
                   <>
-                    <span className="text-stone-300 hidden xs:inline">/</span>
-                    <span className="text-xs font-semibold text-stone-600 truncate hidden xs:inline">
+                    <span className="text-stone-300 shrink-0">/</span>
+                    <span className="text-xs font-semibold text-stone-600 truncate">
                       {pageTitle}
                     </span>
                   </>
@@ -1912,15 +2336,18 @@ export default function MasterShell({ children }) {
             </div>
           </div>
 
-          {/* Right: User Profile + Logout */}
-          <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
+          {/* Right: Theme Switcher + Notifications + User Profile + Logout */}
+          <div className="flex items-center gap-1 sm:gap-2.5 shrink-0">
+            {/* System Theme Switcher (Light / Dark / System) */}
+            <ThemeSwitcher variant="dropdown" />
+
             {/* Notifications Bell */}
             <button
               onClick={() => navigate('/checklist/notifications')}
-              className="relative p-2 text-stone-500 hover:text-[#5B172E] hover:bg-stone-100 rounded-xl transition-colors shrink-0 cursor-pointer"
+              className="relative p-1.5 sm:p-2 text-stone-500 hover:text-[#5B172E] hover:bg-stone-100 rounded-xl transition-colors shrink-0 cursor-pointer"
               title="Notifications"
             >
-              <Bell className="w-5 h-5" />
+              <Bell className="w-4 h-4 sm:w-5 sm:h-5" />
               {unreadCount > 0 && (
                 <span className="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-rose-600 text-white text-[9px] font-bold flex items-center justify-center">
                   {unreadCount > 9 ? '9+' : unreadCount}
@@ -1942,7 +2369,7 @@ export default function MasterShell({ children }) {
             <button
               type="button"
               onClick={() => navigate('/profile')}
-              className="w-9 h-9 rounded-full bg-[#5B172E] text-white flex items-center justify-center font-serif font-bold text-xs border-2 border-[#C5A059]/40 shadow-xs cursor-pointer hover:scale-105 transition-transform overflow-hidden"
+              className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-[#5B172E] text-white flex items-center justify-center font-serif font-bold text-xs border-2 border-[#C5A059]/40 shadow-xs cursor-pointer hover:scale-105 transition-transform overflow-hidden shrink-0"
               title={`${username} (${role}) — open profile`}
             >
               {avatarUrl ? (
@@ -1958,7 +2385,7 @@ export default function MasterShell({ children }) {
                 logout();
                 window.location.replace('/login');
               }}
-              className="p-2 text-stone-400 hover:text-rose-600 hover:bg-rose-50 rounded-xl transition-colors shrink-0 cursor-pointer"
+              className="p-1.5 sm:p-2 text-stone-400 hover:text-rose-600 hover:bg-rose-50 rounded-xl transition-colors shrink-0 cursor-pointer"
               title="Sign Out"
             >
               <LogOut className="w-4 h-4" />
@@ -1968,7 +2395,8 @@ export default function MasterShell({ children }) {
 
         {/* SCROLLABLE MAIN CONTENT (STABLE SCROLLBAR GUTTER TO PREVENT ANY JUMPING) */}
         <main
-          className={`flex-1 min-h-0 bg-[#FAF6F0] ${
+          ref={mainRef}
+          className={`flex-1 min-h-0 min-w-0 bg-[#FAF6F0] ${
             isWhatsAppActive
               ? 'overflow-hidden flex flex-col'
               : 'overflow-y-auto overflow-x-hidden'
@@ -1978,17 +2406,339 @@ export default function MasterShell({ children }) {
           <div
             className={
               isWhatsAppActive
-                ? 'w-full p-0 flex-1 min-h-0 flex flex-col'
-                : 'w-full max-w-7xl mx-auto p-4 sm:p-6 lg:p-8 flex-1'
+                ? 'w-full min-w-0 p-0 flex-1 min-h-0 flex flex-col'
+                : 'w-full min-w-0 max-w-[1440px] mx-auto p-2 sm:p-3.5 md:p-4 lg:p-5 flex-1'
             }
           >
             {children}
           </div>
         </main>
+
+        {/* NATIVE MOBILE APP BOTTOM TAB BAR (< 768px: Phone Mode Only) */}
+        {!isWhatsAppActive ? (
+          <nav
+            aria-label="Mobile module switcher bar"
+            className="md:hidden shrink-0 border-t border-[#E8DFD3] bg-white/95 backdrop-blur-md px-1.5 pt-1 pb-[max(0.4rem,env(safe-area-inset-bottom))] grid grid-cols-4 items-center gap-1 z-20 shadow-[0_-4px_20px_rgba(67,16,33,0.08)] print:hidden"
+          >
+            {canDash ? (
+              <button
+                type="button"
+                onClick={() => handleNavigate('/dashboard')}
+                className={`flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl text-[10px] font-bold transition-all cursor-pointer active:scale-95 ${
+                  isDashboardActive
+                    ? 'text-[#5B172E] bg-[#F3ECE2]/80'
+                    : 'text-stone-500 hover:text-[#5B172E]'
+                }`}
+              >
+                <Home className={`w-4 h-4 ${isDashboardActive ? 'text-[#5B172E]' : 'text-[#9B783E]'}`} />
+                <span>Home</span>
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => openModuleSwitcher(null)}
+                className="flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl text-[10px] font-bold text-stone-500 active:scale-95 cursor-pointer"
+              >
+                <Home className="w-4 h-4 text-[#9B783E]" />
+                <span>Start</span>
+              </button>
+            )}
+
+            {activeMobileModule && activeMobileModule.subPages.length > 0 ? (
+              <button
+                type="button"
+                onClick={() => openModuleSwitcher(activeMobileModule.id)}
+                className="flex flex-col items-center justify-center gap-0.5 py-1.5 px-1 rounded-xl text-[10px] font-bold text-[#431021] hover:bg-[#FAF5EE] transition-all cursor-pointer active:scale-95 min-w-0"
+              >
+                <Layers className="w-4 h-4 text-[#9B783E] shrink-0" />
+                <span className="truncate max-w-full">{activeMobileModule.shortLabel}</span>
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => handleNavigate('/checklist/notifications')}
+                className="relative flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl text-[10px] font-bold text-stone-500 hover:text-[#5B172E] transition-all cursor-pointer active:scale-95"
+              >
+                <Bell className="w-4 h-4 text-[#9B783E]" />
+                <span>Alerts</span>
+                {unreadCount > 0 && (
+                  <span className="absolute top-1 right-4 min-w-[14px] h-3.5 px-1 rounded-full bg-rose-600 text-white text-[8px] font-bold flex items-center justify-center">
+                    {unreadCount > 9 ? '9+' : unreadCount}
+                  </span>
+                )}
+              </button>
+            )}
+
+            <button
+              type="button"
+              onClick={() => openModuleSwitcher(null)}
+              className="flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl bg-[#5B172E] hover:bg-[#431021] text-white border border-[#C5A059]/40 text-[10px] font-bold shadow-xs transition-all cursor-pointer active:scale-95"
+            >
+              <LayoutGrid className="w-4 h-4 text-[#C5A059]" />
+              <span>Modules</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => handleNavigate('/profile')}
+              className={`flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl text-[10px] font-bold transition-all cursor-pointer active:scale-95 ${
+                isProfile
+                  ? 'text-[#5B172E] bg-[#F3ECE2]/80'
+                  : 'text-stone-500 hover:text-[#5B172E]'
+              }`}
+            >
+              <UserCheck className={`w-4 h-4 ${isProfile ? 'text-[#5B172E]' : 'text-[#9B783E]'}`} />
+              <span>Profile</span>
+            </button>
+          </nav>
+        ) : (
+          <button
+            type="button"
+            onClick={() => openModuleSwitcher(null)}
+            className="md:hidden fixed bottom-[4.4rem] right-3 z-40 inline-flex items-center gap-1.5 px-3 py-2 rounded-full bg-[#5B172E] hover:bg-[#431021] text-white border border-[#C5A059]/50 shadow-lg text-xs font-bold cursor-pointer active:scale-95 print:hidden"
+            aria-label="Switch module"
+          >
+            <LayoutGrid className="w-3.5 h-3.5 text-[#C5A059]" />
+            <span>Modules</span>
+          </button>
+        )}
+
+        {/* FRONT-SCREEN MODULE & PAGE SWITCHER SHEET (BOTTOM SHEET ON MOBILE / CENTER APP DIALOG ON TABLET) */}
+        {moduleSwitcherOpen && (
+          <div className="fixed inset-0 z-50 lg:hidden flex items-end md:items-center justify-center p-0 md:p-6 print:hidden">
+            <div
+              className="fixed inset-0 bg-black/50 backdrop-blur-xs animate-in fade-in duration-150"
+              onClick={() => setModuleSwitcherOpen(false)}
+            />
+            <div className="relative z-10 w-full md:max-w-xl bg-white border-t md:border border-[#E8DFD3] rounded-t-3xl md:rounded-3xl shadow-2xl max-h-[86dvh] md:max-h-[82dvh] flex flex-col overflow-hidden pb-[env(safe-area-inset-bottom)] md:pb-0 animate-in slide-in-from-bottom-4 md:zoom-in-95 duration-200">
+              {/* Native Bottom-Sheet Drag Pill on Phones */}
+              <div className="md:hidden flex justify-center pt-2.5 pb-1 bg-[#FAF6F0] shrink-0">
+                <div className="w-10 h-1 rounded-full bg-[#DECDB8]" />
+              </div>
+              <div className="px-4 py-3 border-b border-[#E8DFD3] bg-[#FAF6F0] flex items-center justify-between gap-2 shrink-0">
+                {(() => {
+                  const selectedMod = moduleSwitcherTarget
+                    ? mobileModules.find((m) => m.id === moduleSwitcherTarget)
+                    : null;
+                  return selectedMod ? (
+                    <div className="flex items-center gap-2 min-w-0">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setModuleSwitcherTarget(null);
+                          setModuleSearch('');
+                        }}
+                        className="p-1.5 rounded-lg bg-white border border-[#E8DFD3] text-[#5B172E] shrink-0 cursor-pointer"
+                        title="Back to all modules"
+                      >
+                        <ArrowLeft className="w-4 h-4" />
+                      </button>
+                      <div className="min-w-0">
+                        <h3 className="font-serif font-bold text-sm text-[#431021] truncate">
+                          {selectedMod.label}
+                        </h3>
+                        <p className="text-[10px] text-[#9B783E] font-bold uppercase tracking-wider">
+                          Select Section
+                        </p>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="flex items-center gap-2 min-w-0">
+                      <div className="w-7 h-7 rounded-lg bg-[#5B172E] text-[#C5A059] flex items-center justify-center shrink-0">
+                        <LayoutGrid className="w-4 h-4" />
+                      </div>
+                      <div className="min-w-0">
+                        <h3 className="font-serif font-bold text-sm text-[#431021] truncate">
+                          Switch Module
+                        </h3>
+                        <p className="text-[10px] text-stone-500">
+                          Apne samne screen se module open karein
+                        </p>
+                      </div>
+                    </div>
+                  );
+                })()}
+
+                <button
+                  type="button"
+                  onClick={() => setModuleSwitcherOpen(false)}
+                  className="p-1.5 rounded-lg text-stone-400 hover:text-[#5B172E] hover:bg-white cursor-pointer shrink-0"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+
+              <div className="px-3 py-2 border-b border-[#E8DFD3] bg-white shrink-0">
+                <div className="relative">
+                  <Search className="w-3.5 h-3.5 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                  <input
+                    type="text"
+                    value={moduleSearch}
+                    onChange={(e) => setModuleSearch(e.target.value)}
+                    placeholder={
+                      moduleSwitcherTarget ? 'Search pages inside module...' : 'Search module or page...'
+                    }
+                    className="w-full pl-8 pr-3 py-1.5 text-xs bg-[#FAF8F5] border border-[#DECDB8] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#5B172E]/25"
+                  />
+                </div>
+              </div>
+
+              <div className="p-3 overflow-y-auto flex-1 space-y-2">
+                {(() => {
+                  const q = moduleSearch.trim().toLowerCase();
+                  const selectedMod = moduleSwitcherTarget
+                    ? mobileModules.find((m) => m.id === moduleSwitcherTarget)
+                    : null;
+
+                  if (selectedMod) {
+                    const filteredSubs = selectedMod.subPages.filter((sp) =>
+                      !q || sp.label.toLowerCase().includes(q)
+                    );
+                    return (
+                      <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
+                        {filteredSubs.map((sub) => {
+                          const SubIcon = sub.icon;
+                          const isCurrent = location.pathname === sub.href;
+                          return (
+                            <button
+                              key={sub.href}
+                              type="button"
+                              onClick={() => {
+                                handleNavigate(sub.href);
+                                setModuleSwitcherOpen(false);
+                              }}
+                              className={`flex items-center justify-between gap-2 p-2.5 rounded-xl border text-left transition-all cursor-pointer ${
+                                isCurrent
+                                  ? 'bg-[#5B172E] text-white border-[#5B172E] shadow-xs'
+                                  : 'bg-[#FAF8F5] hover:bg-[#F3ECE2] border-[#E8DFD3] text-[#431021]'
+                              }`}
+                            >
+                              <div className="flex items-center gap-2 min-w-0">
+                                {SubIcon && (
+                                  <SubIcon
+                                    className={`w-4 h-4 shrink-0 ${
+                                      isCurrent ? 'text-[#C5A059]' : 'text-[#9B783E]'
+                                    }`}
+                                  />
+                                )}
+                                <span className="text-xs font-bold leading-tight truncate">
+                                  {sub.label}
+                                </span>
+                              </div>
+                              {Boolean(sub.badge) && (
+                                <span
+                                  className={`px-1.5 py-0.5 rounded-full text-[9px] font-bold shrink-0 ${
+                                    isCurrent ? 'bg-[#C5A059] text-[#431021]' : 'bg-rose-600 text-white'
+                                  }`}
+                                >
+                                  {sub.badge}
+                                </span>
+                              )}
+                            </button>
+                          );
+                        })}
+                        {filteredSubs.length === 0 && (
+                          <div className="col-span-2 text-center py-6 text-xs text-stone-400">
+                            No matching pages
+                          </div>
+                        )}
+                      </div>
+                    );
+                  }
+
+                  const matchingModules = mobileModules.filter(
+                    (m) =>
+                      !q ||
+                      m.label.toLowerCase().includes(q) ||
+                      m.desc.toLowerCase().includes(q) ||
+                      m.subPages.some((sp) => sp.label.toLowerCase().includes(q))
+                  );
+
+                  return (
+                    <div className="grid grid-cols-2 xs:grid-cols-3 md:grid-cols-3 gap-2">
+                      {matchingModules.map((mod) => {
+                        const ModIcon = mod.icon;
+                        return (
+                          <div
+                            key={mod.id}
+                            className={`rounded-xl border p-2.5 flex flex-col justify-between transition-all ${
+                              mod.active
+                                ? 'bg-[#FAF5EE] border-[#5B172E] ring-1 ring-[#5B172E]/20'
+                                : 'bg-[#FAF8F5] border-[#E8DFD3] hover:bg-[#F3ECE2]'
+                            }`}
+                          >
+                            <button
+                              type="button"
+                              onClick={() => {
+                                if (mod.subPages.length > 0 && mod.id !== 'dashboard') {
+                                  setModuleSwitcherTarget(mod.id);
+                                  setModuleSearch('');
+                                } else {
+                                  handleNavigate(mod.href);
+                                  setModuleSwitcherOpen(false);
+                                }
+                              }}
+                              className="w-full text-left cursor-pointer"
+                            >
+                              <div className="flex items-center justify-between gap-2 mb-1.5">
+                                <div
+                                  className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
+                                    mod.active
+                                      ? 'bg-[#5B172E] text-[#C5A059]'
+                                      : 'bg-white border border-[#E8DFD3] text-[#9B783E]'
+                                  }`}
+                                >
+                                  <ModIcon className="w-4 h-4" />
+                                </div>
+                                {mod.badge ? (
+                                  <span className="px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-rose-600 text-white">
+                                    {mod.badge}
+                                  </span>
+                                ) : mod.subPages.length > 0 ? (
+                                  <span className="text-[9px] font-bold text-stone-400">
+                                    {mod.subPages.length} pages
+                                  </span>
+                                ) : null}
+                              </div>
+                              <div className="text-xs font-bold text-[#431021] leading-snug">
+                                {mod.label}
+                              </div>
+                              <div className="text-[10px] text-stone-500 truncate mt-0.5">
+                                {mod.desc}
+                              </div>
+                            </button>
+                            {mod.subPages.length > 0 && (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  handleNavigate(mod.href);
+                                  setModuleSwitcherOpen(false);
+                                }}
+                                className="mt-2 pt-1.5 border-t border-[#E8DFD3]/70 w-full flex items-center justify-between text-[10px] font-bold text-[#5B172E] cursor-pointer"
+                              >
+                                <span>Open Direct</span>
+                                <ChevronRight className="w-3 h-3" />
+                              </button>
+                            )}
+                          </div>
+                        );
+                      })}
+                      {matchingModules.length === 0 && (
+                        <div className="col-span-2 text-center py-6 text-xs text-stone-400">
+                          No matching module found
+                        </div>
+                      )}
+                    </div>
+                  );
+                })()}
+              </div>
+            </div>
+          </div>
+        )}
       </div>
 
       {waPopupMsg && (
-        <div className="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-full max-w-md px-4 pointer-events-auto">
+        <div className="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[calc(100vw-1.5rem)] max-w-md pointer-events-auto">
           <div className="bg-white border-2 border-[#5B172E]/30 rounded-2xl px-4 py-2.5 shadow-2xl flex items-center gap-3 animate-in fade-in slide-in-from-top-4 duration-200">
             <div className="w-10 h-10 rounded-full bg-[#5B172E] text-white flex items-center justify-center font-bold text-xs shrink-0">
               {String(waPopupMsg.recipient_name || waPopupMsg.phone_number || 'WA')
@@ -2007,7 +2757,7 @@ export default function MasterShell({ children }) {
               </div>
               <div className="text-xs text-stone-600 truncate mt-0.5">
                 {String(waPopupMsg.message_content || '').startsWith('http')
-                  ? '📎 Media / Document received'
+                  ? <span className="inline-flex items-center gap-1"><Paperclip className="w-3 h-3 shrink-0 text-[#9B783E]" /><span>Media / Document received</span></span>
                   : waPopupMsg.message_content}
               </div>
             </div>

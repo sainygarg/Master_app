@@ -1,6 +1,7 @@
 "use client"
 
 import { useState, useEffect } from 'react'
+import { Calendar, X, ChevronDown } from 'lucide-react'
 import { getTotalUsersCountApi } from '../../../redux/api/dashboardApi'
 
 export default function DashboardHeader({
@@ -65,11 +66,11 @@ export default function DashboardHeader({
     }
 
     return (
-        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-            <div className="flex items-center gap-3">
+        <div className="flex flex-col justify-between gap-3 sm:gap-4 sm:flex-row sm:items-center">
+            <div className="flex flex-wrap items-center gap-3">
                 <h1 className="text-xl font-bold tracking-tight text-purple-500">Dashboard</h1>
                 {isAdmin && mainTab === "default" && (
-                    <div className="flex items-center gap-2 ml-auto mr-5">
+                    <div className="flex items-center gap-2 sm:ml-auto sm:mr-5">
                         <div className="text-sm text-gray-600">
                             {departmentFilter !== "all" ? `Users in ${departmentFilter}` : "Total Users"}
                         </div>
@@ -95,9 +96,7 @@ export default function DashboardHeader({
                                         className="w-full flex items-center justify-between rounded-lg border border-purple-200 p-3 focus:border-purple-500 focus:outline-none focus:ring-2 focus:ring-purple-200 text-sm font-medium bg-white shadow-sm"
                                     >
                                         <span>{startDate && endDate ? `${startDate.split('-').reverse().slice(0, 2).join('/')} to ${endDate.split('-').reverse().slice(0, 2).join('/')}` : "Date Range"}</span>
-                                        <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 text-purple-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                                        </svg>
+                                        <Calendar className="h-4 w-4 text-purple-400" />
                                     </button>
 
                                     {showDateRangePicker && (
@@ -105,9 +104,7 @@ export default function DashboardHeader({
                                             <div className="flex justify-between items-center mb-4">
                                                 <h3 className="font-bold text-gray-800">Select Date Range</h3>
                                                 <button onClick={() => setShowDateRangePicker(false)} className="text-gray-400 p-1">
-                                                    <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
-                                                        <path fillRule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clipRule="evenodd" />
-                                                    </svg>
+                                                    <X className="h-5 w-5" />
                                                 </button>
                                             </div>
                                             <div className="space-y-4">
@@ -163,7 +160,7 @@ export default function DashboardHeader({
                                     <option value="delegation">Delegation View</option>
                                 </select>
                                 <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-purple-400">
-                                    <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7"></path></svg>
+                                    <ChevronDown className="h-4 w-4" />
                                 </div>
                             </div>
 
@@ -183,7 +180,7 @@ export default function DashboardHeader({
                                         ))}
                                     </select>
                                     <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-purple-400">
-                                        <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7"></path></svg>
+                                        <ChevronDown className="h-4 w-4" />
                                     </div>
                                 </div>
                             )}
@@ -213,7 +210,7 @@ export default function DashboardHeader({
                                 )}
                                 {isAdmin && (
                                     <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-purple-400">
-                                        <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7"></path></svg>
+                                        <ChevronDown className="h-4 w-4" />
                                     </div>
                                 )}
                             </div>
@@ -233,7 +230,7 @@ export default function DashboardHeader({
                                 </button>
 
                                 {showDateRangePicker && (
-                                    <div className="absolute top-full left-0 mt-1 bg-white border border-purple-200 rounded-md shadow-lg z-10 p-4 w-80">
+                                    <div className="absolute top-full left-0 mt-1 bg-white border border-purple-200 rounded-md shadow-lg z-10 p-4 w-[min(20rem,calc(100vw-2rem))]">
                                         <div className="space-y-3">
                                             <div className="flex items-center justify-between">
                                                 <h3 className="text-sm font-medium text-gray-700">Select Date Range</h3>
@@ -246,7 +243,7 @@ export default function DashboardHeader({
                                                     </button>
                                                 )}
                                             </div>
-                                            <div className="grid grid-cols-2 gap-3">
+                                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                                 <div>
                                                     <label className="block text-xs text-gray-600 mb-1">From Date</label>
                                                     <input

@@ -153,7 +153,7 @@ const Payroll = () => {
   });
 
   return (
-    <div className="min-h-screen bg-gray-50 text-gray-900 p-4 md:p-6">
+    <div className="w-full min-w-0 text-gray-900">
       {/* Notification */}
       {notification && (
         <div
@@ -167,10 +167,10 @@ const Payroll = () => {
         </div>
       )}
 
-      <div className="max-w-7xl mx-auto space-y-6">
+      <div className="w-full space-y-4 sm:space-y-6">
         {/* Header */}
-        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-          <h1 className="text-2xl md:text-3xl font-bold text-blue-900">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h1 className="text-xl sm:text-2xl md:text-3xl font-bold text-blue-900">
             Payroll Management
           </h1>
         </div>
@@ -236,13 +236,13 @@ const Payroll = () => {
 
         {/* Payroll Table */}
         <div className="bg-white bg-opacity-70 backdrop-blur-md rounded-2xl border border-gray-200 shadow-lg overflow-hidden">
-          <div className="p-6">
+          <div className="p-2.5 sm:p-4">
             {loading ? (
               <div className="flex justify-center items-center py-12">
                 <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-blue-600"></div>
               </div>
             ) : error ? (
-              <div className="px-6 py-12 text-center">
+              <div className="px-6 py-6 text-center">
                 <p className="text-red-600">Error: {error}</p>
                 <button
                   onClick={() => window.location.reload()}
@@ -368,7 +368,7 @@ const Payroll = () => {
                       ))
                     ) : (
                       <tr>
-                        <td colSpan="17" className="px-6 py-12 text-center">
+                        <td colSpan="17" className="px-6 py-6 text-center">
                           <div className="flex flex-col items-center justify-center">
                             <p className="text-gray-500 text-lg font-medium">
                               No payroll data found

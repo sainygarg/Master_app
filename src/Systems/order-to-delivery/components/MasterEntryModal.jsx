@@ -381,21 +381,21 @@ export const MasterEntryModal = ({
       <div className="bg-[#FAF8F5] border border-[#E2D5C3] rounded-2xl w-full max-w-xl max-h-[92vh] flex flex-col shadow-2xl overflow-hidden my-auto animate-in fade-in zoom-in-95 duration-200">
         
         {/* Header */}
-        <div className="px-6 py-4 bg-white border-b border-[#E8DFD3] flex items-center justify-between shrink-0">
-          <div className="flex items-center space-x-3">
-            <div className="w-10 h-10 rounded-full bg-[#5B172E] text-white flex items-center justify-center shadow-xs">
+        <div className="px-4 py-3.5 sm:px-6 sm:py-4 bg-white border-b border-[#E8DFD3] flex items-center justify-between gap-2 shrink-0">
+          <div className="flex items-center space-x-3 min-w-0">
+            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-[#5B172E] text-white flex items-center justify-center shadow-xs shrink-0">
               {getIcon()}
             </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h2 className="font-serif text-lg font-bold text-[#431021]">
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                <h2 className="font-serif text-base sm:text-lg font-bold text-[#431021] truncate">
                   {getTitle()}
                 </h2>
-                <span className="px-2 py-0.5 text-xs font-mono font-bold rounded-md bg-[#FAF5EE] text-[#9B783E] border border-[#DECDB8]">
+                <span className="px-2 py-0.5 text-xs font-mono font-bold rounded-md bg-[#FAF5EE] text-[#9B783E] border border-[#DECDB8] shrink-0">
                   {formData.id}
                 </span>
               </div>
-              <p className="text-xs text-stone-500">
+              <p className="text-[11px] sm:text-xs text-stone-500 truncate">
                 Sainy Garg Couture • Master Data Management
               </p>
             </div>
@@ -404,14 +404,14 @@ export const MasterEntryModal = ({
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 text-stone-400 hover:text-stone-700 hover:bg-stone-100 rounded-lg transition-colors"
+            className="p-1.5 text-stone-400 hover:text-stone-700 hover:bg-stone-100 rounded-lg transition-colors shrink-0"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Scrollable Body */}
-        <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-5 sm:p-6 space-y-4 text-xs scrollbar-thin">
+        <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4 text-xs scrollbar-thin">
           
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             
@@ -864,7 +864,7 @@ export const MasterEntryModal = ({
 
                   {/* Multi-Image Preview Grid */}
                   {Array.isArray(formData.images) && formData.images.length > 0 && (
-                    <div className="grid grid-cols-4 sm:grid-cols-6 gap-2 pt-1">
+                    <div className="grid grid-cols-3 sm:grid-cols-6 gap-2 pt-1">
                       {formData.images.map((imgUrl, idx) => (
                         <div
                           key={`${imgUrl}-${idx}`}

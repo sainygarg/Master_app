@@ -20,22 +20,24 @@ const NewPayrollModal = ({
 
   return (
     showNewPayrollModal && (
-      <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-        <div className="bg-white rounded-2xl p-6 w-full max-w-4xl max-h-[90vh] overflow-y-auto">
-          <div className="flex justify-between items-center mb-6">
-            <h2 className="text-xl font-bold text-blue-900">
+      <div className="fixed inset-0 bg-black/50 backdrop-blur-xs flex items-center justify-center z-[70] p-2.5 sm:p-4">
+        <div className="bg-white rounded-2xl shadow-2xl w-full max-w-4xl max-h-[90dvh] flex flex-col overflow-hidden border border-[#E8DFD3]">
+          <div className="flex justify-between items-center px-4 py-3 border-b border-[#E8DFD3] bg-[#FAF6F0] shrink-0">
+            <h2 className="font-serif text-base sm:text-lg font-bold text-[#431021]">
               Add New Payroll Entry
             </h2>
             <button
+              type="button"
               onClick={() => setShowNewPayrollModal(false)}
-              className="text-gray-500 hover:text-gray-700"
+              className="p-1.5 rounded-lg text-stone-500 hover:text-[#5B172E] hover:bg-white cursor-pointer"
             >
-              <X size={24} />
+              <X size={18} />
             </button>
           </div>
 
+          <div className="p-3.5 sm:p-5 overflow-y-auto flex-1">
           {/* Employee Selection */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 mb-5">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">
                 Employee Name
@@ -362,20 +364,23 @@ const NewPayrollModal = ({
             </div>
           </div>
 
-          <div className="flex justify-end space-x-3">
+          <div className="flex justify-end space-x-3 pt-3 border-t border-[#E8DFD3]">
             <button
+              type="button"
               onClick={() => setShowNewPayrollModal(false)}
-              className="px-4 py-2 bg-gray-200 text-gray-800 rounded-md hover:bg-gray-300"
+              className="px-4 py-2 bg-[#FAF6F0] border border-[#E8DFD3] text-stone-700 rounded-xl hover:bg-[#F3ECE2] text-xs font-bold cursor-pointer"
             >
               Cancel
             </button>
             <button
+              type="button"
               onClick={handleSubmitNewPayroll}
               disabled={loading}
-              className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 disabled:opacity-50"
+              className="px-4 py-2 bg-[#5B172E] text-white rounded-xl hover:bg-[#431021] disabled:opacity-50 text-xs font-bold cursor-pointer"
             >
               {loading ? "Submitting..." : "Submit"}
             </button>
+          </div>
           </div>
         </div>
       </div>

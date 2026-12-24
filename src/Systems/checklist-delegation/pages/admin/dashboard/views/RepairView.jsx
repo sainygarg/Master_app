@@ -228,7 +228,7 @@ export default function RepairView({ tasks = [], onCardClick }) {
                     <div className="flex items-center justify-between mb-8">
                         <h3 className="text-lg font-bold text-gray-800 text-center w-full">Repair Status by Machine/Dept</h3>
                     </div>
-                    <div className="space-y-6">
+                    <div className="space-y-3.5">
                         {deptData.length > 0 ? deptData.map((item, i) => (
                             <div key={i} className="space-y-1">
                                 <div className="flex justify-between text-[11px] font-semibold">
@@ -393,14 +393,14 @@ export default function RepairView({ tasks = [], onCardClick }) {
 
             {/* Modal */}
             {isModalOpen && selectedTask && (
-                <div className="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-                    <div className="bg-white rounded-lg shadow-xl w-full max-w-lg overflow-hidden animate-fade-in border border-purple-100">
-                        <div className="bg-gradient-to-r from-purple-50 to-pink-50 px-6 py-4 border-b border-purple-100 flex justify-between items-center">
+                <div className="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-4">
+                    <div className="bg-white rounded-xl sm:rounded-lg shadow-xl w-full max-w-lg max-h-[90dvh] flex flex-col overflow-hidden animate-fade-in border border-purple-100">
+                        <div className="bg-gradient-to-r from-purple-50 to-pink-50 px-4 sm:px-6 py-3 sm:py-4 border-b border-purple-100 flex justify-between items-center gap-2 shrink-0">
                             <h3 className="text-sm font-bold text-purple-800 uppercase">Update Ticket #{selectedTask.id}</h3>
                             <button onClick={() => setIsModalOpen(false)} className="text-purple-400 hover:text-purple-600"><X className="w-5 h-5" /></button>
                         </div>
-                        <form onSubmit={handleUpdateSubmit} className="p-6">
-                            <div className="bg-purple-50 rounded border border-purple-200 p-3 mb-6 flex gap-4 text-sm">
+                        <form onSubmit={handleUpdateSubmit} className="p-4 sm:p-6 overflow-y-auto flex-1">
+                            <div className="bg-purple-50 rounded border border-purple-200 p-3 mb-4 sm:mb-6 flex flex-col sm:flex-row gap-3 sm:gap-4 text-sm">
                                 <div className="flex-1">
                                     <span className="block text-xs font-bold text-purple-500 uppercase mb-1">Machine</span>
                                     <span className="text-gray-800 font-medium">{selectedTask.machine_name}</span>
@@ -426,7 +426,7 @@ export default function RepairView({ tasks = [], onCardClick }) {
                                         <option value="🚫 Cancelled (रद्द)">🚫 Cancelled</option>
                                     </select>
                                 </div>
-                                <div className="grid grid-cols-2 gap-4">
+                                <div className="grid grid-cols-1 xs:grid-cols-2 gap-3 sm:gap-4">
                                     <div>
                                         <label className="block text-xs font-bold text-gray-500 uppercase mb-1">Part</label>
                                         <input className="w-full p-2 text-sm border border-gray-300 rounded outline-none focus:border-purple-500" value={updateForm.partReplaced} onChange={(e) => setUpdateForm({ ...updateForm, partReplaced: e.target.value })} />

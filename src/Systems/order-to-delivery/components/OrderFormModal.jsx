@@ -13,7 +13,8 @@ import {
   PlusCircle,
   Layers,
   Eye,
-  ZoomIn
+  ZoomIn,
+  Zap
 } from 'lucide-react';
 import { STAGES, UPPER_BODY_MEASUREMENTS, LOWER_BODY_MEASUREMENTS } from '../types/stages';
 import { uploadOrderImage } from '../utils/imageUploadService';
@@ -426,7 +427,7 @@ export const OrderFormModal = ({ isOpen, onClose, onSubmitOrder, nextOrderId }) 
   const headerIdText = items.length === 1 ? firstId : `${firstId} – ${lastId} (${items.length} Orders)`;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-start sm:items-center justify-center p-2 sm:p-4 bg-black/60 backdrop-blur-xs overflow-y-auto">
+    <div className="fixed inset-0 z-[70] flex items-start sm:items-center justify-center p-2 sm:p-4 bg-black/60 backdrop-blur-xs overflow-y-auto">
       <div className="bg-[#FAF8F5] border border-[#E2D5C3] rounded-2xl w-full max-w-4xl max-h-none sm:max-h-[92vh] flex flex-col shadow-2xl sm:overflow-hidden my-2 sm:my-auto animate-in fade-in zoom-in-95 duration-200">
 
         {/* Modal Header: Static/relative on mobile (scrolls with content), sticky only on sm+ screens */}
@@ -440,7 +441,7 @@ export const OrderFormModal = ({ isOpen, onClose, onSubmitOrder, nextOrderId }) 
                 <h2 className="font-serif text-base sm:text-lg md:text-xl font-bold text-[#431021]">
                   New Bespoke Order Sheet
                 </h2>
-                <span className="px-2 py-0.5 text-[10px] sm:text-xs font-bold rounded-md bg-[#F2ECE1] text-[#9B783E] border border-[#DECDB8]">
+                <span className="px-2 py-0.5 text-[10px] sm:text-xs font-bold rounded-md bg-[#F3ECE2] text-[#9B783E] border border-[#DECDB8]">
                   {headerIdText}
                 </span>
               </div>
@@ -471,7 +472,7 @@ export const OrderFormModal = ({ isOpen, onClose, onSubmitOrder, nextOrderId }) 
             return (
               <div
                 key={item.uid}
-                className="bg-white rounded-2xl p-5 border-2 border-[#E8DFD3] shadow-sm space-y-6 relative transition-all"
+                className="bg-white rounded-2xl p-3 sm:p-5 border-2 border-[#E8DFD3] shadow-sm space-y-4 sm:space-y-6 relative transition-all"
               >
                 {/* Item Card Header Bar */}
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-3 border-b border-[#F0E6D8] gap-2">
@@ -797,8 +798,8 @@ export const OrderFormModal = ({ isOpen, onClose, onSubmitOrder, nextOrderId }) 
                         <option value="In Stock">In Stock </option>
                       </select>
                       {item.deliveryType === 'In Stock' ? (
-                        <p className="text-[11px] text-violet-700 font-semibold mt-1">
-                          ⚡ Skips all stages &rarr; opens directly in Alteration stage.
+                        <p className="text-[11px] text-violet-700 font-semibold mt-1 inline-flex items-center gap-1">
+                          <Zap className="w-3 h-3 shrink-0" /><span>Skips all stages &rarr; opens directly in Alteration stage.</span>
                         </p>
                       ) : (
                         <p className="text-[10px] text-stone-400 mt-1">
@@ -837,7 +838,7 @@ export const OrderFormModal = ({ isOpen, onClose, onSubmitOrder, nextOrderId }) 
                         </label>
 
                         {item.designImages?.length > 0 && (
-                          <div className="grid grid-cols-3 gap-2 mt-2 pt-2 border-t border-[#DECDB8]">
+                          <div className="grid grid-cols-2 xs:grid-cols-3 gap-2 mt-2 pt-2 border-t border-[#DECDB8]">
                             {item.designImages.map((img, idx) => (
                               <div
                                 key={idx}
@@ -892,7 +893,7 @@ export const OrderFormModal = ({ isOpen, onClose, onSubmitOrder, nextOrderId }) 
                         </label>
 
                         {item.inspirationImages?.length > 0 && (
-                          <div className="grid grid-cols-3 gap-2 mt-2 pt-2 border-t border-[#DECDB8]">
+                          <div className="grid grid-cols-2 xs:grid-cols-3 gap-2 mt-2 pt-2 border-t border-[#DECDB8]">
                             {item.inspirationImages.map((img, idx) => (
                               <div
                                 key={idx}
@@ -981,7 +982,7 @@ export const OrderFormModal = ({ isOpen, onClose, onSubmitOrder, nextOrderId }) 
                         <span className="text-[10px] text-[#9B783E] font-medium">Standard / Tailored Inches</span>
                       </div>
 
-                      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2">
+                      <div className="grid grid-cols-1 xs:grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2">
                         {UPPER_BODY_MEASUREMENTS.map((m, mIdx) => (
                           m.isDropdownWithSize ? (
                             <div key={m.id} className="bg-white p-2 rounded-lg border border-[#DECDB8]/80 shadow-2xs">
@@ -1041,7 +1042,7 @@ export const OrderFormModal = ({ isOpen, onClose, onSubmitOrder, nextOrderId }) 
                         <span className="text-[10px] text-[#9B783E] font-medium">Standard / Tailored Inches</span>
                       </div>
 
-                      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-2">
+                      <div className="grid grid-cols-1 xs:grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-2">
                         {LOWER_BODY_MEASUREMENTS.map((m, mIdx) => (
                           <div key={m.id} className="bg-white p-2 rounded-lg border border-[#DECDB8]/80 shadow-2xs">
                             <label className="block text-[11px] font-semibold text-stone-600 truncate mb-1">
@@ -1105,7 +1106,7 @@ export const OrderFormModal = ({ isOpen, onClose, onSubmitOrder, nextOrderId }) 
           )}
 
           {/* Footer Actions */}
-          <div className="flex items-center justify-between pt-4 border-t border-[#E8DFD3]">
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-[#E8DFD3]">
             <div className="text-xs text-stone-500">
               Total to create: <strong className="text-[#5B172E]">{items.length} {items.length === 1 ? 'Order' : 'Orders'}</strong>
             </div>
@@ -1146,7 +1147,7 @@ export const OrderFormModal = ({ isOpen, onClose, onSubmitOrder, nextOrderId }) 
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="relative bg-white rounded-2xl max-w-2xl w-full overflow-hidden shadow-2xl border border-[#DECDB8] cursor-default animate-in zoom-in-95 duration-200"
+            className="relative bg-white rounded-2xl max-w-2xl w-full max-h-[90dvh] flex flex-col overflow-hidden shadow-2xl border border-[#DECDB8] cursor-default animate-in zoom-in-95 duration-200"
           >
             {/* Header */}
             <div className="flex items-center justify-between p-3.5 border-b border-[#DECDB8] bg-[#FAF8F5]">

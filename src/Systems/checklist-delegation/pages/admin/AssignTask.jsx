@@ -91,10 +91,10 @@ export default function AssignTask() {
 
   return (
     <AdminLayout>
-      <div className="p-6 max-w-7xl mx-auto">
+      <div className="p-1 sm:p-3 max-w-7xl mx-auto">
 
         {/* System Header */}
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8 pb-6 border-b border-[#E8DFD3]">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-4 pb-3 border-b border-[#E8DFD3]">
           <div className="flex items-center gap-4">
             <div className="w-1.5 h-8 bg-[#5B172E] rounded-full hidden sm:block" />
             <div>

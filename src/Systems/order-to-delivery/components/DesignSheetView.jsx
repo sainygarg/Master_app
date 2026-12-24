@@ -22,7 +22,8 @@ import {
   Hourglass,
   CheckSquare,
   Search,
-  X
+  X,
+  Zap
 } from 'lucide-react';
 import { useToastAlert } from '../../../core/context/ToastAlertContext';
 import { CustomerPhoneDisplay } from '../utils/privacy';
@@ -205,75 +206,67 @@ export const DesignSheetView = ({
   });
 
   return (
-    <div className="space-y-6">
-      {/* Top Banner / Stage Header matching Material Check style */}
-      <div className="bg-white rounded-2xl p-5 border border-[#E8DFD3] shadow-xs flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-        <div className="flex items-center gap-3.5">
-          <div className="w-11 h-11 rounded-2xl bg-[#5B172E] text-white flex items-center justify-center font-serif font-black text-lg shadow-xs shrink-0">
-            DS
-          </div>
-          <div>
-            <div className="flex items-center gap-2 flex-wrap">
-              <h2 className="font-serif text-xl sm:text-2xl font-bold text-[#431021]">
-                Atelier Design Sheet
-              </h2>
-              <span className="text-xs px-2.5 py-0.5 rounded-full bg-[#FAF5EE] text-[#9B783E] border border-[#DECDB8] font-bold">
-                Workshop Job Card Specifications
-              </span>
+    <div className="space-y-3">
+      {/* Combined Header + Pending / History Tabs + Search */}
+      <div className="bg-white rounded-2xl p-3 sm:p-4 border border-[#E8DFD3] shadow-xs space-y-2.5">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 pb-2.5 border-b border-[#E8DFD3]">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="w-9 h-9 rounded-xl bg-[#5B172E] text-white flex items-center justify-center font-serif font-bold text-sm shadow-xs shrink-0">
+              DS
             </div>
-            <p className="text-xs sm:text-sm text-stone-500 mt-1">
-              Fabric specifications, EMB material, lining, fusing, boning, trims & workshop execution parameters.
-            </p>
+            <div className="min-w-0">
+              <div className="flex items-center gap-2 flex-wrap">
+                <h2 className="font-serif text-lg sm:text-xl font-bold text-[#431021] leading-tight">
+                  Atelier Design Sheet
+                </h2>
+                <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-[#FAF6F0] border border-[#DECDB8] text-[#5B172E] shrink-0">
+                  Pending: <strong>{pendingOrders.length}</strong>
+                </span>
+              </div>
+              <p className="text-xs text-stone-500 mt-0.5 truncate">
+                Fabric specifications, EMB material, lining, fusing, boning & workshop parameters.
+              </p>
+            </div>
           </div>
-        </div>
 
-        {/* Counter Badge */}
-        <div className="flex items-center gap-3">
-          <div className="px-3.5 py-1.5 rounded-xl bg-[#FAF6F0] border border-[#DECDB8] text-xs">
-            <span className="text-stone-500 font-medium">Pending Specifications: </span>
-            <strong className="text-[#5B172E] font-black ml-1 text-sm">{pendingOrders.length}</strong>
+          <div className="flex flex-col sm:flex-row sm:items-center gap-2 shrink-0">
+            <div className="inline-flex items-center bg-[#FAF6F0] p-1 rounded-xl border border-[#E8DFD3] w-fit">
+              <button
+                type="button"
+                onClick={() => setTab('pending')}
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${tab === 'pending'
+                    ? 'bg-[#5B172E] text-white shadow-xs'
+                    : 'text-stone-600 hover:text-stone-900'
+                  }`}
+              >
+                <Hourglass className="w-3.5 h-3.5" />
+                <span>Pending ({pendingOrders.length})</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setTab('history')}
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${tab === 'history'
+                    ? 'bg-[#5B172E] text-white shadow-xs'
+                    : 'text-stone-600 hover:text-stone-900'
+                  }`}
+              >
+                <CheckCircle2 className="w-3.5 h-3.5" />
+                <span>History ({completedOrders.length})</span>
+              </button>
+            </div>
+
+            <div className="relative w-full sm:w-64">
+              <Search className="w-3.5 h-3.5 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2" />
+              <input
+                type="text"
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                placeholder="Search Order ID, Client, Design..."
+                className="w-full pl-8 pr-3 py-1.5 text-xs bg-[#FAF8F5] border border-[#DECDB8] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#5B172E]/25"
+              />
+            </div>
           </div>
-        </div>
-      </div>
-
-      {/* Sub-tabs: 'pending' vs 'history' & Search Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#E8DFD3] pb-2">
-        <div className="flex items-center space-x-2">
-          <button
-            type="button"
-            onClick={() => setTab('pending')}
-            className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer ${tab === 'pending'
-                ? 'bg-[#5B172E] text-white shadow-xs'
-                : 'bg-white text-stone-600 hover:text-stone-900 border border-[#DECDB8]'
-              }`}
-          >
-            <Hourglass className="w-4 h-4" />
-            <span>Pending Orders ({pendingOrders.length})</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setTab('history')}
-            className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer ${tab === 'history'
-                ? 'bg-[#5B172E] text-white shadow-xs'
-                : 'bg-white text-stone-600 hover:text-stone-900 border border-[#DECDB8]'
-              }`}
-          >
-            <CheckCircle2 className="w-4 h-4" />
-            <span>History ({completedOrders.length})</span>
-          </button>
-        </div>
-
-        {/* Search */}
-        <div className="relative w-full sm:w-72">
-          <Search className="w-4 h-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2" />
-          <input
-            type="text"
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            placeholder="Search Order ID, Client, Design..."
-            className="w-full pl-9 pr-3 py-1.5 text-xs bg-white border border-[#DECDB8] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#5B172E]/30"
-          />
         </div>
       </div>
 
@@ -287,7 +280,7 @@ export const DesignSheetView = ({
               <tr className="bg-[#FAF7F2] border-b border-[#E8DFD3] text-[11px] font-bold uppercase tracking-wider text-stone-600 whitespace-nowrap">
                 {/* 1st Column: Action Button */}
                 <th className="py-3.5 px-4 bg-[#FAF7F2] border-r border-[#DECDB8] text-[#431021] font-extrabold min-w-[130px]">
-                  ⚡ Actions
+                  <span className="inline-flex items-center gap-1"><Zap className="w-3.5 h-3.5 text-[#9B783E]" />Actions</span>
                 </th>
                 <th className="py-3.5 px-4 min-w-[180px]">Order ID & Client</th>
                 <th className="py-3.5 px-4 min-w-[200px]">Design & Size</th>
@@ -321,7 +314,7 @@ export const DesignSheetView = ({
                             <button
                               type="button"
                               onClick={() => setEditingOrder(ord)}
-                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold text-white bg-gradient-to-r from-[#5B172E] to-[#7A1E3C] hover:from-[#431021] hover:to-[#5B172E] shadow-2xs transition-all active:scale-98 cursor-pointer"
+                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold text-white bg-gradient-to-r from-[#5B172E] to-[#802243] hover:from-[#431021] hover:to-[#5B172E] shadow-2xs transition-all active:scale-98 cursor-pointer"
                               title="Update Design Sheet"
                             >
                               <Edit3 className="w-3.5 h-3.5" />
@@ -572,7 +565,7 @@ export const DesignSheetView = ({
                   <button
                     type="button"
                     onClick={() => setEditingOrder(ord)}
-                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-bold text-white bg-gradient-to-r from-[#5B172E] to-[#7A1E3C] shadow-2xs cursor-pointer"
+                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-bold text-white bg-gradient-to-r from-[#5B172E] to-[#802243] shadow-2xs cursor-pointer"
                   >
                     <Edit3 className="w-3.5 h-3.5" />
                     <span>{isDone ? 'Edit DS' : 'Update DS'}</span>
@@ -591,7 +584,7 @@ export const DesignSheetView = ({
         <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/60 backdrop-blur-xs overflow-y-auto">
           <div className="bg-[#FAF8F5] border border-[#E2D5C3] rounded-2xl w-full max-w-4xl max-h-[92vh] flex flex-col shadow-2xl overflow-hidden my-auto animate-in fade-in zoom-in-95 duration-200">
             {/* Modal Header */}
-            <div className="px-6 py-4 bg-white border-b border-[#E8DFD3] flex items-center justify-between shrink-0">
+            <div className="px-4 sm:px-6 py-3.5 sm:py-4 bg-white border-b border-[#E8DFD3] flex items-center justify-between gap-2 shrink-0">
               <div className="flex items-center space-x-3">
                 <div className="w-10 h-10 rounded-full bg-[#5B172E] text-white flex items-center justify-center font-serif font-bold text-base shadow-xs shrink-0">
                   DS
@@ -601,7 +594,7 @@ export const DesignSheetView = ({
                     <h2 className="font-serif text-lg font-bold text-[#431021]">
                       Update Atelier Design Sheet
                     </h2>
-                    <span className="px-2 py-0.5 text-xs font-bold rounded-md bg-[#F2ECE1] text-[#9B783E]">
+                    <span className="px-2 py-0.5 text-xs font-bold rounded-md bg-[#F3ECE2] text-[#9B783E]">
                       {editingOrder.id}
                     </span>
                   </div>
@@ -1042,7 +1035,7 @@ export const DesignSheetView = ({
             </div>
 
             {/* Modal Footer */}
-            <div className="px-6 py-4 bg-white border-t border-[#E8DFD3] flex items-center justify-between gap-3 shrink-0">
+            <div className="px-4 sm:px-6 py-3.5 sm:py-4 bg-white border-t border-[#E8DFD3] flex flex-wrap items-center justify-between gap-3 shrink-0">
               <button
                 type="button"
                 onClick={() => setEditingOrder(null)}

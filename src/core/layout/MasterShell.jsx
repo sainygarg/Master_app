@@ -835,7 +835,7 @@ export default function MasterShell({ children }) {
           1. PERSISTENT DESKTOP SIDEBAR (3 MAIN PAGES: ORDER FLOW, CHECKLIST, MASTER SETTING)
       ========================================================================= */}
       <aside
-        className={`hidden lg:flex flex-col justify-between shrink-0 bg-[#FAF6F0] border-r border-[#E8DFD3] select-none transition-all duration-300 ${isCollapsed ? 'w-[72px]' : 'w-72'
+        className={`hidden lg:flex flex-col justify-between shrink-0 bg-[#FAF6F0] border-r border-[#E8DFD3] select-none transition-all duration-300 ${isCollapsed ? 'w-[72px]' : 'w-60'
           }`}
       >
         {/* Top: Brand Monogram Header */}
@@ -2270,7 +2270,7 @@ export default function MasterShell({ children }) {
       <div className="flex-1 flex flex-col min-w-0 h-[100dvh] overflow-hidden">
 
         {/* PERSISTENT HEADER (ADAPTS AUTOMATICALLY: MOBILE APP BAR | TABLET | DESKTOP) */}
-        <header className="h-13 sm:h-14 border-b border-[#E8DFD3] bg-[#FAF6F0] px-2.5 sm:px-5 flex items-center justify-between gap-2 shrink-0 shadow-xs z-20">
+        <header className="min-h-14 sm:h-14 border-b border-[#E8DFD3] bg-[#FAF6F0] px-2.5 sm:px-5 pt-[max(0.35rem,env(safe-area-inset-top))] pb-1.5 sm:py-0 flex items-center justify-between gap-2 shrink-0 shadow-xs z-20">
 
           {/* Left: Mobile Trigger / Tablet & Desktop Brand Title */}
           <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
@@ -2426,7 +2426,7 @@ export default function MasterShell({ children }) {
                 onClick={() => handleNavigate('/dashboard')}
                 className={`flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl text-[10px] font-bold transition-all cursor-pointer active:scale-95 ${
                   isDashboardActive
-                    ? 'text-[#5B172E] bg-[#F3ECE2]/80'
+                    ? 'text-[#5B172E] bg-[#F3ECE2] dark:bg-[#1F242D]'
                     : 'text-stone-500 hover:text-[#5B172E]'
                 }`}
               >
@@ -2483,7 +2483,7 @@ export default function MasterShell({ children }) {
               onClick={() => handleNavigate('/profile')}
               className={`flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl text-[10px] font-bold transition-all cursor-pointer active:scale-95 ${
                 isProfile
-                  ? 'text-[#5B172E] bg-[#F3ECE2]/80'
+                  ? 'text-[#5B172E] bg-[#F3ECE2] dark:bg-[#1F242D]'
                   : 'text-stone-500 hover:text-[#5B172E]'
               }`}
             >

@@ -88,7 +88,7 @@ export default function Notifications() {
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12 border-b border-gray-100 pb-8">
           <div>
             <div className="flex items-center gap-4 mb-3">
-              <div className="w-12 h-12 bg-purple-600 rounded-2xl flex items-center justify-center shadow-lg shadow-purple-200">
+              <div className="w-12 h-12 bg-purple-600 rounded-2xl flex items-center justify-center shadow-lg shadow-purple-200 dark:shadow-none">
                 <Bell className="text-white" size={24} />
               </div>
               <div className="h-10 w-px bg-gray-100" />
@@ -113,7 +113,7 @@ export default function Notifications() {
             {isAdmin && (
               <button
                 onClick={() => setIsModalOpen(true)}
-                className="group flex items-center justify-center gap-2 bg-gray-900 hover:bg-purple-600 text-white px-8 py-4 rounded-2xl font-bold transition-all active:scale-95 shadow-xl shadow-gray-200 hover:shadow-purple-200"
+                className="group flex items-center justify-center gap-2 bg-gray-900 hover:bg-purple-600 text-white px-8 py-4 rounded-2xl font-bold transition-all active:scale-95 shadow-xl shadow-gray-200 hover:shadow-purple-200 dark:shadow-none dark:hover:shadow-none"
               >
                 <Plus size={20} className="group-hover:rotate-90 transition-transform duration-300" />
                 <span className="tracking-tight">New Broadcast</span>

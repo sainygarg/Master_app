@@ -990,7 +990,7 @@ const _legacyHandleLeaveAction = async (action) => {
       {/* Modal for new leave request */}
 {showModal && (
   <div className="fixed inset-0 bg-black/50 backdrop-blur-xs flex items-center justify-center z-[70] p-2.5 sm:p-4">
-    <div className="bg-white rounded-2xl shadow-2xl w-full max-w-3xl max-h-[90dvh] flex flex-col overflow-hidden border border-[#E8DFD3]">
+    <div className="bg-white rounded-2xl shadow-2xl w-full max-w-4xl max-h-[90dvh] flex flex-col overflow-hidden border border-[#E8DFD3]">
       <div className="flex justify-between items-center px-4 py-3 border-b border-[#E8DFD3] bg-[#FAF6F0] shrink-0">
         <h3 className="font-serif text-base sm:text-lg font-bold text-[#431021]">New Leave Request</h3>
         <button type="button" onClick={() => setShowModal(false)} className="p-1.5 rounded-lg text-stone-500 hover:text-[#5B172E] hover:bg-white cursor-pointer">

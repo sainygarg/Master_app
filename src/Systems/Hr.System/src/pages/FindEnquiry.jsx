@@ -1008,7 +1008,7 @@ const rowData = [
 
       {showModal && selectedItem && (
         <div className="fixed inset-0 bg-black/50 backdrop-blur-xs flex items-center justify-center z-[70] p-2.5 sm:p-4">
-          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-3xl max-h-[90dvh] flex flex-col overflow-hidden border border-[#E8DFD3]">
+          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-4xl max-h-[90dvh] flex flex-col overflow-hidden border border-[#E8DFD3]">
             <div className="flex items-center justify-between px-4 py-3 border-b border-[#E8DFD3] bg-[#FAF6F0] shrink-0">
               <div className="min-w-0">
                 <h3 className="font-serif text-base sm:text-lg font-bold text-[#431021] leading-tight truncate">

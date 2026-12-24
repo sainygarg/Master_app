@@ -1287,7 +1287,7 @@ function DelegationDataPage() {
       <>
       <div className="space-y-4 sm:space-y-6">
         {/* Sticky Header and Controls */}
-        <div className="sticky top-0 z-40 bg-gray-50/95 backdrop-blur-md pt-2 pb-4 space-y-4 -mx-2 px-2 sm:mx-0 sm:px-0">
+        <div className="sticky top-0 z-40 bg-gray-50/95 dark:bg-[#0B0D11]/95 backdrop-blur-md pt-2 pb-4 space-y-4 -mx-2 px-2 sm:mx-0 sm:px-0">
           <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-purple-700">
             {showHistory
               ? CONFIG.PAGE_CONFIG.historyTitle
@@ -1314,7 +1314,7 @@ function DelegationDataPage() {
 
               <div className="flex flex-wrap gap-2 w-full sm:w-auto">
                 {!showHistory && (
-                  <div className="flex flex-wrap items-center gap-2 flex-1 sm:flex-none">
+                  <div className="flex flex-col sm:flex-row sm:items-center gap-2 w-full sm:w-auto">
                     <select
                       value={doerFilter}
                       onChange={(e) => setDoerFilter(e.target.value)}

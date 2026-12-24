@@ -677,7 +677,7 @@ export default function PO() {
         <div className="bg-white rounded-2xl border border-[#DECDB8] shadow-sm overflow-hidden">
           
           {/* Top Actions Bar (Directly Above Document) */}
-          <div className="p-4 px-6 bg-gradient-to-r from-[#FAF6F0] via-[#F6EFE6] to-[#F3ECE2] border-b border-[#E8DFD3] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 print:hidden">
+          <div className="p-4 px-6 bg-gradient-to-r from-[#FAF6F0] via-[#F6EFE6] to-[#F3ECE2] dark:bg-none dark:bg-[#191D24] border-b border-[#E8DFD3] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 print:hidden">
             <div>
               <span className="text-[10px] uppercase tracking-wider font-bold text-[#9B783E] block">
                 Purchase Order Document Console
@@ -819,7 +819,7 @@ export default function PO() {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               
               {/* LEFT CARD: VENDOR WITH PRIMARY DROPDOWN */}
-              <div className="border border-[#DECDB8] rounded-xl p-4 bg-[#FAF8F5]/60 space-y-3">
+              <div className="border border-[#DECDB8] rounded-xl p-4 bg-[#FAF8F5]/60 dark:bg-[#191D24] space-y-3">
                 <div className="flex items-center justify-between border-b border-[#E8DFD3] pb-1.5">
                   <span className="text-[11px] font-bold uppercase tracking-wider text-[#9B783E]">
                     VENDOR
@@ -901,7 +901,7 @@ export default function PO() {
               </div>
 
               {/* RIGHT CARD: SHIP TO */}
-              <div className="border border-[#DECDB8] rounded-xl p-4 bg-[#FAF8F5]/60 flex flex-col justify-between space-y-3">
+              <div className="border border-[#DECDB8] rounded-xl p-4 bg-[#FAF8F5]/60 dark:bg-[#191D24] flex flex-col justify-between space-y-3">
                 <div>
                   <span className="text-[11px] font-bold uppercase tracking-wider text-[#9B783E] block border-b border-[#E8DFD3] pb-1.5">
                     SHIP TO:

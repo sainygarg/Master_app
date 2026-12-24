@@ -481,139 +481,186 @@ useEffect(() => {
   }, []);
 
 return (
-    <div className="space-y-3 page-content">
+    <div className="space-y-6 page-content">
+      {/* Page Header */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-xl sm:text-2xl font-bold text-gray-800">HR Dashboard</h1>
+        <div>
+          <h1 className="text-xl sm:text-2xl font-serif font-bold text-[#431021] tracking-tight">
+            HR Dashboard
+          </h1>
+          <p className="text-xs sm:text-sm text-stone-500 mt-0.5">
+            Workforce overview, leave analytics &amp; open positions
+          </p>
+        </div>
+        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-[#FAF5EE] text-[#5B172E] border border-[#DECDB8]">
+          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+          Live HR Metrics
+        </span>
       </div>
 
       {/* Summary Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        <div className="bg-white rounded-xl shadow-lg border p-6 flex items-start">
-          <div className="p-3 rounded-full bg-blue-100 mr-4">
-            <Users size={24} className="text-blue-600" />
-          </div>
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+        <div className="bg-white rounded-2xl shadow-xs border border-[#E8DFD3] p-5 flex items-center justify-between hover:shadow-md hover:-translate-y-0.5 transition-all">
           <div>
-            <p className="text-sm text-gray-600 font-medium">Total Employees</p>
-            <h3 className="text-2xl font-bold text-gray-800">{totalEmployee}</h3>
+            <p className="text-[11px] font-bold uppercase tracking-wider text-stone-500">Total Employees</p>
+            <h3 className="text-2xl sm:text-3xl font-bold text-[#431021] mt-1 tabular-nums">{totalEmployee}</h3>
+          </div>
+          <div className="w-12 h-12 rounded-xl bg-blue-50 border border-blue-100 flex items-center justify-center shrink-0">
+            <Users size={22} className="text-blue-600" />
           </div>
         </div>
 
-        <div className="bg-white rounded-xl shadow-lg border p-6 flex items-start">
-          <div className="p-3 rounded-full bg-green-100 mr-4">
-            <UserCheck size={24} className="text-green-600" />
-          </div>
+        <div className="bg-white rounded-2xl shadow-xs border border-[#E8DFD3] p-5 flex items-center justify-between hover:shadow-md hover:-translate-y-0.5 transition-all">
           <div>
-            <p className="text-sm text-gray-600 font-medium">Active Employees</p>
-            <h3 className="text-2xl font-bold text-gray-800">{activeEmployee}</h3>
+            <p className="text-[11px] font-bold uppercase tracking-wider text-stone-500">Active Employees</p>
+            <h3 className="text-2xl sm:text-3xl font-bold text-[#431021] mt-1 tabular-nums">{activeEmployee}</h3>
+          </div>
+          <div className="w-12 h-12 rounded-xl bg-emerald-50 border border-emerald-100 flex items-center justify-center shrink-0">
+            <UserCheck size={22} className="text-emerald-600" />
           </div>
         </div>
 
-        <div className="bg-white rounded-xl shadow-lg border p-6 flex items-start">
-          <div className="p-3 rounded-full bg-amber-100 mr-4">
-            <Clock size={24} className="text-amber-600" />
-          </div>
+        <div className="bg-white rounded-2xl shadow-xs border border-[#E8DFD3] p-5 flex items-center justify-between hover:shadow-md hover:-translate-y-0.5 transition-all">
           <div>
-            <p className="text-sm text-gray-600 font-medium">On Resigned</p>
-            <h3 className="text-2xl font-bold text-gray-800">{leftEmployee}</h3>
+            <p className="text-[11px] font-bold uppercase tracking-wider text-stone-500">On Resigned</p>
+            <h3 className="text-2xl sm:text-3xl font-bold text-[#431021] mt-1 tabular-nums">{leftEmployee}</h3>
+          </div>
+          <div className="w-12 h-12 rounded-xl bg-amber-50 border border-amber-100 flex items-center justify-center shrink-0">
+            <Clock size={22} className="text-amber-600" />
           </div>
         </div>
 
-        <div className="bg-white rounded-xl shadow-lg border p-6 flex items-start">
-          <div className="p-3 rounded-full bg-red-100 mr-4">
-            <UserX size={24} className="text-red-600" />
-          </div>
+        <div className="bg-white rounded-2xl shadow-xs border border-[#E8DFD3] p-5 flex items-center justify-between hover:shadow-md hover:-translate-y-0.5 transition-all">
           <div>
-            <p className="text-sm text-gray-600 font-medium">Left This Month</p>
-            <h3 className="text-2xl font-bold text-gray-800">{leaveThisMonth}</h3>
+            <p className="text-[11px] font-bold uppercase tracking-wider text-stone-500">Left This Month</p>
+            <h3 className="text-2xl sm:text-3xl font-bold text-[#431021] mt-1 tabular-nums">{leaveThisMonth}</h3>
+          </div>
+          <div className="w-12 h-12 rounded-xl bg-rose-50 border border-rose-100 flex items-center justify-center shrink-0">
+            <UserX size={22} className="text-rose-600" />
           </div>
         </div>
       </div>
 
       {/* Charts */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
         {/* Leave Analytics Chart */}
-        <div className="bg-white rounded-xl shadow-lg border p-6">
-          <h2 className="text-lg font-bold text-gray-800 mb-6 flex items-center">
-            <Clock size={20} className="mr-2" />
-            Leave Analytics (Today vs Upcoming)
-          </h2>
-          <div className="h-80">
+        <div className="bg-white rounded-2xl shadow-xs border border-[#E8DFD3] p-5 sm:p-6">
+          <div className="flex items-center justify-between mb-5">
+            <div className="flex items-center gap-2.5">
+              <div className="w-9 h-9 rounded-xl bg-[#FAF5EE] border border-[#DECDB8] flex items-center justify-center">
+                <Clock size={18} className="text-[#5B172E]" />
+              </div>
+              <div>
+                <h2 className="text-base font-bold text-[#431021]">Leave Analytics</h2>
+                <p className="text-[11px] text-stone-500">Today vs Upcoming approved leaves</p>
+              </div>
+            </div>
+          </div>
+          <div className="h-72">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={leaveAnalyticsData}>
-                <CartesianGrid strokeDasharray="3 3" stroke="rgba(0,0,0,0.1)" />
-                <XAxis dataKey="type" stroke="#374151" />
-                <YAxis stroke="#374151" />
+              <BarChart data={leaveAnalyticsData} barSize={48}>
+                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="rgba(148,163,184,0.2)" />
+                <XAxis dataKey="type" axisLine={false} tickLine={false} tick={{ fontSize: 12 }} />
+                <YAxis allowDecimals={false} axisLine={false} tickLine={false} tick={{ fontSize: 12 }} />
                 <Tooltip
+                  cursor={{ fill: 'rgba(197, 160, 89, 0.08)' }}
                   contentStyle={{
-                    backgroundColor: 'white',
-                    border: '1px solid #e5e7eb',
-                    borderRadius: '8px',
-                    color: '#374151'
+                    borderRadius: '12px',
+                    border: '1px solid #E8DFD3',
+                    boxShadow: '0 10px 25px -5px rgba(0,0,0,0.1)'
                   }}
                 />
-                <Bar dataKey="count" name="Employees on Leave" fill="#3B82F6" />
+                <Bar dataKey="count" name="Employees on Leave" fill="#5B172E" radius={[8, 8, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
         </div>
 
         {/* Posts Requiring More Candidates */}
-        <div className="bg-white rounded-xl shadow-lg border p-6">
-          <h2 className="text-lg font-bold text-gray-800 mb-6 flex items-center">
-            <TrendingUp size={20} className="mr-2" />
-            Posts Requiring More Candidates
-          </h2>
-          <div className="h-80">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={postRequiredData}>
-                <CartesianGrid strokeDasharray="3 3" stroke="rgba(0,0,0,0.1)" />
-                <XAxis dataKey="postName" stroke="#374151" />
-                <YAxis stroke="#374151" />
-                <Tooltip
-                  contentStyle={{
-                    backgroundColor: 'white',
-                    border: '1px solid #e5e7eb',
-                    borderRadius: '8px',
-                    color: '#374151'
-                  }}
-                />
-                <Bar dataKey="numberOfPosts" name="Posts Required" fill="#3B82F6" />
-              </BarChart>
-            </ResponsiveContainer>
+        <div className="bg-white rounded-2xl shadow-xs border border-[#E8DFD3] p-5 sm:p-6">
+          <div className="flex items-center justify-between mb-5">
+            <div className="flex items-center gap-2.5">
+              <div className="w-9 h-9 rounded-xl bg-[#FAF5EE] border border-[#DECDB8] flex items-center justify-center">
+                <TrendingUp size={18} className="text-[#9B783E]" />
+              </div>
+              <div>
+                <h2 className="text-base font-bold text-[#431021]">Posts Requiring More Candidates</h2>
+                <p className="text-[11px] text-stone-500">Open recruitment requirements</p>
+              </div>
+            </div>
+          </div>
+          <div className="h-72">
+            {postRequiredData.length === 0 ? (
+              <div className="h-full flex flex-col items-center justify-center text-stone-400 text-sm">
+                <TrendingUp size={28} className="mb-2 opacity-40" />
+                <span>No open post requirements</span>
+              </div>
+            ) : (
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={postRequiredData} barSize={44}>
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="rgba(148,163,184,0.2)" />
+                  <XAxis dataKey="postName" axisLine={false} tickLine={false} tick={{ fontSize: 12 }} />
+                  <YAxis allowDecimals={false} axisLine={false} tickLine={false} tick={{ fontSize: 12 }} />
+                  <Tooltip
+                    cursor={{ fill: 'rgba(197, 160, 89, 0.08)' }}
+                    contentStyle={{
+                      borderRadius: '12px',
+                      border: '1px solid #E8DFD3',
+                      boxShadow: '0 10px 25px -5px rgba(0,0,0,0.1)'
+                    }}
+                  />
+                  <Bar dataKey="numberOfPosts" name="Posts Required" fill="#C5A059" radius={[8, 8, 0, 0]} />
+                </BarChart>
+              </ResponsiveContainer>
+            )}
           </div>
         </div>
       </div>
 
       {/* Designation-wise Employee Count */}
-      <div className="bg-white rounded-xl shadow-lg border p-6">
-        <h2 className="text-lg font-bold text-gray-800 mb-6 flex items-center">
-          <UserPlus size={20} className="mr-2" />
-          Designation-wise Employee Count
-        </h2>
-        <div className="h-80">
-          <ResponsiveContainer width="100%" height="100%">
-            <BarChart data={designationData}>
-              <CartesianGrid strokeDasharray="3 3" stroke="rgba(0,0,0,0.1)" />
-              <XAxis dataKey="designation" stroke="#374151" />
-              <YAxis stroke="#374151" />
-              <Tooltip
-                contentStyle={{
-                  backgroundColor: 'white',
-                  border: '1px solid #e5e7eb',
-                  borderRadius: '8px',
-                  color: '#374151'
-                }}
-              />
-              <Bar dataKey="employees" name="Employees">
-                {designationData.map((entry, index) => (
-                  <Cell
-                    key={`cell-${index}`}
-                    fill={index % 3 === 0 ? '#EF4444' : index % 3 === 1 ? '#10B981' : '#3B82F6'}
-                  />
-                ))}
-              </Bar>
-            </BarChart>
-          </ResponsiveContainer>
+      <div className="bg-white rounded-2xl shadow-xs border border-[#E8DFD3] p-5 sm:p-6">
+        <div className="flex items-center justify-between mb-5">
+          <div className="flex items-center gap-2.5">
+            <div className="w-9 h-9 rounded-xl bg-[#FAF5EE] border border-[#DECDB8] flex items-center justify-center">
+              <UserPlus size={18} className="text-[#5B172E]" />
+            </div>
+            <div>
+              <h2 className="text-base font-bold text-[#431021]">Designation-wise Employee Count</h2>
+              <p className="text-[11px] text-stone-500">Active headcount distribution by role</p>
+            </div>
+          </div>
+        </div>
+        <div className="h-72">
+          {designationData.length === 0 ? (
+            <div className="h-full flex flex-col items-center justify-center text-stone-400 text-sm">
+              <Users size={28} className="mb-2 opacity-40" />
+              <span>No designation data available</span>
+            </div>
+          ) : (
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={designationData} barSize={44}>
+                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="rgba(148,163,184,0.2)" />
+                <XAxis dataKey="designation" axisLine={false} tickLine={false} tick={{ fontSize: 12 }} />
+                <YAxis allowDecimals={false} axisLine={false} tickLine={false} tick={{ fontSize: 12 }} />
+                <Tooltip
+                  cursor={{ fill: 'rgba(197, 160, 89, 0.08)' }}
+                  contentStyle={{
+                    borderRadius: '12px',
+                    border: '1px solid #E8DFD3',
+                    boxShadow: '0 10px 25px -5px rgba(0,0,0,0.1)'
+                  }}
+                />
+                <Bar dataKey="employees" name="Employees" radius={[8, 8, 0, 0]}>
+                  {designationData.map((entry, index) => (
+                    <Cell
+                      key={`cell-${index}`}
+                      fill={index % 4 === 0 ? '#5B172E' : index % 4 === 1 ? '#C5A059' : index % 4 === 2 ? '#10B981' : '#3B82F6'}
+                    />
+                  ))}
+                </Bar>
+              </BarChart>
+            </ResponsiveContainer>
+          )}
         </div>
       </div>
     </div>

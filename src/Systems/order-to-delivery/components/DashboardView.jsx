@@ -37,7 +37,7 @@ export const DashboardView = ({
   onAdvanceStageDirect
 }) => {
   const [dashboardTab, setDashboardTab] = useState('pending'); // 'pending' | 'history'
-  const [pipelineFormat, setPipelineFormat] = useState('columns'); // 'columns' | 'cards' | 'table'
+  const [pipelineFormat, setPipelineFormat] = useState('table'); // 'columns' | 'cards' | 'table'
 
   const activeOrders = orders.filter(o => o.currentStageIndex < 9);
   const activeOrdersCount = activeOrders.length;

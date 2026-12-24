@@ -65,12 +65,12 @@ export default function StatisticsCards({
             onClick={() => onCardClick?.('completed')}
             className="rounded-xl border border-l-4 border-l-green-500 shadow-md hover:shadow-lg transition-all bg-white overflow-hidden flex flex-col cursor-pointer active:scale-95 transform duration-150 group"
           >
-            <div className="flex flex-row items-center justify-between space-y-0 bg-gradient-to-r from-green-50 to-green-100 p-3 group-hover:from-green-100 group-hover:to-green-200 transition-all">
+            <div className="flex flex-row items-center justify-between space-y-0 bg-gradient-to-r from-green-50 to-green-100 dark:bg-none dark:bg-emerald-500/15 p-3 group-hover:from-green-100 group-hover:to-green-200 dark:group-hover:bg-emerald-500/20 transition-all">
               <h3 className="text-[10px] xs:text-xs font-bold text-green-700 uppercase tracking-wider line-clamp-1">Done</h3>
               <CheckCircle2 className="h-3.5 w-3.5 text-green-500 flex-shrink-0" />
             </div>
             <div className="p-3 flex-1 flex flex-col justify-center">
-              <div className="text-xl xs:text-2xl font-black text-green-900 leading-none">{completeTask}</div>
+              <div className="text-xl xs:text-2xl font-black text-green-900 dark:text-emerald-300 leading-none">{completeTask}</div>
               <p className="text-[10px] text-green-600 mt-1 font-medium">
                 {completionRate.toFixed(1)}% Completed
               </p>
@@ -82,12 +82,12 @@ export default function StatisticsCards({
             onClick={() => onCardClick?.('pending')}
             className="rounded-xl border border-l-4 border-l-amber-500 shadow-md hover:shadow-lg transition-all bg-white overflow-hidden flex flex-col cursor-pointer active:scale-95 transform duration-150 group"
           >
-            <div className="flex flex-row items-center justify-between space-y-0 bg-gradient-to-r from-amber-50 to-amber-100 p-3 group-hover:from-amber-100 group-hover:to-amber-200 transition-all">
+            <div className="flex flex-row items-center justify-between space-y-0 bg-gradient-to-r from-amber-50 to-amber-100 dark:bg-none dark:bg-amber-500/15 p-3 group-hover:from-amber-100 group-hover:to-amber-200 dark:group-hover:bg-amber-500/20 transition-all">
               <h3 className="text-[10px] xs:text-xs font-bold text-amber-700 uppercase tracking-wider line-clamp-1">Due Today</h3>
               <Clock className="h-3.5 w-3.5 text-amber-500 flex-shrink-0" />
             </div>
             <div className="p-3 flex-1 flex flex-col justify-center">
-              <div className="text-xl xs:text-2xl font-black text-amber-900 leading-none">{pendingTask}</div>
+              <div className="text-xl xs:text-2xl font-black text-amber-900 dark:text-amber-300 leading-none">{pendingTask}</div>
               <p className="text-[10px] text-amber-600 mt-1 font-medium">
                 Active Today
               </p>
@@ -99,12 +99,12 @@ export default function StatisticsCards({
             onClick={() => onCardClick?.('overdue')}
             className="rounded-xl border border-l-4 border-l-red-500 shadow-md hover:shadow-lg transition-all bg-white overflow-hidden flex flex-col cursor-pointer active:scale-95 transform duration-150 group"
           >
-            <div className="flex flex-row items-center justify-between space-y-0 bg-gradient-to-r from-red-50 to-red-100 p-3 group-hover:from-red-100 group-hover:to-red-200 transition-all">
+            <div className="flex flex-row items-center justify-between space-y-0 bg-gradient-to-r from-red-50 to-red-100 dark:bg-none dark:bg-rose-500/15 p-3 group-hover:from-red-100 group-hover:to-red-200 dark:group-hover:bg-rose-500/20 transition-all">
               <h3 className="text-[10px] xs:text-xs font-bold text-red-700 uppercase tracking-wider line-clamp-1">Overdue</h3>
               <AlertTriangle className="h-3.5 w-3.5 text-red-500 flex-shrink-0" />
             </div>
             <div className="p-3 flex-1 flex flex-col justify-center">
-              <div className="text-xl xs:text-2xl font-black text-red-900 leading-none">{overdueTask}</div>
+              <div className="text-xl xs:text-2xl font-black text-red-900 dark:text-rose-300 leading-none">{overdueTask}</div>
               <p className="text-[10px] text-red-600 mt-1 font-medium">
                 Action Required
               </p>

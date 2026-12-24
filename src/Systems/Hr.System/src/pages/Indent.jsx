@@ -255,7 +255,7 @@ const Indent = () => {
 
       {showModal && (
         <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/50 backdrop-blur-xs p-2.5 sm:p-4">
-          <div className="bg-white rounded-2xl w-full max-w-lg max-h-[90dvh] flex flex-col overflow-hidden shadow-2xl border border-[#E8DFD3]">
+          <div className="bg-white rounded-2xl w-full max-w-3xl max-h-[90dvh] flex flex-col overflow-hidden shadow-2xl border border-[#E8DFD3]">
             <div className="px-4 py-3 border-b border-[#E8DFD3] bg-[#FAF6F0] flex items-center justify-between shrink-0">
               <h3 className="font-serif text-base sm:text-lg font-bold text-[#431021]">Create New Indent</h3>
               <button

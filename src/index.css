@@ -27,23 +27,23 @@
 }
 
 html.dark {
-  --bg-canvas: #140B0F;
-  --bg-surface: #1E1217;
-  --bg-surface-alt: #26171E;
-  --bg-surface-tint: #2F1D25;
-  --bg-surface-muted: #3A232D;
-  --border-subtle: #452A36;
-  --border-strong: #5B3847;
-  --text-heading: #FAF4EC;
-  --text-primary: #EAE0D7;
-  --text-secondary: #C8B9AE;
-  --text-muted: #9D8B80;
-  --accent-brand: #7F2141;
-  --accent-brand-hover: #94284D;
-  --accent-soft-text: #D4AF6A;
+  --bg-canvas: #0B0D11;
+  --bg-surface: #13161C;
+  --bg-surface-alt: #191D24;
+  --bg-surface-tint: #1F242D;
+  --bg-surface-muted: #272D38;
+  --border-subtle: #232832;
+  --border-strong: #323946;
+  --text-heading: #F8FAFC;
+  --text-primary: #E2E8F0;
+  --text-secondary: #94A3B8;
+  --text-muted: #64748B;
+  --accent-brand: #881337;
+  --accent-brand-hover: #9F1239;
+  --accent-soft-text: #E5C17B;
   --accent-gold: #D4AF6A;
-  --scrollbar-track: #1E1217;
-  --scrollbar-thumb: #5B3847;
+  --scrollbar-track: #13161C;
+  --scrollbar-thumb: #323946;
   --scrollbar-thumb-hover: #D4AF6A;
 }
 
@@ -513,7 +513,14 @@ html.dark .bg-green-50,
 html.dark .bg-green-100,
 html.dark .bg-emerald-50\/30,
 html.dark .bg-emerald-50\/40,
-html.dark .bg-emerald-50\/90 {
+html.dark .bg-emerald-50\/50,
+html.dark .bg-emerald-50\/60,
+html.dark .bg-emerald-50\/70,
+html.dark .bg-emerald-50\/80,
+html.dark .bg-emerald-50\/90,
+html.dark .bg-green-50\/50,
+html.dark .bg-green-50\/60,
+html.dark .bg-green-50\/80 {
   background-color: rgba(16, 185, 129, 0.16) !important;
 }
 html.dark .border-emerald-200,
@@ -532,8 +539,16 @@ html.dark .text-green-800 {
 
 html.dark .bg-amber-50,
 html.dark .bg-amber-100,
-html.dark .bg-amber-50\/70,
 html.dark .bg-amber-50\/20,
+html.dark .bg-amber-50\/40,
+html.dark .bg-amber-50\/50,
+html.dark .bg-amber-50\/60,
+html.dark .bg-amber-50\/70,
+html.dark .bg-amber-50\/80,
+html.dark .bg-amber-50\/90,
+html.dark .bg-yellow-50\/50,
+html.dark .bg-yellow-50\/60,
+html.dark .bg-yellow-50\/80,
 html.dark .bg-yellow-50,
 html.dark .bg-yellow-100,
 html.dark .bg-orange-50,
@@ -560,6 +575,15 @@ html.dark .bg-rose-50,
 html.dark .bg-rose-100,
 html.dark .bg-rose-100\/90,
 html.dark .bg-rose-50\/20,
+html.dark .bg-rose-50\/40,
+html.dark .bg-rose-50\/50,
+html.dark .bg-rose-50\/60,
+html.dark .bg-rose-50\/70,
+html.dark .bg-rose-50\/80,
+html.dark .bg-rose-50\/90,
+html.dark .bg-red-50\/50,
+html.dark .bg-red-50\/60,
+html.dark .bg-red-50\/80,
 html.dark .bg-red-50,
 html.dark .bg-red-100 {
   background-color: rgba(244, 63, 94, 0.16) !important;
@@ -648,6 +672,21 @@ html.dark textarea::placeholder {
 html.dark select option {
   background-color: #1E1217;
   color: #FAF4EC;
+}
+
+/* Crisp, high-contrast table text in dark mode */
+html.dark body table:not(.printable-paper *) th {
+  color: #E2E8F0 !important;
+}
+html.dark body table:not(.printable-paper *) td,
+html.dark body table:not(.printable-paper *) td span:not([class*="bg-"]),
+html.dark body table:not(.printable-paper *) td div:not([class*="bg-"]) {
+  color: #FFFFFF !important;
+}
+
+/* Neutralize bright/white Tailwind shadow colors in dark mode */
+html.dark [class*="shadow-"] {
+  --tw-shadow-color: rgba(0, 0, 0, 0.45) !important;
 }
 
 /* Recharts dark adaptation */

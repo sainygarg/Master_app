@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Search, Clock, CheckCircle, X, Upload, Loader2 } from 'lucide-react';
+import { Search, Clock, CheckCircle, X, Upload, Loader2, QrCode, Copy } from 'lucide-react';
 import useDataStore from '../store/dataStore';
 import toast from 'react-hot-toast';
 import supabase from '../../../../core/config/supabaseClient';
@@ -8,6 +8,7 @@ const FindEnquiry = () => {
   const [activeTab, setActiveTab] = useState('pending');
   const [searchTerm, setSearchTerm] = useState('');
   const [showModal, setShowModal] = useState(false);
+  const [showQrModal, setShowQrModal] = useState(false);
   const [selectedItem, setSelectedItem] = useState(null);
   const [indentData, setIndentData] = useState([]);
   const [enquiryData, setEnquiryData] = useState([]);
@@ -779,6 +780,15 @@ const rowData = [
             </div>
             <button
               type="button"
+              onClick={() => setShowQrModal(true)}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-[#5B172E] bg-[#FAF5EE] hover:bg-[#F3ECE2] border border-[#DECDB8] rounded-xl text-xs font-bold shrink-0 cursor-pointer transition-colors"
+              title="Public Enquiry QR Code"
+            >
+              <QrCode className="w-3.5 h-3.5" />
+              <span>QR Code</span>
+            </button>
+            <button
+              type="button"
               onClick={() => handleEnquiryClick()}
               className="px-3.5 py-1.5 text-white bg-[#5B172E] hover:bg-[#431021] rounded-xl text-xs font-bold shrink-0 cursor-pointer shadow-xs transition-colors"
             >
@@ -1030,6 +1040,47 @@ const rowData = [
         </div>
       </div>
 
+      {/* Public QR Code Modal */}
+      {showQrModal && (
+        <div className="fixed inset-0 bg-black/50 backdrop-blur-xs flex items-center justify-center z-[70] p-4">
+          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-sm overflow-hidden border border-[#E8DFD3]">
+            <div className="flex justify-between items-center px-4 py-3 border-b border-[#E8DFD3] bg-[#FAF6F0]">
+              <h3 className="font-serif text-base font-bold text-[#431021]">Public Enquiry QR Code</h3>
+              <button
+                type="button"
+                onClick={() => setShowQrModal(false)}
+                className="p-1.5 rounded-lg text-stone-500 hover:text-[#5B172E] hover:bg-white cursor-pointer"
+              >
+                <X size={18} />
+              </button>
+            </div>
+            <div className="p-6 flex flex-col items-center text-center space-y-4">
+              <div className="p-3 bg-white rounded-2xl border border-[#E8DFD3] shadow-xs">
+                <img
+                  src={`https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(`${window.location.origin}/public/enquiry`)}`}
+                  alt="Candidate Enquiry QR Code"
+                  className="w-52 h-52"
+                />
+              </div>
+              <p className="text-xs text-stone-600">
+                Candidates can scan this QR code to fill the enquiry form directly without logging in.
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  navigator.clipboard.writeText(`${window.location.origin}/public/enquiry`);
+                  toast.success('Public enquiry link copied!');
+                }}
+                className="w-full inline-flex items-center justify-center gap-2 py-2 px-4 rounded-xl bg-[#5B172E] hover:bg-[#431021] text-white text-xs font-bold cursor-pointer"
+              >
+                <Copy className="w-3.5 h-3.5" />
+                <span>Copy Public Link</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {showModal && selectedItem && (
         <div className="fixed inset-0 bg-black/50 backdrop-blur-xs flex items-center justify-center z-[70] p-2.5 sm:p-4">
           <div className="bg-white rounded-2xl shadow-2xl w-full max-w-4xl max-h-[90dvh] flex flex-col overflow-hidden border border-[#E8DFD3]">
@@ -1050,7 +1101,71 @@ const rowData = [
                 <X size={18} />
               </button>
             </div>
-            <form onSubmit={handleSubmit} className="p-3.5 sm:p-5 space-y-3.5 overflow-y-auto flex-1">
+            <form onSubmit={handleSubmit} className="p-3.5 sm:p-5 space-y-4 overflow-y-auto flex-1">
+              {/* Self-Registration QR Card */}
+              {(() => {
+                const publicUrl = `${window.location.origin}/public/enquiry?indent=${encodeURIComponent(selectedItem.indentNo || '')}&post=${encodeURIComponent(formData.applyingForPost || '')}&dept=${encodeURIComponent(formData.department || '')}`;
+                const qrSrc = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(publicUrl)}`;
+                return (
+                  <div className="p-4 rounded-2xl bg-[#FAF6F0] border border-[#E8DFD3] flex flex-col sm:flex-row items-center gap-4">
+                    <div className="p-2 bg-white rounded-xl border border-[#DECDB8] shadow-2xs shrink-0">
+                      <img src={qrSrc} alt="Enquiry QR" className="w-24 h-24 sm:w-28 sm:h-28" />
+                    </div>
+                    <div className="flex-1 min-w-0 text-center sm:text-left space-y-1.5">
+                      <span className="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-[#5B172E]/10 text-[#5B172E] border border-[#5B172E]/20">
+                        New: Self-Registration
+                      </span>
+                      <h4 className="text-sm font-bold text-[#431021]">Let Candidates Fill Out Their Form</h4>
+                      <p className="text-xs text-stone-600 leading-relaxed">
+                        Instead of typing candidate details manually, ask them to scan this QR code on their phone. They can fill out their details directly.
+                      </p>
+                      <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2 pt-1.5">
+                        <a
+                          href={publicUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#5B172E] hover:bg-[#431021] text-white text-xs font-bold transition-colors"
+                        >
+                          <span>Open Page</span>
+                        </a>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            navigator.clipboard.writeText(publicUrl);
+                            toast.success('Public enquiry link copied!');
+                          }}
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#FAF5EE] hover:bg-[#F3ECE2] text-[#5B172E] border border-[#DECDB8] text-xs font-bold cursor-pointer transition-colors"
+                        >
+                          <Copy className="w-3.5 h-3.5" />
+                          <span>Copy Link</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            try {
+                              const res = await fetch(qrSrc);
+                              const blob = await res.blob();
+                              const blobUrl = URL.createObjectURL(blob);
+                              const a = document.createElement('a');
+                              a.href = blobUrl;
+                              a.download = `enquiry-qr-${selectedItem.indentNo || 'form'}.png`;
+                              document.body.appendChild(a);
+                              a.click();
+                              a.remove();
+                              URL.revokeObjectURL(blobUrl);
+                            } catch {
+                              window.open(qrSrc, '_blank');
+                            }
+                          }}
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-[#FAF5EE] text-stone-700 border border-[#DECDB8] text-xs font-bold cursor-pointer transition-colors"
+                        >
+                          <span>Download QR</span>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })()}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
                 <div>
                   <label className="block text-sm font-medium text-gray-500 mb-1">

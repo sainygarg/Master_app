@@ -16,6 +16,8 @@ import {
 } from './Systems/order-to-delivery/utils/userAuthService';
 import MasterShell from './core/layout/MasterShell';
 import { LoginPage } from './Systems/order-to-delivery/components/LoginPage';
+const PublicEnquiry = lazy(() => import('./Systems/Hr.System/src/pages/PublicEnquiry'));
+const PublicJoining = lazy(() => import('./Systems/Hr.System/src/pages/PublicJoining'));
 
 const loadDashboard = () => import('./core/pages/MasterExecutiveDashboard');
 const loadProfile = () => import('./core/pages/ProfilePage');
@@ -140,6 +142,22 @@ function AppRoutes() {
     const timer = setTimeout(preload, 300);
     return () => clearTimeout(timer);
   }, [isAuthenticated, user]);
+
+  // Public QR Candidate Enquiry Form (no login required)
+  if (pathname === '/public/enquiry') {
+    return (
+      <Suspense fallback={<div className="min-h-screen flex items-center justify-center bg-[#FAF6F0] text-sm text-stone-500">Loading form...</div>}>
+        <PublicEnquiry />
+      </Suspense>
+    );
+  }
+  if (pathname === '/public/joining') {
+    return (
+      <Suspense fallback={<div className="min-h-screen flex items-center justify-center bg-[#FAF6F0] text-sm text-stone-500">Loading form...</div>}>
+        <PublicJoining />
+      </Suspense>
+    );
+  }
 
   // Guests always land on /login
   if (!isAuthenticated) {
@@ -279,16 +297,37 @@ function AppRoutes() {
   );
 }
 
+function RootShell() {
+  const { pathname } = useLocation();
+  if (pathname === '/public/enquiry') {
+    return (
+      <Suspense fallback={<div className="min-h-screen flex items-center justify-center bg-[#FAF6F0] text-sm text-stone-500">Loading form...</div>}>
+        <PublicEnquiry />
+      </Suspense>
+    );
+  }
+  if (pathname === '/public/joining') {
+    return (
+      <Suspense fallback={<div className="min-h-screen flex items-center justify-center bg-[#FAF6F0] text-sm text-stone-500">Loading form...</div>}>
+        <PublicJoining />
+      </Suspense>
+    );
+  }
+  return (
+    <MasterShell>
+      <Suspense fallback={null}>
+        <AppRoutes />
+      </Suspense>
+    </MasterShell>
+  );
+}
+
 export function App() {
   return (
     <ThemeProvider>
       <UnifiedAuthProvider>
         <ToastAlertProvider>
-          <MasterShell>
-            <Suspense fallback={null}>
-              <AppRoutes />
-            </Suspense>
-          </MasterShell>
+          <RootShell />
         </ToastAlertProvider>
       </UnifiedAuthProvider>
     </ThemeProvider>

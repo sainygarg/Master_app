@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Search, Users, Clock, CheckCircle, Eye, X, Download, Upload, Share, Loader2 } from 'lucide-react';
+import { Search, Users, Clock, CheckCircle, Eye, X, Download, Upload, Share, Loader2, QrCode, Copy } from 'lucide-react';
 import toast from 'react-hot-toast';
 import supabase from '../../../../core/config/supabaseClient';
 
@@ -7,6 +7,7 @@ const Joining = () => {
   const [activeTab, setActiveTab] = useState('pending');
   const [searchTerm, setSearchTerm] = useState('');
   const [showModal, setShowModal] = useState(false);
+  const [showQrModal, setShowQrModal] = useState(false);
   const [showJoiningModal, setShowJoiningModal] = useState(false);
   const [selectedItem, setSelectedItem] = useState(null);
   const [loading, setLoading] = useState(false);
@@ -905,18 +906,29 @@ const _legacyHandleJoiningSubmit = async (e) => {
             </div>
           </div>
 
-          <div className="relative w-full lg:w-72">
-            <Search
-              size={15}
-              className="absolute left-3 top-1/2 transform -translate-y-1/2 text-stone-400"
-            />
-            <input
-              type="text"
-              placeholder="Search name, post or phone..."
-              className="w-full pl-9 pr-3 py-1.5 text-xs bg-white border border-[#DECDB8] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#5B172E]/20 text-stone-700"
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-            />
+          <div className="flex items-center gap-2.5 w-full lg:w-auto">
+            <div className="relative flex-1 lg:w-72">
+              <Search
+                size={15}
+                className="absolute left-3 top-1/2 transform -translate-y-1/2 text-stone-400"
+              />
+              <input
+                type="text"
+                placeholder="Search name, post or phone..."
+                className="w-full pl-9 pr-3 py-1.5 text-xs bg-white border border-[#DECDB8] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#5B172E]/20 text-stone-700"
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+              />
+            </div>
+            <button
+              type="button"
+              onClick={() => setShowQrModal(true)}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-[#5B172E] bg-[#FAF5EE] hover:bg-[#F3ECE2] border border-[#DECDB8] rounded-xl text-xs font-bold shrink-0 cursor-pointer transition-colors"
+              title="Public Joining QR Code"
+            >
+              <QrCode className="w-3.5 h-3.5" />
+              <span>QR Code</span>
+            </button>
           </div>
         </div>
 
@@ -1540,6 +1552,79 @@ const _legacyHandleJoiningSubmit = async (e) => {
     </div>
   </div>
 )}
+      {showQrModal && (
+        <div className="fixed inset-0 bg-black/50 backdrop-blur-xs flex items-center justify-center z-[70] p-4">
+          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden border border-[#E8DFD3]">
+            <div className="flex justify-between items-center px-4 py-3 border-b border-[#E8DFD3] bg-[#FAF6F0]">
+              <h3 className="font-serif text-base font-bold text-[#431021]">Public Joining QR Code</h3>
+              <button
+                type="button"
+                onClick={() => setShowQrModal(false)}
+                className="p-1.5 rounded-lg text-stone-500 hover:text-[#5B172E] hover:bg-white cursor-pointer"
+              >
+                <X size={18} />
+              </button>
+            </div>
+            {(() => {
+              const publicUrl = `${window.location.origin}/public/joining`;
+              const qrSrc = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(publicUrl)}`;
+              return (
+                <div className="p-6 flex flex-col items-center text-center space-y-4">
+                  <div className="p-3 bg-white rounded-2xl border border-[#E8DFD3] shadow-xs">
+                    <img src={qrSrc} alt="Joining QR Code" className="w-52 h-52" />
+                  </div>
+                  <p className="text-xs text-stone-600">
+                    Candidates can scan this QR code to fill the Joining Form directly without logging in.
+                  </p>
+                  <div className="flex flex-wrap items-center justify-center gap-2 w-full">
+                    <a
+                      href={publicUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#5B172E] hover:bg-[#431021] text-white text-xs font-bold"
+                    >
+                      Open Page
+                    </a>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        navigator.clipboard.writeText(publicUrl);
+                        toast.success('Public joining link copied!');
+                      }}
+                      className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#FAF5EE] hover:bg-[#F3ECE2] text-[#5B172E] border border-[#DECDB8] text-xs font-bold cursor-pointer"
+                    >
+                      <Copy className="w-3.5 h-3.5" />
+                      <span>Copy Link</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        try {
+                          const res = await fetch(qrSrc);
+                          const blob = await res.blob();
+                          const blobUrl = URL.createObjectURL(blob);
+                          const a = document.createElement('a');
+                          a.href = blobUrl;
+                          a.download = 'joining-qr.png';
+                          document.body.appendChild(a);
+                          a.click();
+                          a.remove();
+                          URL.revokeObjectURL(blobUrl);
+                        } catch {
+                          window.open(qrSrc, '_blank');
+                        }
+                      }}
+                      className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-[#FAF5EE] text-stone-700 border border-[#DECDB8] text-xs font-bold cursor-pointer"
+                    >
+                      Download QR
+                    </button>
+                  </div>
+                </div>
+              );
+            })()}
+          </div>
+        </div>
+      )}
     </div>
   );
 };

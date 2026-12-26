@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { RefreshCw } from 'lucide-react';
+import supabase from '../../../../core/config/supabaseClient';
 
 const MisReport = () => {
   const [peopleData, setPeopleData] = useState([]);
@@ -13,21 +14,40 @@ const MisReport = () => {
   const fetchData = async () => {
     try {
       setLoading(true);
-      const response = await fetch('local-sheet://exec?sheet=MIS&action=fetch');
-      
-      if (!response.ok) {
-        throw new Error('Failed to fetch data');
-      }
-      
-      const data = await response.json();
-      
-      if (data.success) {
-        // Process the data from the sheet
-        const processedData = processSheetData(data.data);
-        setPeopleData(processedData);
-      } else {
-        throw new Error(data.error || 'Failed to fetch data from sheet');
-      }
+      setError(null);
+      const { data, error: fetchErr } = await supabase
+        .from('hr_mis_report')
+        .select('*')
+        .order('id', { ascending: false });
+
+      if (fetchErr) throw fetchErr;
+
+      const processedData = (data || []).map((row, index) => {
+        const name = row.name || '';
+        const avatar =
+          name && name.trim() !== ''
+            ? name.split(' ').length > 1
+              ? `${name.split(' ')[0][0]}${name.split(' ')[1][0]}`.toUpperCase()
+              : name[0].toUpperCase()
+            : '👤';
+
+        return {
+          id: row.id || index + 1,
+          name,
+          dateStart: row.date_start || '',
+          dateEnd: row.date_end || '',
+          target: row.target ?? '',
+          actualWorkDone: row.actual_work_done ?? '',
+          weeklyWorkDone: row.weekly_work_done_pct != null ? `${row.weekly_work_done_pct}%` : '',
+          weeklyWorkDoneOnTime: row.weekly_work_done_on_time_pct != null ? `${row.weekly_work_done_on_time_pct}%` : '',
+          totalWorkDone: parseInt(row.total_work_done, 10) || 0,
+          weekPending: row.week_pending ?? '',
+          allPendingTillDate: row.all_pending_till_date ?? '',
+          avatar,
+        };
+      });
+
+      setPeopleData(processedData);
     } catch (err) {
       setError(err.message);
       console.error('Error fetching data:', err);

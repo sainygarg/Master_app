@@ -4,7 +4,7 @@ const THEME_STORAGE_KEY = 'sainy-theme-mode';
 const VALID_MODES = ['light', 'dark', 'system'];
 
 const ThemeContext = createContext({
-  themeMode: 'system',
+  themeMode: 'light',
   resolvedTheme: 'light',
   setThemeMode: () => {},
   cycleTheme: () => {}
@@ -16,14 +16,14 @@ function getSystemPreference() {
 }
 
 function getInitialThemeMode() {
-  if (typeof window === 'undefined') return 'system';
+  if (typeof window === 'undefined') return 'light';
   try {
     const saved = localStorage.getItem(THEME_STORAGE_KEY);
     if (saved && VALID_MODES.includes(saved)) return saved;
   } catch {
     // ignore storage restriction
   }
-  return 'system';
+  return 'light';
 }
 
 export function applyResolvedTheme(mode) {

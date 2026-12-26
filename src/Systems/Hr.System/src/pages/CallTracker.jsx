@@ -192,20 +192,34 @@ const fetchFollowUpData = async () => {
   setError(null);
 
   try {
-    const { data, error: fetchErr } = await supabase
-      .from('hr_call_tracker')
-      .select('*')
-      .order('id', { ascending: false });
+    const [{ data, error: fetchErr }, { data: enquiries, error: enqErr }] = await Promise.all([
+      supabase.from('hr_call_tracker').select('*').order('id', { ascending: false }),
+      supabase.from('hr_enquiries').select('candidate_enquiry_no, indent_number, candidate_name, candidate_phone, candidate_email, applying_for_post, department'),
+    ]);
 
     if (fetchErr) throw fetchErr;
+    if (enqErr) throw enqErr;
 
-    const processedData = (data || []).map((row) => ({
-      timestamp: row.created_at || '',
-      enquiryNo: row.candidate_enquiry_no || '',
-      status: row.status || '',
-      candidateSays: row.candidate_says || '',
-      nextDate: row.next_date || '',
-    }));
+    const enquiryMap = new Map(
+      (enquiries || []).map((e) => [e.candidate_enquiry_no, e])
+    );
+
+    const processedData = (data || []).map((row) => {
+      const enq = enquiryMap.get(row.candidate_enquiry_no) || {};
+      return {
+        timestamp: row.created_at || '',
+        enquiryNo: row.candidate_enquiry_no || '',
+        indentNo: enq.indent_number || '',
+        candidateName: enq.candidate_name || '',
+        candidatePhone: enq.candidate_phone || '',
+        candidateEmail: enq.candidate_email || '',
+        applyingForPost: enq.applying_for_post || '',
+        department: enq.department || '',
+        status: row.status || '',
+        candidateSays: row.candidate_says || '',
+        nextDate: row.next_date || '',
+      };
+    });
 
     setHistoryData(processedData);
     return;
@@ -783,6 +797,24 @@ const _legacyHandleSubmit = async (e) => {
                       Enquiry No
                     </th>
                     <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      Indent No
+                    </th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      Candidate Name
+                    </th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      Post
+                    </th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      Department
+                    </th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      Phone
+                    </th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      Email
+                    </th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                       Status
                     </th>
                     <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
@@ -799,7 +831,7 @@ const _legacyHandleSubmit = async (e) => {
                 <tbody className="bg-white divide-y divide-gray-200">
                   {tableLoading ? (
                     <tr>
-                      <td colSpan="5" className="px-6 py-6 text-center">
+                      <td colSpan="11" className="px-6 py-6 text-center">
                         <div className="flex justify-center flex-col items-center">
                           <div className="w-6 h-6 border-4 border-indigo-500 border-dashed rounded-full animate-spin mb-2"></div>
                           <span className="text-gray-600 text-sm">
@@ -810,7 +842,7 @@ const _legacyHandleSubmit = async (e) => {
                     </tr>
                   ) : filteredHistoryData.length === 0 ? (
                     <tr>
-                      <td colSpan="5" className="px-6 py-6 text-center">
+                      <td colSpan="11" className="px-6 py-6 text-center">
                         <p className="text-gray-500">No call history found.</p>
                       </td>
                     </tr>
@@ -819,6 +851,24 @@ const _legacyHandleSubmit = async (e) => {
                       <tr key={index} className="hover:bg-gray-50">
                         <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
                           {item.enquiryNo}
+                        </td>
+                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                          {item.indentNo || "-"}
+                        </td>
+                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                          {item.candidateName || "-"}
+                        </td>
+                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                          {item.applyingForPost || "-"}
+                        </td>
+                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                          {item.department || "-"}
+                        </td>
+                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                          {item.candidatePhone || "-"}
+                        </td>
+                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                          {item.candidateEmail || "-"}
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
                           <span
@@ -869,16 +919,46 @@ const _legacyHandleSubmit = async (e) => {
               </button>
             </div>
             <form onSubmit={handleSubmit} className="p-3.5 sm:p-5 space-y-3.5 overflow-y-auto flex-1">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Candidate Enquiry No.
-                </label>
-                <input
-                  type="text"
-                  value={selectedItem.candidateEnquiryNo}
-                  disabled
-                  className="w-full border border-gray-300 rounded-md px-3 py-2 bg-gray-100 text-gray-700"
-                />
+              {/* Candidate Details Summary */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 p-3 rounded-xl bg-[#FAF6F0] border border-[#E8DFD3] text-xs">
+                <div>
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-stone-500 block">Enquiry No.</span>
+                  <span className="font-bold text-[#431021]">{selectedItem.candidateEnquiryNo || '-'}</span>
+                </div>
+                <div>
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-stone-500 block">Indent No.</span>
+                  <span className="font-semibold text-stone-800">{selectedItem.indentNo || '-'}</span>
+                </div>
+                <div>
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-stone-500 block">Candidate Name</span>
+                  <span className="font-semibold text-stone-800">{selectedItem.candidateName || '-'}</span>
+                </div>
+                <div>
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-stone-500 block">Applying For Post</span>
+                  <span className="font-semibold text-stone-800">
+                    {selectedItem.applyingForPost || '-'}{selectedItem.department ? ` (${selectedItem.department})` : ''}
+                  </span>
+                </div>
+                <div>
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-stone-500 block">Phone No.</span>
+                  <span className="font-semibold text-stone-800">{selectedItem.candidatePhone || '-'}</span>
+                </div>
+                <div>
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-stone-500 block">Email</span>
+                  <span className="font-semibold text-stone-800 break-all">{selectedItem.candidateEmail || '-'}</span>
+                </div>
+                {selectedItem.jobExperience && (
+                  <div>
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-stone-500 block">Experience</span>
+                    <span className="font-semibold text-stone-800">{selectedItem.jobExperience}</span>
+                  </div>
+                )}
+                {selectedItem.previousCompany && (
+                  <div>
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-stone-500 block">Previous Company</span>
+                    <span className="font-semibold text-stone-800">{selectedItem.previousCompany}</span>
+                  </div>
+                )}
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">

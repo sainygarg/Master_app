@@ -92,9 +92,9 @@ export default function MasterShell({ children }) {
 
   // 1. Order Flow Main Dropdown state
   const [orderFlowOpen, setOrderFlowOpen] = useState(() => {
-    if (typeof window === 'undefined') return true;
+    if (typeof window === 'undefined') return false;
     const p = window.location.pathname;
-    return p.startsWith('/order-to-delivery') || p === '/';
+    return p.startsWith('/order-to-delivery');
   });
 
   // 2. Checklist Main Dropdown state
@@ -1439,7 +1439,7 @@ export default function MasterShell({ children }) {
                   title={isCollapsed ? 'WhatsApp' : undefined}
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
-                    <div className={`p-1.5 rounded-lg ${isWhatsAppActive ? 'bg-[#5B172E] text-white shadow-2xs' : 'bg-white border border-[#E8DFD3] text-[#C5A059]'}`}>
+                    <div className={`lg:p-1.5 lg:rounded-lg ${isWhatsAppActive ? 'lg:bg-[#5B172E] lg:text-white text-[#5B172E] lg:shadow-2xs' : 'lg:bg-white lg:border lg:border-[#E8DFD3] text-[#9B783E] lg:text-[#C5A059]'}`}>
                       <Zap className="w-4 h-4 shrink-0" />
                     </div>
                     {!isCollapsed && <span className="truncate">WhatsApp</span>}
@@ -2036,7 +2036,7 @@ export default function MasterShell({ children }) {
                   title={isCollapsed ? 'WhatsApp' : undefined}
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
-                    <div className={`p-1.5 rounded-lg ${isWhatsAppActive ? 'bg-[#5B172E] text-white shadow-2xs' : 'bg-white border border-[#E8DFD3] text-[#C5A059]'}`}>
+                    <div className={`lg:p-1.5 lg:rounded-lg ${isWhatsAppActive ? 'lg:bg-[#5B172E] lg:text-white text-[#5B172E] lg:shadow-2xs' : 'lg:bg-white lg:border lg:border-[#E8DFD3] text-[#9B783E] lg:text-[#C5A059]'}`}>
                       <Zap className="w-4 h-4 shrink-0" />
                     </div>
                     {!isCollapsed && <span className="truncate">WhatsApp</span>}

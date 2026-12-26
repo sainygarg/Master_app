@@ -1,10 +1,16 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { CheckCircle2, Send, UserCheck, Briefcase, User, MapPin } from 'lucide-react';
 import supabase from '../../../../core/config/supabaseClient';
 
 export default function PublicEnquiry() {
   const [searchParams] = useSearchParams();
+
+  useEffect(() => {
+    document.documentElement.classList.remove('dark');
+    document.documentElement.setAttribute('data-theme', 'light');
+    document.documentElement.style.colorScheme = 'light';
+  }, []);
   const indentParam = searchParams.get('indent') || '';
   const postParam = searchParams.get('post') || '';
   const deptParam = searchParams.get('dept') || '';

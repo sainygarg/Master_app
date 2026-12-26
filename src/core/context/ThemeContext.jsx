@@ -1,7 +1,7 @@
 import React, { createContext, useContext, useEffect, useMemo, useState, useCallback } from 'react';
 
 const THEME_STORAGE_KEY = 'sainy-theme-mode';
-const VALID_MODES = ['light', 'dark', 'system'];
+const VALID_MODES = ['light', 'dark'];
 
 const ThemeContext = createContext({
   themeMode: 'light',

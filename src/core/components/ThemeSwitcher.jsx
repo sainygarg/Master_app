@@ -4,8 +4,7 @@ import { useTheme } from '../context/ThemeContext';
 
 const OPTIONS = [
   { id: 'light', label: 'Light', short: 'Light', desc: 'Ivory & Royal Maroon', icon: Sun },
-  { id: 'dark', label: 'Dark', short: 'Dark', desc: 'Burgundy Dark & Gold', icon: Moon },
-  { id: 'system', label: 'System', short: 'System', desc: 'Matches device OS', icon: Monitor }
+  { id: 'dark', label: 'Dark', short: 'Dark', desc: 'Obsidian Dark & Gold', icon: Moon }
 ];
 
 export default function ThemeSwitcher({ variant = 'dropdown', className = '' }) {
@@ -66,7 +65,7 @@ export default function ThemeSwitcher({ variant = 'dropdown', className = '' }) 
 
   if (variant === 'cards') {
     return (
-      <div className={`grid grid-cols-1 sm:grid-cols-3 gap-3 ${className}`} role="radiogroup" aria-label="Theme mode">
+      <div className={`grid grid-cols-1 sm:grid-cols-2 gap-3 ${className}`} role="radiogroup" aria-label="Theme mode">
         {OPTIONS.map((opt) => {
           const Icon = opt.icon;
           const active = themeMode === opt.id;
